@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Requests\Portal;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class UpdateEducationSupportRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->isAdmin() ?? false;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'school_name' => ['required', 'string', 'max:160'],
+            'grade_level' => ['nullable', 'string', 'max:80'],
+            'enrollment_status' => ['required', 'string', 'max:40'],
+            'enrollment_date' => ['nullable', 'date'],
+            'placement_notes' => ['nullable', 'string', 'max:255'],
+            'school_fees_amount' => ['nullable', 'numeric', 'min:0'],
+            'school_fees_status' => ['required', 'string', 'max:40'],
+            'welfare_status' => ['nullable', 'string', 'max:80'],
+            'health_status' => ['nullable', 'string', 'max:80'],
+            'counselling_status' => ['nullable', 'string', 'max:80'],
+            'academic_monitoring_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'support_notes' => ['nullable', 'string', 'max:2000'],
+            'term_label' => ['nullable', 'string', 'max:40'],
+        ];
+    }
+}

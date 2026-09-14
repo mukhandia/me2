@@ -1,0 +1,184 @@
+[
+  {
+    "page": "/",
+    "checked": 117,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card"
+    ]
+  },
+  {
+    "page": "/who-we-are",
+    "checked": 37,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card"
+    ]
+  },
+  {
+    "page": "/pillars",
+    "checked": 26,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card",
+      ") : null}"
+    ]
+  },
+  {
+    "page": "/pillars/education",
+    "checked": 82,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card",
+      "eyebrow text-muted-foreground",
+      ") : null}",
+      "Entrepreneurship & Economic Empowerment",
+      "Church Communication & Digital Transformation"
+    ]
+  },
+  {
+    "page": "/pillars/entrepreneurship",
+    "checked": 80,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card"
+    ]
+  },
+  {
+    "page": "/pillars/church-communication",
+    "checked": 54,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card"
+    ]
+  },
+  {
+    "page": "/sponsorship",
+    "checked": 42,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card"
+    ]
+  },
+  {
+    "page": "/volunteer",
+    "checked": 23,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card"
+    ]
+  },
+  {
+    "page": "/partner",
+    "checked": 23,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card"
+    ]
+  },
+  {
+    "page": "/give",
+    "checked": 33,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card",
+      "(\"monthly\"); const [amount, setAmount] = useState(amounts[1]); return (",
+      "e.preventDefault()}>"
+    ]
+  },
+  {
+    "page": "/contact",
+    "checked": 32,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card",
+      "e.preventDefault()}>"
+    ]
+  },
+  {
+    "page": "/news",
+    "checked": 25,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card"
+    ]
+  },
+  {
+    "page": "/portal",
+    "checked": 22,
+    "missing": [
+      "og:title",
+      "og:description",
+      "og:type",
+      "twitter:card"
+    ]
+  },
+  {
+    "page": "/portal/sponsor",
+    "checked": 43,
+    "missing": [
+      "], [\"—\", \"Report\", \"Placeholder academic report\",",
+      "], [\"—\", \"Photo\", \"Placeholder photo update\","
+    ]
+  },
+  {
+    "page": "/portal/admin",
+    "checked": 41,
+    "missing": [
+      "], [\"—\", \"Education\", \"—\",",
+      "], [\"—\", \"Community\", \"—\",",
+      "], [\"—\", \"Administrator\", \"Placeholder action\",",
+      "], [\"—\", \"System\", \"Placeholder job\","
+    ]
+  },
+  {
+    "page": "header",
+    "checked": 21,
+    "missing": [
+      "Close menu",
+      "item.children ? (",
+      ") : null}"
+    ]
+  },
+  {
+    "page": "footer",
+    "checked": 26,
+    "missing": [
+      "e.preventDefault()}>"
+    ]
+  },
+  {
+    "page": "dash-shell",
+    "checked": 19,
+    "missing": [
+      "pb-3 pr-4 font-medium text-muted-foreground",
+      ": null}",
+      ") : null}",
+      "d.value), 1); return ("
+    ]
+  }
+]

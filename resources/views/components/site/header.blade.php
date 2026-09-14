@@ -1,0 +1,140 @@
+@php
+$nav = [
+    ['to' => route('who-we-are'), 'label' => 'Who We Are'],
+    [
+        'to' => route('pillars.index'),
+        'label' => 'Our Pillars',
+        'children' => [
+            ['to' => route('pillars.education'), 'label' => 'Education'],
+            ['to' => route('sponsorship'), 'label' => '— Child Sponsorship Programme (Education)'],
+            ['to' => route('pillars.entrepreneurship'), 'label' => 'Entrepreneurship & Economic Empowerment'],
+            ['to' => route('pillars.church-communication'), 'label' => 'Church Communication & Digital Transformation'],
+        ],
+    ],
+    [
+        'to' => route('volunteer'),
+        'label' => 'Get Involved',
+        'children' => [
+            ['to' => route('volunteer'), 'label' => 'Volunteer'],
+            ['to' => route('partner'), 'label' => 'Partner With Us'],
+        ],
+    ],
+    ['to' => route('news'), 'label' => 'News & Media'],
+    ['to' => route('contact'), 'label' => 'Contact'],
+];
+@endphp
+
+<header
+    id="site-header"
+    class="sticky top-0 z-50 bg-background transition-colors duration-300"
+    data-site-header
+>
+    <a
+        href="#main"
+        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-primary focus:px-5 focus:py-2 focus:text-sm focus:text-primary-foreground"
+    >
+        Skip to content
+    </a>
+
+    <x-site.container class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 py-4">
+        <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-4">
+            <img
+                src="{{ asset('images/me2-logo.png') }}"
+                alt="ME2 Foundation logo"
+                class="h-20 w-auto max-w-[340px] shrink-0 object-contain sm:h-28 sm:max-w-[440px]"
+            >
+        </a>
+
+        <div class="flex items-center gap-2">
+            <nav class="hidden items-center gap-1 xl:flex" aria-label="Primary">
+                @foreach ($nav as $item)
+                    @if (! empty($item['children']))
+                        <div class="group relative">
+                            <a
+                                href="{{ $item['to'] }}"
+                                class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm text-muted-foreground transition-colors hover:text-primary {{ request()->url() === $item['to'] ? 'text-primary' : '' }}"
+                            >
+                                {{ $item['label'] }}
+                                <x-icon name="chevron-down" class="size-3.5" />
+                            </a>
+                            <div class="invisible absolute left-0 top-full z-50 w-80 translate-y-1 pt-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                                <ul class="overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-lift">
+                                    @foreach ($item['children'] as $child)
+                                        <li>
+                                            <a
+                                                href="{{ $child['to'] }}"
+                                                class="block rounded-xl px-4 py-3 text-sm leading-snug text-muted-foreground transition-colors hover:bg-surface hover:text-primary"
+                                            >
+                                                {{ $child['label'] }}
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    @else
+                        <a
+                            href="{{ $item['to'] }}"
+                            class="inline-flex min-h-11 items-center rounded-full px-4 text-sm text-muted-foreground transition-colors hover:text-primary {{ request()->url() === $item['to'] ? 'text-primary' : '' }}"
+                        >
+                            {{ $item['label'] }}
+                        </a>
+                    @endif
+                @endforeach
+            </nav>
+
+            <a
+                href="{{ route('give') }}"
+                class="hidden min-h-11 items-center rounded-full bg-accent px-6 text-sm font-medium text-accent-foreground shadow-soft transition-transform hover:-translate-y-0.5 sm:inline-flex"
+            >
+                Give
+            </a>
+
+            <button
+                type="button"
+                data-mobile-menu-toggle
+                aria-label="Open menu"
+                aria-expanded="false"
+                class="grid size-11 place-items-center rounded-xl border border-border text-foreground xl:hidden"
+            >
+                <x-icon name="menu" class="size-5" data-icon-open />
+                <x-icon name="x" class="size-5 hidden" data-icon-close />
+            </button>
+        </div>
+    </x-site.container>
+
+    <nav
+        data-mobile-menu
+        class="hidden max-h-[75vh] overflow-y-auto border-t border-border bg-card xl:hidden"
+        aria-label="Mobile"
+    >
+        <x-site.container class="py-4">
+            <ul class="divide-y divide-border">
+                @foreach ($nav as $item)
+                    <li class="py-1">
+                        <a href="{{ $item['to'] }}" class="flex min-h-12 items-center text-base font-medium text-foreground">
+                            {{ $item['label'] }}
+                        </a>
+                        @if (! empty($item['children']))
+                            <ul class="mb-2 space-y-1 pl-4">
+                                @foreach ($item['children'] as $child)
+                                    <li>
+                                        <a href="{{ $child['to'] }}" class="flex min-h-11 items-center text-sm leading-snug text-muted-foreground">
+                                            {{ $child['label'] }}
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+            <a
+                href="{{ route('give') }}"
+                class="mt-5 flex min-h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-medium text-accent-foreground"
+            >
+                Give
+            </a>
+        </x-site.container>
+    </nav>
+</header>
