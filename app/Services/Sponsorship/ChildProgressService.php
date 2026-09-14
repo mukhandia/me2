@@ -56,6 +56,7 @@ class ChildProgressService
 
         if ($update->isPublished() && ($data['notify_sponsors'] ?? true)) {
             $this->notifySponsors($update);
+            $this->notifyBeneficiary($update);
         }
 
         return $update;
@@ -70,5 +71,16 @@ class ChildProgressService
                 ->where('child_id', $update->child_id)
                 ->where('status', 'active'))
             ->each(fn (User $sponsor) => $sponsor->notify(new ChildUpdatePublishedNotification($update)));
+    }
+
+    public function notifyBeneficiary(ChildUpdate $update): void
+    {
+        $update->loadMissing('child.user');
+
+        $beneficiary = $update->child?->user;
+
+        if ($beneficiary?->isBeneficiary()) {
+            $beneficiary->notify(new ChildUpdatePublishedNotification($update));
+        }
     }
 }

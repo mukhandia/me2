@@ -16,8 +16,8 @@ class DocumentPolicy
 
     public function view(User $user, Document $document): bool
     {
-        if ($user->isAdmin()) {
-            return true;
+        if ($user->isProgrammeStaff()) {
+            return $document->documentable_type !== SafeguardingRecord::class || $user->isAdmin();
         }
 
         if ($document->uploaded_by === $user->id) {

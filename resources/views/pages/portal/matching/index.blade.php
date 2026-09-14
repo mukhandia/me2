@@ -1,7 +1,7 @@
 <x-layouts.dashboard
-    title="Matching — ME2 Foundation"
+    title="Matching | ME2 Foundation"
     description="Approved beneficiary pool and sponsorship agreements."
-    role="Administrator"
+    role="{{ $user->role?->portalLabel() ?? 'Staff' }}"
     :user-name="$user->name"
     :groups="$groups"
 >

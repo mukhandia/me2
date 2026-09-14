@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    :title="$roleLabel.' — ME2 Foundation'"
+    :title="$roleLabel.' | ME2 Foundation'"
     :description="'Private '.$roleLabel.' workspace for ME2 Foundation.'"
     :role="$roleLabel"
     :user-name="$user->name"

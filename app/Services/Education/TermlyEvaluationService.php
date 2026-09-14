@@ -240,7 +240,7 @@ class TermlyEvaluationService
     {
         $parts = array_filter([$label, $status, $notes]);
 
-        return $parts === [] ? null : implode(' — ', $parts);
+        return $parts === [] ? null : implode(': ', $parts);
     }
 
     private function defaultSummary(Child $child, ?string $school, ?string $feeStatus, string $term): string

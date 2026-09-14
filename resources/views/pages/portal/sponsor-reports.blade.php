@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Sponsorship Reports — ME2 Foundation"
+    title="Sponsorship Reports | ME2 Foundation"
     description="Download sponsorship progress reports for your matched children."
     role="Sponsor"
     :user-name="$user->name"

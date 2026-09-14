@@ -11,7 +11,7 @@ $amounts = ['1,000', '2,500', '5,000', '10,000'];
 @endphp
 
 <x-layouts.site
-    title="Give — Every Gift Creates Opportunity | ME2 Foundation"
+    title="Give: Every Gift Creates Opportunity | ME2 Foundation"
     description="Giving is more than making a donation, it is investing in people, ideas, and sustainable change. Support the Foundation's mission or a specific pillar."
 >
     <x-site.page-hero eyebrow="Give" title="Every Gift Creates Opportunity">

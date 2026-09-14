@@ -1,5 +1,5 @@
 <x-layouts.site
-    title="Complete M-Pesa payment — ME2 Foundation"
+    title="Complete M-Pesa payment | ME2 Foundation"
     description="Confirm your M-Pesa STK Push payment."
     robots="noindex"
 >

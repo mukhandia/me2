@@ -8,7 +8,7 @@ $resources = ['Organizational Profile', 'Brand Guidelines', 'Logos', 'Photograph
 @endphp
 
 <x-layouts.site
-    title="News & Media — ME2 Foundation"
+    title="News & Media | ME2 Foundation"
     description="Stories, updates, and media resources from ME2 Foundation across education, entrepreneurship, and church communication."
 >
     <x-site.page-hero eyebrow="News & Media" title="Stories of hope, opportunity, and impact">

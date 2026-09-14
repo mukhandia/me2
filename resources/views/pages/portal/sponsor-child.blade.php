@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Sponsored Child — ME2 Foundation"
+    title="Sponsored Child | ME2 Foundation"
     description="Details for your sponsored child."
     role="Sponsor"
     :user-name="$user->name"
@@ -76,7 +76,7 @@
                             @foreach ($child->termlyEvaluations as $evaluation)
                                 <li>
                                     <a class="text-primary underline" href="{{ route('portal.sponsor.evaluations.show', $evaluation) }}">{{ $evaluation->term_label }}</a>
-                                    — {{ \Illuminate\Support\Str::limit($evaluation->summary, 120) }}
+                                    · {{ \Illuminate\Support\Str::limit($evaluation->summary, 120) }}
                                 </li>
                             @endforeach
                         </ul>

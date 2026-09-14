@@ -66,7 +66,7 @@ class MatchingController extends Controller
             'statusFilter' => $statusFilter,
             'agreementStatuses' => $agreementStatuses,
             'statusCounts' => $statusCounts,
-            'groups' => AdminTables::navGroups('matching'),
+            'groups' => AdminTables::staffNavGroups('matching', $this->authenticatedUser()),
             'user' => $this->authenticatedUser(),
         ]);
     }

@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Messages — ME2 Foundation"
+    title="Messages | ME2 Foundation"
     description="Sponsor communication timeline."
     role="Sponsor"
     :user-name="$user->name"

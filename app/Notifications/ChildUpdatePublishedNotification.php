@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\ChildUpdate;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
@@ -26,6 +27,11 @@ class ChildUpdatePublishedNotification extends Notification
     public function toArray(object $notifiable): array
     {
         $child = $this->update->child;
+        $url = route('portal.sponsor.updates');
+
+        if ($notifiable instanceof User && $notifiable->isBeneficiary()) {
+            $url = route('portal.beneficiary.notifications');
+        }
 
         return [
             'type' => 'child_update',
@@ -34,7 +40,7 @@ class ChildUpdatePublishedNotification extends Notification
             'update_id' => $this->update->id,
             'title' => $this->update->title,
             'message' => 'New progress update: '.$this->update->title,
-            'url' => route('portal.sponsor.updates'),
+            'url' => $url,
         ];
     }
 }

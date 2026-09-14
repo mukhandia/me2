@@ -1,5 +1,5 @@
 <x-layouts.site
-    title="Church Communication & Digital Transformation — ME2 Foundation"
+    title="Church Communication & Digital Transformation | ME2 Foundation"
     description="ME2 Foundation partners with churches to strengthen communication systems, improve digital engagement, and build capacity to reach every generation."
 >
     <x-site.page-hero

@@ -60,7 +60,7 @@ class IntakeController extends Controller
                     $q->inIntake()->orWhere('status', ChildStatus::Approved->value);
                 })
                 ->count(),
-            'groups' => AdminTables::navGroups('intake'),
+            'groups' => AdminTables::staffNavGroups('intake', $this->authenticatedUser()),
             'user' => $this->authenticatedUser(),
         ]);
     }
@@ -85,7 +85,7 @@ class IntakeController extends Controller
         return view('pages.portal.intake.show', [
             'child' => $child,
             'nextStatuses' => ChildStatus::from($child->status)->normalize()->allowedTransitions(),
-            'groups' => AdminTables::navGroups('intake'),
+            'groups' => AdminTables::staffNavGroups('intake', $this->authenticatedUser()),
             'user' => $this->authenticatedUser(),
         ]);
     }

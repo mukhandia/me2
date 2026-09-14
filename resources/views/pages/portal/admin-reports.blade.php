@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Reports — ME2 Foundation"
+    title="Reports | ME2 Foundation"
     description="Live reports for donations and monitoring & evaluation."
     role="Administrator"
     :user-name="$user->name"

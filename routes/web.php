@@ -115,6 +115,10 @@ Route::middleware(['auth.private', 'role:beneficiary'])->prefix('portal/benefici
     Route::get('/', [BeneficiaryPortalController::class, 'home'])->name('portal.beneficiary');
     Route::put('/profile', [BeneficiaryPortalController::class, 'updateProfile'])->name('portal.beneficiary.profile.update');
     Route::post('/documents', [BeneficiaryPortalController::class, 'uploadDocument'])->name('portal.beneficiary.documents.store');
+    Route::get('/applications', [BeneficiaryPortalController::class, 'applications'])->name('portal.beneficiary.applications');
+    Route::post('/applications', [BeneficiaryPortalController::class, 'storeApplication'])->name('portal.beneficiary.applications.store');
+    Route::get('/notifications', [BeneficiaryPortalController::class, 'notifications'])->name('portal.beneficiary.notifications');
+    Route::post('/notifications/{id}/read', [BeneficiaryPortalController::class, 'markNotificationRead'])->name('portal.beneficiary.notifications.read');
 });
 
 Route::middleware(['auth.private', 'role:youth_participant'])->prefix('portal/youth')->group(function () {
@@ -129,11 +133,7 @@ Route::middleware(['auth.private', 'role:partner_organization'])->prefix('portal
     Route::get('/', [RoleHomeController::class, 'partner'])->name('portal.partner');
 });
 
-Route::middleware(['auth.private', 'role:admin'])->prefix('portal/admin')->group(function () {
-    Route::get('/', AdminDashboardController::class)->name('portal.admin');
-    Route::get('/reports', [AdminReportController::class, 'index'])->name('portal.admin.reports');
-    Route::get('/reports/{report}', [AdminReportController::class, 'show'])->name('portal.admin.reports.show');
-
+Route::middleware(['auth.private', 'role:admin,case_worker'])->prefix('portal/admin')->group(function () {
     Route::get('/education', [EducationSupportController::class, 'index'])->name('portal.admin.education');
     Route::post('/education', [EducationSupportController::class, 'store'])->name('portal.admin.education.store');
     Route::put('/education/{educationSupport}', [EducationSupportController::class, 'update'])->name('portal.admin.education.update');
@@ -154,6 +154,12 @@ Route::middleware(['auth.private', 'role:admin'])->prefix('portal/admin')->group
     Route::post('/matching/sponsorships/{sponsorship}/activate', [MatchingController::class, 'activate'])->name('portal.admin.matching.activate');
     Route::post('/matching/sponsorships/{sponsorship}/cancel', [MatchingController::class, 'cancel'])->name('portal.admin.matching.cancel');
     Route::post('/matching/sponsorships/{sponsorship}/complete', [MatchingController::class, 'complete'])->name('portal.admin.matching.complete');
+});
+
+Route::middleware(['auth.private', 'role:admin'])->prefix('portal/admin')->group(function () {
+    Route::get('/', AdminDashboardController::class)->name('portal.admin');
+    Route::get('/reports', [AdminReportController::class, 'index'])->name('portal.admin.reports');
+    Route::get('/reports/{report}', [AdminReportController::class, 'show'])->name('portal.admin.reports.show');
 
     Route::get('/tables/{resource}', [AdminAjaxResourceController::class, 'page'])
         ->name('portal.admin.tables.show');

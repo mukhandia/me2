@@ -7,7 +7,7 @@
 @endphp
 
 <x-layouts.dashboard
-    title="{{ $report->name() }} — ME2 Foundation"
+    title="{{ $report->name() }} | ME2 Foundation"
     description="{{ $report->description() }}"
     role="Administrator"
     :user-name="$user->name"

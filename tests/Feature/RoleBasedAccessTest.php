@@ -15,6 +15,7 @@ function roleHomes(): array
 {
     return [
         'admin' => [UserRole::Admin, 'portal.admin'],
+        'case_worker' => [UserRole::CaseWorker, 'portal.admin.education'],
         'sponsor' => [UserRole::Sponsor, 'portal.sponsor'],
         'donor' => [UserRole::Donor, 'portal.donor'],
         'beneficiary' => [UserRole::Beneficiary, 'portal.beneficiary'],
@@ -24,7 +25,7 @@ function roleHomes(): array
     ];
 }
 
-test('each of the seven roles can sign in and reach only their home', function () {
+test('each role can sign in and reach only their home', function () {
     foreach (roleHomes() as $label => [$role, $homeRoute]) {
         $user = User::factory()->role($role)->create([
             'email' => "{$label}@example.com",
@@ -42,6 +43,11 @@ test('each of the seven roles can sign in and reach only their home', function (
 
         foreach (roleHomes() as $otherLabel => [$otherRole, $otherHome]) {
             if ($otherHome === $homeRoute) {
+                continue;
+            }
+
+            // Admins also use case-worker education routes; skip that shared home.
+            if ($role === UserRole::Admin && $otherHome === 'portal.admin.education') {
                 continue;
             }
 

@@ -9,12 +9,12 @@ class ChildPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->isProgrammeStaff();
     }
 
     public function view(User $user, Child $child): bool
     {
-        if ($user->isAdmin()) {
+        if ($user->isProgrammeStaff()) {
             return true;
         }
 
@@ -28,12 +28,12 @@ class ChildPolicy
 
     public function create(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->isProgrammeStaff();
     }
 
     public function update(User $user, Child $child): bool
     {
-        if ($user->isAdmin()) {
+        if ($user->isProgrammeStaff()) {
             return true;
         }
 
@@ -42,6 +42,6 @@ class ChildPolicy
 
     public function match(User $user, Child $child): bool
     {
-        return $user->isAdmin();
+        return $user->isProgrammeStaff();
     }
 }

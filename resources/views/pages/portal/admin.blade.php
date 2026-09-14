@@ -7,7 +7,7 @@
 @endphp
 
 <x-layouts.dashboard
-    title="Administrative Dashboard — ME2 Foundation"
+    title="Administrative Dashboard | ME2 Foundation"
     description="ME2 Foundation administrative dashboard: analytics, sponsors, children, donations, volunteers, monitoring & evaluation and reports."
     role="Administrator"
     :user-name="$user->name"
@@ -85,7 +85,7 @@
                 @forelse ($activity as $item)
                     <li class="flex gap-3">
                         <span class="mt-2 size-1.5 shrink-0 rotate-45 bg-accent" aria-hidden="true"></span>
-                        <span class="min-w-0 text-muted-foreground">{{ $item->actor_name }} — {{ $item->action }}</span>
+                        <span class="min-w-0 text-muted-foreground">{{ $item->actor_name }}: {{ $item->action }}</span>
                     </li>
                 @empty
                     <li class="text-muted-foreground">No recent activity.</li>

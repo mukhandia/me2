@@ -1,5 +1,5 @@
 <x-layouts.site
-    title="Sponsor {{ $child->first_name }} — ME2 Foundation"
+    title="Sponsor {{ $child->first_name }} | ME2 Foundation"
     description="{{ \Illuminate\Support\Str::limit($child->sponsor_friendly_story, 140) }}"
 >
     <x-site.page-hero

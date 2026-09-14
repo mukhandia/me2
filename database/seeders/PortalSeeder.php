@@ -47,8 +47,18 @@ class PortalSeeder extends Seeder
             ],
         );
 
+        $caseWorker = User::query()->updateOrCreate(
+            ['email' => 'caseworker@me2foundation.org'],
+            [
+                'name' => 'Nora Case Worker',
+                'password' => Hash::make('password'),
+                'role' => UserRole::CaseWorker,
+                'email_verified_at' => now(),
+            ],
+        );
+
         $sponsor = User::query()->updateOrCreate(
-            ['email' => 'grace@example.com'],
+            ['email' => 'grace@me2foundation.org'],
             [
                 'name' => 'Grace Mwangi',
                 'password' => Hash::make('password'),
@@ -58,7 +68,7 @@ class PortalSeeder extends Seeder
         );
 
         $secondSponsor = User::query()->updateOrCreate(
-            ['email' => 'james@example.com'],
+            ['email' => 'james@me2foundation.org'],
             [
                 'name' => 'James Otieno',
                 'password' => Hash::make('password'),
@@ -68,7 +78,7 @@ class PortalSeeder extends Seeder
         );
 
         $donor = User::query()->updateOrCreate(
-            ['email' => 'donor@example.com'],
+            ['email' => 'donor@me2foundation.org'],
             [
                 'name' => 'Aisha Hassan',
                 'password' => Hash::make('password'),
@@ -78,7 +88,7 @@ class PortalSeeder extends Seeder
         );
 
         $beneficiaryUser = User::query()->updateOrCreate(
-            ['email' => 'beneficiary@example.com'],
+            ['email' => 'beneficiary@me2foundation.org'],
             [
                 'name' => 'Amina Njeri',
                 'password' => Hash::make('password'),
@@ -87,8 +97,18 @@ class PortalSeeder extends Seeder
             ],
         );
 
+        $applicantUser = User::query()->updateOrCreate(
+            ['email' => 'applicant@me2foundation.org'],
+            [
+                'name' => 'Faith Wanjiku',
+                'password' => Hash::make('password'),
+                'role' => UserRole::Beneficiary,
+                'email_verified_at' => now(),
+            ],
+        );
+
         $youthUser = User::query()->updateOrCreate(
-            ['email' => 'youth@example.com'],
+            ['email' => 'youth@me2foundation.org'],
             [
                 'name' => 'Daniel Kiprop',
                 'password' => Hash::make('password'),
@@ -98,7 +118,7 @@ class PortalSeeder extends Seeder
         );
 
         $churchUser = User::query()->updateOrCreate(
-            ['email' => 'church@example.com'],
+            ['email' => 'church@me2foundation.org'],
             [
                 'name' => 'Grace Chapel Contact',
                 'password' => Hash::make('password'),
@@ -108,7 +128,7 @@ class PortalSeeder extends Seeder
         );
 
         $partnerUser = User::query()->updateOrCreate(
-            ['email' => 'partner@example.com'],
+            ['email' => 'partner@me2foundation.org'],
             [
                 'name' => 'Horizon Partners Contact',
                 'password' => Hash::make('password'),
@@ -219,6 +239,17 @@ class PortalSeeder extends Seeder
                 'status' => 'matched',
                 'public_slug' => 'amina-njeri',
                 'photo_consent' => true,
+                'is_featured' => true,
+                'approved_at' => now()->subMonths(14),
+                'scouted_at' => now()->subMonths(16),
+                'assessed_at' => now()->subMonths(15),
+                'profiled_at' => now()->subMonths(15),
+                'reviewed_at' => now()->subMonths(14),
+            ],
+        );
+
+        Child::query()->updateOrCreate(
+            ['first_name' => 'Brian', 'last_name' => 'Kamau'],
             [
                 'programme' => 'Education',
                 'school' => 'Bright Future Academy',
@@ -490,9 +521,9 @@ class PortalSeeder extends Seeder
                 'education_support_id' => $support?->id,
                 'academic_score' => 86,
                 'attendance_percent' => 92,
-                'welfare_summary' => 'psychosocial — stable — Home visit confirmed stable welfare conditions.',
-                'health_summary' => 'checkup — good — Routine health checkup completed.',
-                'counselling_summary' => 'Grace Wanjiku — on_track — Confidence and classroom engagement improving.',
+                'welfare_summary' => 'psychosocial: stable: Home visit confirmed stable welfare conditions.',
+                'health_summary' => 'checkup: good: Routine health checkup completed.',
+                'counselling_summary' => 'Grace Wanjiku: on_track: Confidence and classroom engagement improving.',
                 'summary' => 'Amina continues strong academic progress with stable welfare and paid school fees.',
                 'recommendations' => 'Maintain fee support and mid-term counselling check-in.',
             ],
@@ -542,7 +573,7 @@ class PortalSeeder extends Seeder
         );
 
         Volunteer::query()->updateOrCreate(
-            ['email' => 'volunteer1@example.com'],
+            ['email' => 'volunteer1@me2foundation.org'],
             [
                 'name' => 'Mercy Achieng',
                 'phone' => '+254700000001',
@@ -553,7 +584,7 @@ class PortalSeeder extends Seeder
         );
 
         Volunteer::query()->updateOrCreate(
-            ['email' => 'volunteer2@example.com'],
+            ['email' => 'volunteer2@me2foundation.org'],
             [
                 'name' => 'Peter Njoroge',
                 'phone' => '+254700000002',

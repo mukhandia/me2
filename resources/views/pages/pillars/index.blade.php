@@ -32,8 +32,8 @@ $pillars = [
 @endphp
 
 <x-layouts.site
-    title="Our Pillars of Transformation — ME2 Foundation"
-    description="Education, Entrepreneurship & Economic Empowerment, and Church Communication & Digital Transformation — the three interconnected pillars of ME2 Foundation."
+    title="Our Pillars of Transformation | ME2 Foundation"
+    description="Education, Entrepreneurship & Economic Empowerment, and Church Communication & Digital Transformation: the three interconnected pillars of ME2 Foundation."
 >
     <x-site.page-hero eyebrow="Our Pillars of Transformation" title="Three interconnected pillars">
         <x-slot:intro>

@@ -4,7 +4,7 @@
 @endphp
 
 <x-layouts.dashboard
-    title="Sponsor Dashboard — ME2 Foundation"
+    title="Sponsor Dashboard | ME2 Foundation"
     description="ME2 Foundation sponsor dashboard: sponsored child, academic performance, attendance, health updates, messages and giving history."
     role="Sponsor"
     :user-name="$user->name"
@@ -17,7 +17,7 @@
                 <h1 class="mt-3 font-display text-2xl leading-tight sm:mt-4 sm:text-3xl lg:text-4xl">Karibu, {{ $firstName }}</h1>
                 <p class="mt-3 max-w-2xl text-sm leading-relaxed text-ink-foreground/80 sm:mt-4 sm:text-[0.95rem]">
                     @if ($child)
-                        Latest updates for {{ $child->full_name }} are ready below — academic progress, wellbeing, and messages from the programme team.
+                        Latest updates for {{ $child->full_name }} are ready below: academic progress, wellbeing, and messages from the programme team.
                     @else
                         You are not matched to a sponsored child yet. An administrator will complete matching soon.
                     @endif
@@ -125,7 +125,7 @@
                             <p class="font-medium">{{ $update->title }}</p>
                             <time class="text-xs text-muted-foreground">{{ $update->published_at?->format('d M Y') }}</time>
                         </div>
-                        <p class="mt-1 text-muted-foreground">{{ $update->child?->full_name }} — {{ \Illuminate\Support\Str::limit($update->body, 120) }}</p>
+                        <p class="mt-1 text-muted-foreground">{{ $update->child?->full_name }}: {{ \Illuminate\Support\Str::limit($update->body, 120) }}</p>
                     </li>
                 @empty
                     <li class="text-muted-foreground">No progress updates yet.</li>

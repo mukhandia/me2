@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Audit Logs — ME2 Foundation"
+    title="Audit Logs | ME2 Foundation"
     description="Portal activity audit trail."
     role="Administrator"
     :user-name="$user->name"

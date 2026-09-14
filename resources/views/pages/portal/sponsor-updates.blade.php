@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Progress updates — ME2 Foundation"
+    title="Progress updates | ME2 Foundation"
     description="Chronological progress updates for your sponsored learners."
     role="Sponsor"
     :user-name="$user->name"

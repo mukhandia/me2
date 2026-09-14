@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Settings — ME2 Foundation"
+    title="Settings | ME2 Foundation"
     description="Update your sponsor profile."
     role="Sponsor"
     :user-name="$user->name"

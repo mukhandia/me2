@@ -61,7 +61,7 @@ $participation = [
 @endphp
 
 <x-layouts.site
-    title="ME2 Foundation — Transforming Communities. Empowering Futures."
+    title="ME2 Foundation: Transforming Communities. Empowering Futures."
     description="ME2 Foundation is a faith-inspired development foundation working through education, entrepreneurship, and church communication to build a legacy of hope, opportunity and service."
 >
     <section class="relative isolate overflow-hidden bg-ink">

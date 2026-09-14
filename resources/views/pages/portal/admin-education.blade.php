@@ -1,7 +1,7 @@
 <x-layouts.dashboard
-    title="Education support — ME2 Foundation"
+    title="Education support | ME2 Foundation"
     description="School enrollment, fees, welfare, and termly evaluations."
-    role="Administrator"
+    role="{{ $user?->role?->portalLabel() ?? 'Staff' }}"
     :user-name="$user->name"
     :groups="$groups"
 >
@@ -11,6 +11,7 @@
         <x-ui.alert variant="info">{{ session('status') }}</x-ui.alert>
     @endif
 
+    @if (count($deskLinks) > 0)
     <x-dashboard.card title="Education case desks">
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ($deskLinks as $link)
@@ -21,6 +22,7 @@
             @endforeach
         </div>
     </x-dashboard.card>
+    @endif
 
     <div class="grid gap-6 xl:grid-cols-2">
         <x-dashboard.card title="Create education support">
@@ -240,7 +242,7 @@
                     <a class="text-primary underline" href="{{ route('portal.admin.education.evaluations.show', $evaluation) }}">
                         {{ $evaluation->child?->full_name }} · {{ $evaluation->term_label }}
                     </a>
-                    <span class="text-muted-foreground"> — {{ \Illuminate\Support\Str::limit($evaluation->summary, 100) }}</span>
+                    <span class="text-muted-foreground"> · {{ \Illuminate\Support\Str::limit($evaluation->summary, 100) }}</span>
                 </li>
             @empty
                 <li class="text-muted-foreground">No evaluations yet.</li>

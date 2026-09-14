@@ -9,7 +9,7 @@ $stats = [
 @endphp
 
 <x-layouts.site
-    title="Child Sponsorship — A Programme of the Education Pillar | ME2 Foundation"
+    title="Child Sponsorship: A Programme of the Education Pillar | ME2 Foundation"
     description="Our Child Sponsorship Program connects compassionate sponsors with children who need educational support, mentorship, and holistic care."
 >
     <div class="border-b border-border bg-background">
@@ -60,7 +60,7 @@ $stats = [
                 <li class="rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground">Child Sponsorship Programme</li>
             </ol>
             <p class="measure mt-6 text-[1.0625rem] leading-[1.85] text-muted-foreground">
-                Child Sponsorship is one of the ways ME2 Foundation delivers its Education Pillar — a
+                Child Sponsorship is one of the ways ME2 Foundation delivers its Education Pillar: a
                 pathway through which individuals and partners support vulnerable learners.
             </p>
         </x-site.panel>
@@ -112,7 +112,7 @@ $stats = [
             <div class="lg:col-span-6">
                 <x-site.heading as="h2" size="md">The Sponsor Experience</x-site.heading>
                 <p class="measure mt-6 text-[1.0625rem] leading-[1.85] text-muted-foreground">
-                    Sponsors receive regular updates on their child's journey — profile, progress
+                    Sponsors receive regular updates on their child's journey: profile, progress
                     timeline, academic reports, health updates, documents, and communication history.
                 </p>
                 <div class="mt-8 flex flex-wrap gap-4">

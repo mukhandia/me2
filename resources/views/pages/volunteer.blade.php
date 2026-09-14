@@ -1,5 +1,5 @@
 <x-layouts.site
-    title="Volunteer With Us — Your Skills Can Transform Lives | ME2 Foundation"
+    title="Volunteer With Us: Your Skills Can Transform Lives | ME2 Foundation"
     description="Volunteers serve across all our pillars based on their skills, interests, and availability. Apply and discover where your skills can make the greatest difference."
 >
     <x-site.page-hero

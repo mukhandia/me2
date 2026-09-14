@@ -1,7 +1,7 @@
 <x-layouts.dashboard
-    title="Intake · {{ $child->full_name }} — ME2 Foundation"
+    title="Intake · {{ $child->full_name }} | ME2 Foundation"
     description="Review and advance intake status."
-    role="Administrator"
+    role="{{ $user->role?->portalLabel() ?? 'Staff' }}"
     :user-name="$user->name"
     :groups="$groups"
 >

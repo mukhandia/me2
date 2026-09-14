@@ -1,5 +1,5 @@
 <x-layouts.site
-    title="Create sponsor account — ME2 Foundation"
+    title="Create sponsor account | ME2 Foundation"
     description="Register for a discreet ME2 sponsor account."
     robots="noindex"
 >

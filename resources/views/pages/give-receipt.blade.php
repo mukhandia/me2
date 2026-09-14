@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>Receipt {{ $donation->receipt_number }} — ME2 Foundation</title>
+    <title>Receipt {{ $donation->receipt_number }} | ME2 Foundation</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1a1a1a; margin: 28px; line-height: 1.45; }
         h1 { font-size: 20px; margin: 0 0 4px; }

@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="News — ME2 Foundation"
+    title="News | ME2 Foundation"
     description="Publish foundation news and updates."
     role="Administrator"
     :user-name="$user->name"
