@@ -89,7 +89,7 @@ test('audit logs ajax api is read only', function () {
 test('admin ajax table pages render for major resources', function () {
     $admin = User::factory()->admin()->create();
 
-    foreach (['users', 'children', 'donations', 'safeguarding', 'documents', 'audit-logs'] as $resource) {
+    foreach (['users', 'children', 'donations', 'safeguarding', 'documents', 'audit-logs', 'school-enrollments', 'termly-evaluations'] as $resource) {
         $this->actingAs($admin)
             ->get(route('portal.admin.tables.show', $resource))
             ->assertOk()
@@ -116,8 +116,11 @@ test('education support admin form renders visible field labels', function () {
         ->assertOk()
         ->assertSee('School name', false)
         ->assertSee('Enrollment status', false)
+        ->assertSee('Placement notes', false)
+        ->assertSee('Enrollment date', false)
         ->assertSee('Academic monitoring %', false)
         ->assertSee('for="create-school_name"', false)
+        ->assertSee('for="create-placement_notes"', false)
         ->assertSee('for="create-academic_monitoring_percent"', false);
 });
 

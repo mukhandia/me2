@@ -158,9 +158,49 @@ class Child extends Model
         return $this->hasMany(EducationSupport::class)->latest('id');
     }
 
+    public function schoolEnrollments(): HasMany
+    {
+        return $this->hasMany(SchoolEnrollment::class)->latest('id');
+    }
+
+    public function schoolFeeSupports(): HasMany
+    {
+        return $this->hasMany(SchoolFeeSupport::class)->latest('id');
+    }
+
+    public function welfareSupportRecords(): HasMany
+    {
+        return $this->hasMany(WelfareSupportRecord::class)->latest('recorded_on');
+    }
+
+    public function healthSupportRecords(): HasMany
+    {
+        return $this->hasMany(HealthSupportRecord::class)->latest('recorded_on');
+    }
+
+    public function counsellingRecords(): HasMany
+    {
+        return $this->hasMany(CounsellingRecord::class)->latest('session_date');
+    }
+
+    public function academicMonitoringEntries(): HasMany
+    {
+        return $this->hasMany(AcademicMonitoringEntry::class)->latest('id');
+    }
+
     public function termlyEvaluations(): HasMany
     {
         return $this->hasMany(TermlyEvaluation::class)->latest('evaluated_at');
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ChildPhoto::class)->latest('taken_on')->latest('id');
+    }
+
+    public function updates(): HasMany
+    {
+        return $this->hasMany(ChildUpdate::class)->latest('published_at');
     }
 
     #[Scope]

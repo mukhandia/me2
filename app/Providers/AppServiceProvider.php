@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\ChildPhoto;
+use App\Models\ChildUpdate;
 use App\Models\Document;
 use App\Models\SafeguardingRecord;
 use App\Payments\PaymentGateway;
 use App\Payments\PaymentGatewayManager;
+use App\Policies\ChildPhotoPolicy;
+use App\Policies\ChildUpdatePolicy;
 use App\Policies\DocumentPolicy;
 use App\Policies\SafeguardingRecordPolicy;
 use App\Reporting\DonationsSummaryReport;
@@ -43,5 +47,7 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(Document::class, DocumentPolicy::class);
         Gate::policy(SafeguardingRecord::class, SafeguardingRecordPolicy::class);
+        Gate::policy(ChildPhoto::class, ChildPhotoPolicy::class);
+        Gate::policy(ChildUpdate::class, ChildUpdatePolicy::class);
     }
 }

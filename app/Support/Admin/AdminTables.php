@@ -4,26 +4,35 @@ namespace App\Support\Admin;
 
 use App\Enums\ChildStatus;
 use App\Enums\UserRole;
+use App\Models\AcademicMonitoringEntry;
 use App\Models\AcademicScore;
 use App\Models\AuditLog;
 use App\Models\Child;
 use App\Models\Church;
 use App\Models\Communication;
 use App\Models\ContactMessage;
+use App\Models\CounsellingRecord;
 use App\Models\Document;
 use App\Models\Donation;
 use App\Models\Donor;
+use App\Models\EducationSupport;
 use App\Models\EntrepreneurshipParticipant;
+use App\Models\HealthSupportRecord;
 use App\Models\MeIndicator;
 use App\Models\NewsPost;
 use App\Models\PartnerOrganization;
 use App\Models\Programme;
 use App\Models\SafeguardingRecord;
+use App\Models\SchoolEnrollment;
+use App\Models\SchoolFeeSupport;
 use App\Models\Sponsor;
 use App\Models\Sponsorship;
+use App\Models\TermlyEvaluation;
 use App\Models\User;
 use App\Models\Volunteer;
+use App\Models\WelfareSupportRecord;
 use App\Rules\EligibleProfileUser;
+use Closure;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
@@ -55,6 +64,14 @@ final class AdminTables
             'messages' => self::messages(),
             'communications' => self::communications(),
             'academic-scores' => self::academicScores(),
+            'education-supports' => self::educationSupports(),
+            'school-enrollments' => self::schoolEnrollments(),
+            'school-fee-supports' => self::schoolFeeSupports(),
+            'welfare-supports' => self::welfareSupports(),
+            'health-supports' => self::healthSupports(),
+            'counselling-records' => self::counsellingRecords(),
+            'academic-monitoring' => self::academicMonitoring(),
+            'termly-evaluations' => self::termlyEvaluations(),
             'me-indicators' => self::meIndicators(),
             'safeguarding' => self::safeguarding(),
             'documents' => self::documents(),
@@ -1073,6 +1090,565 @@ final class AdminTables
                 ];
             },
             singular: 'Academic score',
+        );
+    }
+
+    /**
+     * @param  list<string>  $values
+     * @return list<array{value: string, label: string}>
+     */
+    private static function statusOptions(array $values): array
+    {
+        return collect($values)
+            ->map(fn (string $value) => [
+                'value' => $value,
+                'label' => str_replace('_', ' ', ucfirst($value)),
+            ])
+            ->all();
+    }
+
+    private static function recordedByPrepare(): Closure
+    {
+        return function (array $data, string $action): array {
+            if ($action === 'store') {
+                $data['recorded_by'] = $data['recorded_by'] ?? Auth::id();
+            }
+
+            return $data;
+        };
+    }
+
+    private static function educationSupports(): AdminTableDefinition
+    {
+        return new AdminTableDefinition(
+            key: 'education-supports',
+            label: 'Education supports',
+            model: EducationSupport::class,
+            navGroup: 'Education',
+            icon: 'graduation-cap',
+            searchable: ['school_name', 'grade_level', 'enrollment_status', 'school_fees_status', 'term_label', 'placement_notes', 'support_notes'],
+            sortable: ['id', 'school_name', 'enrollment_status', 'school_fees_status', 'term_label', 'enrollment_date', 'created_at'],
+            defaultSort: 'created_at',
+            defaultDirection: 'desc',
+            columns: [
+                ['key' => 'id', 'label' => 'ID', 'sortable' => true],
+                ['key' => 'child_name', 'label' => 'Child', 'sortable' => false],
+                ['key' => 'school_name', 'label' => 'School', 'sortable' => true],
+                ['key' => 'term_label', 'label' => 'Term', 'sortable' => true],
+                ['key' => 'enrollment_status', 'label' => 'Enrollment', 'sortable' => true],
+                ['key' => 'school_fees_status', 'label' => 'Fees', 'sortable' => true],
+            ],
+            fields: [
+                self::childRelationField(),
+                ['name' => 'school_name', 'label' => 'School name', 'type' => 'text', 'required' => true],
+                ['name' => 'grade_level', 'label' => 'Grade level', 'type' => 'text'],
+                ['name' => 'enrollment_status', 'label' => 'Enrollment status', 'type' => 'select', 'required' => true, 'options' => self::statusOptions(EducationSupport::ENROLLMENT_STATUSES)],
+                ['name' => 'enrollment_date', 'label' => 'Enrollment date', 'type' => 'date'],
+                ['name' => 'placement_notes', 'label' => 'Placement notes', 'type' => 'textarea'],
+                ['name' => 'school_fees_amount', 'label' => 'School fees amount', 'type' => 'number'],
+                ['name' => 'school_fees_status', 'label' => 'School fees status', 'type' => 'select', 'required' => true, 'options' => self::statusOptions(EducationSupport::FEE_STATUSES)],
+                ['name' => 'welfare_status', 'label' => 'Welfare status', 'type' => 'select', 'options' => self::statusOptions(EducationSupport::SUPPORT_STATUSES)],
+                ['name' => 'health_status', 'label' => 'Health status', 'type' => 'select', 'options' => self::statusOptions(EducationSupport::SUPPORT_STATUSES)],
+                ['name' => 'counselling_status', 'label' => 'Counselling status', 'type' => 'select', 'options' => self::statusOptions(EducationSupport::SUPPORT_STATUSES)],
+                ['name' => 'academic_monitoring_percent', 'label' => 'Academic monitoring %', 'type' => 'number'],
+                ['name' => 'term_label', 'label' => 'Term label', 'type' => 'text'],
+                ['name' => 'support_notes', 'label' => 'Support notes', 'type' => 'textarea'],
+            ],
+            storeRules: [
+                'child_id' => ['required', 'integer', 'exists:children,id'],
+                'school_name' => ['required', 'string', 'max:160'],
+                'grade_level' => ['nullable', 'string', 'max:80'],
+                'enrollment_status' => ['required', Rule::in(EducationSupport::ENROLLMENT_STATUSES)],
+                'enrollment_date' => ['nullable', 'date'],
+                'placement_notes' => ['nullable', 'string', 'max:2000'],
+                'school_fees_amount' => ['nullable', 'numeric', 'min:0'],
+                'school_fees_status' => ['required', Rule::in(EducationSupport::FEE_STATUSES)],
+                'welfare_status' => ['nullable', Rule::in(EducationSupport::SUPPORT_STATUSES)],
+                'health_status' => ['nullable', Rule::in(EducationSupport::SUPPORT_STATUSES)],
+                'counselling_status' => ['nullable', Rule::in(EducationSupport::SUPPORT_STATUSES)],
+                'academic_monitoring_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
+                'term_label' => ['nullable', 'string', 'max:40'],
+                'support_notes' => ['nullable', 'string', 'max:2000'],
+            ],
+            updateRules: [],
+            with: ['child'],
+            map: function (EducationSupport $support): array {
+                return [
+                    'id' => $support->id,
+                    'child_id' => $support->child_id,
+                    'child_label' => $support->child?->full_name,
+                    'child_name' => $support->child?->full_name ?? '—',
+                    'school_name' => $support->school_name,
+                    'grade_level' => $support->grade_level,
+                    'enrollment_status' => $support->enrollment_status,
+                    'enrollment_date' => optional($support->enrollment_date)?->toDateString(),
+                    'placement_notes' => $support->placement_notes,
+                    'school_fees_amount' => $support->school_fees_amount,
+                    'school_fees_status' => $support->school_fees_status,
+                    'welfare_status' => $support->welfare_status,
+                    'health_status' => $support->health_status,
+                    'counselling_status' => $support->counselling_status,
+                    'academic_monitoring_percent' => $support->academic_monitoring_percent,
+                    'term_label' => $support->term_label,
+                    'support_notes' => $support->support_notes,
+                ];
+            },
+            prepare: self::recordedByPrepare(),
+            singular: 'Education support',
+        );
+    }
+
+    private static function schoolEnrollments(): AdminTableDefinition
+    {
+        return new AdminTableDefinition(
+            key: 'school-enrollments',
+            label: 'School enrollments',
+            model: SchoolEnrollment::class,
+            navGroup: 'Education',
+            icon: 'graduation-cap',
+            searchable: ['school_name', 'grade_level', 'status', 'placement_notes', 'term_label'],
+            sortable: ['id', 'school_name', 'status', 'enrollment_date', 'term_label', 'created_at'],
+            defaultSort: 'enrollment_date',
+            defaultDirection: 'desc',
+            columns: [
+                ['key' => 'id', 'label' => 'ID', 'sortable' => true],
+                ['key' => 'child_name', 'label' => 'Child', 'sortable' => false],
+                ['key' => 'school_name', 'label' => 'School', 'sortable' => true],
+                ['key' => 'grade_level', 'label' => 'Grade', 'sortable' => false],
+                ['key' => 'status', 'label' => 'Status', 'sortable' => true],
+                ['key' => 'enrollment_date', 'label' => 'Enrolled', 'sortable' => true],
+            ],
+            fields: [
+                self::childRelationField(),
+                ['name' => 'school_name', 'label' => 'School name', 'type' => 'text', 'required' => true],
+                ['name' => 'grade_level', 'label' => 'Grade level', 'type' => 'text'],
+                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => self::statusOptions(SchoolEnrollment::STATUSES)],
+                ['name' => 'enrollment_date', 'label' => 'Enrollment date', 'type' => 'date'],
+                ['name' => 'ended_at', 'label' => 'Ended at', 'type' => 'date'],
+                ['name' => 'placement_notes', 'label' => 'Placement notes', 'type' => 'textarea'],
+                ['name' => 'term_label', 'label' => 'Term label', 'type' => 'text'],
+            ],
+            storeRules: [
+                'child_id' => ['required', 'integer', 'exists:children,id'],
+                'school_name' => ['required', 'string', 'max:160'],
+                'grade_level' => ['nullable', 'string', 'max:80'],
+                'status' => ['required', Rule::in(SchoolEnrollment::STATUSES)],
+                'enrollment_date' => ['nullable', 'date'],
+                'ended_at' => ['nullable', 'date'],
+                'placement_notes' => ['nullable', 'string', 'max:2000'],
+                'term_label' => ['nullable', 'string', 'max:40'],
+            ],
+            updateRules: [],
+            with: ['child'],
+            map: function (SchoolEnrollment $enrollment): array {
+                return [
+                    'id' => $enrollment->id,
+                    'child_id' => $enrollment->child_id,
+                    'child_label' => $enrollment->child?->full_name,
+                    'child_name' => $enrollment->child?->full_name ?? '—',
+                    'school_name' => $enrollment->school_name,
+                    'grade_level' => $enrollment->grade_level,
+                    'status' => $enrollment->status,
+                    'enrollment_date' => optional($enrollment->enrollment_date)?->toDateString(),
+                    'ended_at' => optional($enrollment->ended_at)?->toDateString(),
+                    'placement_notes' => $enrollment->placement_notes,
+                    'term_label' => $enrollment->term_label,
+                ];
+            },
+            prepare: self::recordedByPrepare(),
+            singular: 'School enrollment',
+        );
+    }
+
+    private static function schoolFeeSupports(): AdminTableDefinition
+    {
+        return new AdminTableDefinition(
+            key: 'school-fee-supports',
+            label: 'School fee supports',
+            model: SchoolFeeSupport::class,
+            navGroup: 'Education',
+            icon: 'coins',
+            searchable: ['currency', 'status', 'term_label', 'notes'],
+            sortable: ['id', 'amount', 'status', 'term_label', 'paid_at', 'created_at'],
+            defaultSort: 'created_at',
+            defaultDirection: 'desc',
+            columns: [
+                ['key' => 'id', 'label' => 'ID', 'sortable' => true],
+                ['key' => 'child_name', 'label' => 'Child', 'sortable' => false],
+                ['key' => 'amount_label', 'label' => 'Amount', 'sortable' => false],
+                ['key' => 'term_label', 'label' => 'Term', 'sortable' => true],
+                ['key' => 'status', 'label' => 'Status', 'sortable' => true],
+                ['key' => 'paid_at', 'label' => 'Paid at', 'sortable' => true],
+            ],
+            fields: [
+                self::childRelationField(),
+                ['name' => 'amount', 'label' => 'Amount', 'type' => 'number', 'required' => true],
+                ['name' => 'currency', 'label' => 'Currency', 'type' => 'text', 'placeholder' => 'KES'],
+                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => self::statusOptions(SchoolFeeSupport::STATUSES)],
+                ['name' => 'term_label', 'label' => 'Term label', 'type' => 'text'],
+                ['name' => 'paid_at', 'label' => 'Paid at', 'type' => 'datetime-local'],
+                ['name' => 'notes', 'label' => 'Notes', 'type' => 'textarea'],
+            ],
+            storeRules: [
+                'child_id' => ['required', 'integer', 'exists:children,id'],
+                'amount' => ['required', 'numeric', 'min:0'],
+                'currency' => ['nullable', 'string', 'size:3'],
+                'status' => ['required', Rule::in(SchoolFeeSupport::STATUSES)],
+                'term_label' => ['nullable', 'string', 'max:40'],
+                'paid_at' => ['nullable', 'date'],
+                'notes' => ['nullable', 'string', 'max:2000'],
+            ],
+            updateRules: [],
+            with: ['child'],
+            map: function (SchoolFeeSupport $fee): array {
+                return [
+                    'id' => $fee->id,
+                    'child_id' => $fee->child_id,
+                    'child_label' => $fee->child?->full_name,
+                    'child_name' => $fee->child?->full_name ?? '—',
+                    'amount' => $fee->amount,
+                    'currency' => $fee->currency,
+                    'amount_label' => trim(($fee->currency ?? 'KES').' '.$fee->amount),
+                    'status' => $fee->status,
+                    'term_label' => $fee->term_label,
+                    'paid_at' => optional($fee->paid_at)?->format('Y-m-d\TH:i'),
+                    'notes' => $fee->notes,
+                ];
+            },
+            prepare: function (array $data, string $action): array {
+                $data = (self::recordedByPrepare())($data, $action);
+                $data['currency'] = $data['currency'] ?? 'KES';
+                if (($data['status'] ?? null) === 'paid' && blank($data['paid_at'] ?? null)) {
+                    $data['paid_at'] = now();
+                }
+
+                return $data;
+            },
+            singular: 'School fee support',
+        );
+    }
+
+    private static function welfareSupports(): AdminTableDefinition
+    {
+        return new AdminTableDefinition(
+            key: 'welfare-supports',
+            label: 'Welfare supports',
+            model: WelfareSupportRecord::class,
+            navGroup: 'Education',
+            icon: 'heart-pulse',
+            searchable: ['category', 'status', 'notes', 'term_label'],
+            sortable: ['id', 'recorded_on', 'category', 'status', 'created_at'],
+            defaultSort: 'recorded_on',
+            defaultDirection: 'desc',
+            columns: [
+                ['key' => 'id', 'label' => 'ID', 'sortable' => true],
+                ['key' => 'child_name', 'label' => 'Child', 'sortable' => false],
+                ['key' => 'category', 'label' => 'Category', 'sortable' => true],
+                ['key' => 'status', 'label' => 'Status', 'sortable' => true],
+                ['key' => 'recorded_on', 'label' => 'Date', 'sortable' => true],
+            ],
+            fields: [
+                self::childRelationField(),
+                ['name' => 'recorded_on', 'label' => 'Date', 'type' => 'date', 'required' => true],
+                ['name' => 'category', 'label' => 'Category', 'type' => 'select', 'required' => true, 'options' => self::statusOptions(WelfareSupportRecord::CATEGORIES)],
+                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => self::statusOptions(WelfareSupportRecord::STATUSES)],
+                ['name' => 'term_label', 'label' => 'Term label', 'type' => 'text'],
+                ['name' => 'notes', 'label' => 'Notes', 'type' => 'textarea'],
+            ],
+            storeRules: [
+                'child_id' => ['required', 'integer', 'exists:children,id'],
+                'recorded_on' => ['required', 'date'],
+                'category' => ['required', Rule::in(WelfareSupportRecord::CATEGORIES)],
+                'status' => ['required', Rule::in(WelfareSupportRecord::STATUSES)],
+                'term_label' => ['nullable', 'string', 'max:40'],
+                'notes' => ['nullable', 'string', 'max:5000'],
+            ],
+            updateRules: [],
+            with: ['child'],
+            map: function (WelfareSupportRecord $record): array {
+                return [
+                    'id' => $record->id,
+                    'child_id' => $record->child_id,
+                    'child_label' => $record->child?->full_name,
+                    'child_name' => $record->child?->full_name ?? '—',
+                    'recorded_on' => optional($record->recorded_on)?->toDateString(),
+                    'category' => $record->category,
+                    'status' => $record->status,
+                    'term_label' => $record->term_label,
+                    'notes' => $record->notes,
+                ];
+            },
+            prepare: self::recordedByPrepare(),
+            singular: 'Welfare support',
+        );
+    }
+
+    private static function healthSupports(): AdminTableDefinition
+    {
+        return new AdminTableDefinition(
+            key: 'health-supports',
+            label: 'Health supports',
+            model: HealthSupportRecord::class,
+            navGroup: 'Education',
+            icon: 'activity',
+            searchable: ['category', 'status', 'notes', 'term_label'],
+            sortable: ['id', 'recorded_on', 'category', 'status', 'created_at'],
+            defaultSort: 'recorded_on',
+            defaultDirection: 'desc',
+            columns: [
+                ['key' => 'id', 'label' => 'ID', 'sortable' => true],
+                ['key' => 'child_name', 'label' => 'Child', 'sortable' => false],
+                ['key' => 'category', 'label' => 'Category', 'sortable' => true],
+                ['key' => 'status', 'label' => 'Status', 'sortable' => true],
+                ['key' => 'recorded_on', 'label' => 'Date', 'sortable' => true],
+            ],
+            fields: [
+                self::childRelationField(),
+                ['name' => 'recorded_on', 'label' => 'Date', 'type' => 'date', 'required' => true],
+                ['name' => 'category', 'label' => 'Category', 'type' => 'select', 'required' => true, 'options' => self::statusOptions(HealthSupportRecord::CATEGORIES)],
+                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => self::statusOptions(HealthSupportRecord::STATUSES)],
+                ['name' => 'term_label', 'label' => 'Term label', 'type' => 'text'],
+                ['name' => 'notes', 'label' => 'Notes', 'type' => 'textarea'],
+            ],
+            storeRules: [
+                'child_id' => ['required', 'integer', 'exists:children,id'],
+                'recorded_on' => ['required', 'date'],
+                'category' => ['required', Rule::in(HealthSupportRecord::CATEGORIES)],
+                'status' => ['required', Rule::in(HealthSupportRecord::STATUSES)],
+                'term_label' => ['nullable', 'string', 'max:40'],
+                'notes' => ['nullable', 'string', 'max:5000'],
+            ],
+            updateRules: [],
+            with: ['child'],
+            map: function (HealthSupportRecord $record): array {
+                return [
+                    'id' => $record->id,
+                    'child_id' => $record->child_id,
+                    'child_label' => $record->child?->full_name,
+                    'child_name' => $record->child?->full_name ?? '—',
+                    'recorded_on' => optional($record->recorded_on)?->toDateString(),
+                    'category' => $record->category,
+                    'status' => $record->status,
+                    'term_label' => $record->term_label,
+                    'notes' => $record->notes,
+                ];
+            },
+            prepare: self::recordedByPrepare(),
+            singular: 'Health support',
+        );
+    }
+
+    private static function counsellingRecords(): AdminTableDefinition
+    {
+        return new AdminTableDefinition(
+            key: 'counselling-records',
+            label: 'Counselling records',
+            model: CounsellingRecord::class,
+            navGroup: 'Education',
+            icon: 'users',
+            searchable: ['counsellor', 'status', 'notes', 'follow_up', 'term_label'],
+            sortable: ['id', 'session_date', 'status', 'follow_up_date', 'created_at'],
+            defaultSort: 'session_date',
+            defaultDirection: 'desc',
+            columns: [
+                ['key' => 'id', 'label' => 'ID', 'sortable' => true],
+                ['key' => 'child_name', 'label' => 'Child', 'sortable' => false],
+                ['key' => 'counsellor', 'label' => 'Counsellor', 'sortable' => false],
+                ['key' => 'session_date', 'label' => 'Session', 'sortable' => true],
+                ['key' => 'status', 'label' => 'Status', 'sortable' => true],
+            ],
+            fields: [
+                self::childRelationField(),
+                ['name' => 'session_date', 'label' => 'Session date', 'type' => 'date', 'required' => true],
+                ['name' => 'counsellor', 'label' => 'Counsellor', 'type' => 'text'],
+                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => self::statusOptions(CounsellingRecord::STATUSES)],
+                ['name' => 'notes', 'label' => 'Notes', 'type' => 'textarea'],
+                ['name' => 'follow_up', 'label' => 'Follow-up', 'type' => 'textarea'],
+                ['name' => 'follow_up_date', 'label' => 'Follow-up date', 'type' => 'date'],
+                ['name' => 'term_label', 'label' => 'Term label', 'type' => 'text'],
+            ],
+            storeRules: [
+                'child_id' => ['required', 'integer', 'exists:children,id'],
+                'session_date' => ['required', 'date'],
+                'counsellor' => ['nullable', 'string', 'max:120'],
+                'status' => ['required', Rule::in(CounsellingRecord::STATUSES)],
+                'notes' => ['nullable', 'string', 'max:5000'],
+                'follow_up' => ['nullable', 'string', 'max:2000'],
+                'follow_up_date' => ['nullable', 'date'],
+                'term_label' => ['nullable', 'string', 'max:40'],
+            ],
+            updateRules: [],
+            with: ['child'],
+            map: function (CounsellingRecord $record): array {
+                return [
+                    'id' => $record->id,
+                    'child_id' => $record->child_id,
+                    'child_label' => $record->child?->full_name,
+                    'child_name' => $record->child?->full_name ?? '—',
+                    'session_date' => optional($record->session_date)?->toDateString(),
+                    'counsellor' => $record->counsellor,
+                    'status' => $record->status,
+                    'notes' => $record->notes,
+                    'follow_up' => $record->follow_up,
+                    'follow_up_date' => optional($record->follow_up_date)?->toDateString(),
+                    'term_label' => $record->term_label,
+                ];
+            },
+            prepare: self::recordedByPrepare(),
+            singular: 'Counselling record',
+        );
+    }
+
+    private static function academicMonitoring(): AdminTableDefinition
+    {
+        return new AdminTableDefinition(
+            key: 'academic-monitoring',
+            label: 'Academic monitoring',
+            model: AcademicMonitoringEntry::class,
+            navGroup: 'Education',
+            icon: 'clipboard-list',
+            searchable: ['term_label', 'subject', 'notes'],
+            sortable: ['id', 'term_label', 'score', 'attendance_percent', 'monitoring_percent', 'recorded_on', 'created_at'],
+            defaultSort: 'recorded_on',
+            defaultDirection: 'desc',
+            columns: [
+                ['key' => 'id', 'label' => 'ID', 'sortable' => true],
+                ['key' => 'child_name', 'label' => 'Child', 'sortable' => false],
+                ['key' => 'term_label', 'label' => 'Term', 'sortable' => true],
+                ['key' => 'subject', 'label' => 'Subject', 'sortable' => false],
+                ['key' => 'score', 'label' => 'Score', 'sortable' => true],
+                ['key' => 'attendance_percent', 'label' => 'Attendance', 'sortable' => true],
+            ],
+            fields: [
+                self::childRelationField(),
+                ['name' => 'term_label', 'label' => 'Term label', 'type' => 'text', 'required' => true],
+                ['name' => 'subject', 'label' => 'Subject', 'type' => 'text'],
+                ['name' => 'attendance_percent', 'label' => 'Attendance %', 'type' => 'number'],
+                ['name' => 'score', 'label' => 'Score', 'type' => 'number'],
+                ['name' => 'monitoring_percent', 'label' => 'Monitoring %', 'type' => 'number'],
+                ['name' => 'recorded_on', 'label' => 'Recorded on', 'type' => 'date'],
+                ['name' => 'notes', 'label' => 'Notes', 'type' => 'textarea'],
+            ],
+            storeRules: [
+                'child_id' => ['required', 'integer', 'exists:children,id'],
+                'term_label' => ['required', 'string', 'max:40'],
+                'subject' => ['nullable', 'string', 'max:120'],
+                'attendance_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
+                'score' => ['nullable', 'integer', 'min:0', 'max:100'],
+                'monitoring_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
+                'recorded_on' => ['nullable', 'date'],
+                'notes' => ['nullable', 'string', 'max:2000'],
+            ],
+            updateRules: [],
+            with: ['child'],
+            map: function (AcademicMonitoringEntry $entry): array {
+                return [
+                    'id' => $entry->id,
+                    'child_id' => $entry->child_id,
+                    'child_label' => $entry->child?->full_name,
+                    'child_name' => $entry->child?->full_name ?? '—',
+                    'term_label' => $entry->term_label,
+                    'subject' => $entry->subject,
+                    'attendance_percent' => $entry->attendance_percent,
+                    'score' => $entry->score,
+                    'monitoring_percent' => $entry->monitoring_percent,
+                    'recorded_on' => optional($entry->recorded_on)?->toDateString(),
+                    'notes' => $entry->notes,
+                ];
+            },
+            prepare: function (array $data, string $action): array {
+                $data = (self::recordedByPrepare())($data, $action);
+                $data['recorded_on'] = $data['recorded_on'] ?? now()->toDateString();
+
+                return $data;
+            },
+            singular: 'Academic monitoring entry',
+        );
+    }
+
+    private static function termlyEvaluations(): AdminTableDefinition
+    {
+        return new AdminTableDefinition(
+            key: 'termly-evaluations',
+            label: 'Termly evaluations',
+            model: TermlyEvaluation::class,
+            navGroup: 'Education',
+            icon: 'file-text',
+            searchable: ['term_label', 'summary', 'recommendations', 'welfare_summary', 'health_summary', 'counselling_summary'],
+            sortable: ['id', 'term_label', 'academic_score', 'attendance_percent', 'evaluated_at', 'created_at'],
+            defaultSort: 'evaluated_at',
+            defaultDirection: 'desc',
+            columns: [
+                ['key' => 'id', 'label' => 'ID', 'sortable' => true],
+                ['key' => 'child_name', 'label' => 'Child', 'sortable' => false],
+                ['key' => 'term_label', 'label' => 'Term', 'sortable' => true],
+                ['key' => 'academic_score', 'label' => 'Academic', 'sortable' => true],
+                ['key' => 'attendance_percent', 'label' => 'Attendance', 'sortable' => true],
+                ['key' => 'evaluated_at', 'label' => 'Evaluated', 'sortable' => true],
+            ],
+            fields: [
+                self::childRelationField(),
+                ['name' => 'term_label', 'label' => 'Term label', 'type' => 'text', 'required' => true],
+                ['name' => 'education_support_id', 'label' => 'Education support ID', 'type' => 'number'],
+                ['name' => 'academic_score', 'label' => 'Academic score', 'type' => 'number'],
+                ['name' => 'attendance_percent', 'label' => 'Attendance %', 'type' => 'number'],
+                ['name' => 'welfare_score', 'label' => 'Welfare score', 'type' => 'number'],
+                ['name' => 'health_score', 'label' => 'Health score', 'type' => 'number'],
+                ['name' => 'counselling_score', 'label' => 'Counselling score', 'type' => 'number'],
+                ['name' => 'welfare_summary', 'label' => 'Welfare summary', 'type' => 'textarea'],
+                ['name' => 'health_summary', 'label' => 'Health summary', 'type' => 'textarea'],
+                ['name' => 'counselling_summary', 'label' => 'Counselling summary', 'type' => 'textarea'],
+                ['name' => 'summary', 'label' => 'Overall summary', 'type' => 'textarea'],
+                ['name' => 'recommendations', 'label' => 'Recommendations', 'type' => 'textarea'],
+            ],
+            storeRules: [
+                'child_id' => ['required', 'integer', 'exists:children,id'],
+                'term_label' => ['required', 'string', 'max:40'],
+                'education_support_id' => ['nullable', 'integer', 'exists:education_supports,id'],
+                'academic_score' => ['nullable', 'integer', 'min:0', 'max:100'],
+                'attendance_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
+                'welfare_score' => ['nullable', 'integer', 'min:0', 'max:100'],
+                'health_score' => ['nullable', 'integer', 'min:0', 'max:100'],
+                'counselling_score' => ['nullable', 'integer', 'min:0', 'max:100'],
+                'welfare_summary' => ['nullable', 'string', 'max:5000'],
+                'health_summary' => ['nullable', 'string', 'max:5000'],
+                'counselling_summary' => ['nullable', 'string', 'max:5000'],
+                'summary' => ['nullable', 'string', 'max:5000'],
+                'recommendations' => ['nullable', 'string', 'max:5000'],
+            ],
+            updateRules: [],
+            with: ['child', 'educationSupport'],
+            map: function (TermlyEvaluation $evaluation): array {
+                return [
+                    'id' => $evaluation->id,
+                    'child_id' => $evaluation->child_id,
+                    'child_label' => $evaluation->child?->full_name,
+                    'child_name' => $evaluation->child?->full_name ?? '—',
+                    'education_support_id' => $evaluation->education_support_id,
+                    'term_label' => $evaluation->term_label,
+                    'academic_score' => $evaluation->academic_score,
+                    'attendance_percent' => $evaluation->attendance_percent,
+                    'welfare_score' => $evaluation->welfare_score,
+                    'health_score' => $evaluation->health_score,
+                    'counselling_score' => $evaluation->counselling_score,
+                    'welfare_summary' => $evaluation->welfare_summary,
+                    'health_summary' => $evaluation->health_summary,
+                    'counselling_summary' => $evaluation->counselling_summary,
+                    'summary' => $evaluation->summary,
+                    'recommendations' => $evaluation->recommendations,
+                    'evaluated_at' => optional($evaluation->evaluated_at)?->toDateTimeString(),
+                ];
+            },
+            prepare: function (array $data, string $action): array {
+                $data['prepared_by'] = $data['prepared_by'] ?? Auth::id();
+                $data['evaluated_at'] = $data['evaluated_at'] ?? now();
+                if (array_key_exists('education_support_id', $data) && blank($data['education_support_id'])) {
+                    $data['education_support_id'] = null;
+                }
+
+                return $data;
+            },
+            singular: 'Termly evaluation',
         );
     }
 

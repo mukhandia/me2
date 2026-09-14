@@ -17,16 +17,39 @@ class SponsorProfileController extends Controller
         $user = $this->authenticatedUser();
 
         $sponsorship = Sponsorship::query()
-            ->with(['child.academicScores', 'child.educationSupports', 'child.termlyEvaluations', 'child.communications'])
+            ->with([
+                'child.academicScores',
+                'child.educationSupports',
+                'child.termlyEvaluations',
+                'child.communications',
+                'child.schoolEnrollments',
+                'child.schoolFeeSupports',
+                'child.welfareSupportRecords',
+                'child.healthSupportRecords',
+                'child.counsellingRecords',
+                'child.academicMonitoringEntries',
+                'child.photos' => fn ($query) => $query->forSponsors()->limit(12),
+                'child.updates' => fn ($query) => $query->published()->limit(5),
+            ])
             ->where('user_id', $user->id)
             ->where('status', 'active')
             ->latest('started_at')
             ->first();
 
+        $child = $sponsorship?->child;
+
         return view('pages.portal.sponsor-child', [
             'user' => $user,
-            'child' => $sponsorship?->child,
+            'child' => $child,
             'sponsorship' => $sponsorship,
+            'gallery' => $child?->photos ?? collect(),
+            'updates' => $child?->updates ?? collect(),
+            'enrollments' => $child?->schoolEnrollments ?? collect(),
+            'feeSupports' => $child?->schoolFeeSupports ?? collect(),
+            'welfareRecords' => $child?->welfareSupportRecords ?? collect(),
+            'healthRecords' => $child?->healthSupportRecords ?? collect(),
+            'counsellingRecords' => $child?->counsellingRecords ?? collect(),
+            'academicMonitoring' => $child?->academicMonitoringEntries ?? collect(),
             'groups' => SponsorDashboardController::navGroups('child'),
         ]);
     }

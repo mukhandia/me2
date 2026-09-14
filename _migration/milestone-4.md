@@ -77,13 +77,15 @@ Feature tests fake HTTP to Safaricom and POST the callback directly — no live 
 
 ### Sponsor
 
-- `/portal/sponsor` — rich dashboard
-- `/portal/sponsor/child` — sponsored child + education/evaluations
+- `/portal/sponsor` — rich dashboard (updates preview + gallery teaser)
+- `/portal/sponsor/child` — sponsored child + education/evaluations + photo gallery + welfare depth
+- `/portal/sponsor/updates` — chronological progress updates stream (text + optional photo)
 - `/portal/sponsor/report` — list of downloadable sponsorship reports
 - `/portal/sponsor/sponsorships/{sponsorship}/report` — sponsorship PDF download
 - `/portal/sponsor/contribute` — sponsorship contribution payment
-- `/portal/sponsor/notifications` — DB notifications
+- `/portal/sponsor/notifications` — DB notifications (including new progress updates)
 - `/portal/sponsor/donations`, `/messages`, `/settings`
+- `/portal/child-photos/{uuid}` — private progress photo stream (sponsor of child + admin; consent-aware)
 
 ### Donor
 
@@ -95,20 +97,53 @@ Feature tests fake HTTP to Safaricom and POST the callback directly — no live 
 
 ### Admin (also acts as case-worker)
 
-- `/portal/admin/education` — create/update education support + termly evaluations
-- `/portal/admin/education/evaluations/{id}` — evaluation report
+- `/portal/admin/education` — education hub: desk links + full create forms + recent supports/evaluations + progress photo upload + publish updates
+- `/portal/admin/education/evaluations/{id}` — evaluation report (admin edit form; sponsor read)
+- `/portal/admin/education/photos` (POST) — upload private progress photo for a child
+- `/portal/admin/education/updates` (POST) — publish sponsor-facing progress update (+ optional notify)
+- `/portal/admin/tables/school-enrollments` — AJAX placements
+- `/portal/admin/tables/school-fee-supports` — AJAX fee supports
+- `/portal/admin/tables/welfare-supports` — AJAX welfare case history
+- `/portal/admin/tables/health-supports` — AJAX health supports
+- `/portal/admin/tables/counselling-records` — AJAX counselling sessions
+- `/portal/admin/tables/academic-monitoring` — AJAX academic monitoring entries
+- `/portal/admin/tables/education-supports` — AJAX hub summaries
+- `/portal/admin/tables/termly-evaluations` — AJAX termly evaluations
 - Existing intake/matching/AJAX tables unchanged
 
 ## Education module
 
-- `education_supports` — enrollment, placement, school fees, welfare/health/counselling, academic monitoring, term label
-- `termly_evaluations` — snapshot of support + scores; summary reflects linked education support
-- Sponsors can read evaluations for their active child; admins create/update
+Structured case-work records (soft deletes + Auditable; admin mutations; sponsors read evaluations for their children):
+
+| Table / model | Purpose |
+|---------------|---------|
+| `school_enrollments` / `SchoolEnrollment` | School name, grade, status, enrollment date, placement notes |
+| `school_fee_supports` / `SchoolFeeSupport` | Amount, currency, status, term, paid_at, notes |
+| `welfare_support_records` / `WelfareSupportRecord` | Date, category, status, notes, recorded_by |
+| `health_support_records` / `HealthSupportRecord` | Date, category, status, notes, recorded_by |
+| `counselling_records` / `CounsellingRecord` | Session date, counsellor, notes, follow-up |
+| `academic_monitoring_entries` / `AcademicMonitoringEntry` | Term, subject, attendance %, scores, monitoring % |
+| `education_supports` / `EducationSupport` | Hub summary (still createable from desk; includes placement_notes + enrollment_date) |
+| `termly_evaluations` / `TermlyEvaluation` | Editable scores + welfare/health/counselling narratives; snapshot of latest structured records |
+
+AJAX resource keys: `school-enrollments`, `school-fee-supports`, `welfare-supports`, `health-supports`, `counselling-records`, `academic-monitoring`, `education-supports`, `termly-evaluations`.
+
+Termly evaluation create/edit accepts academic score, attendance, welfare/health/counselling scores and summaries, overall summary, recommendations, and optional education support link. Report view pulls hub + structured snapshot data.
+
+## Sponsor gallery & updates
+
+| Table / model | Purpose |
+|---------------|---------|
+| `child_photos` / `ChildPhoto` | Private-disk progress gallery; UUID route key; `visible_to_sponsors` + child `photo_consent` gate sponsor access |
+| `child_updates` / `ChildUpdate` | Chronological title/body/published_at/author stream; optional linked photo; notifies active sponsors |
+
+Sponsors view gallery + welfare depth on `/portal/sponsor/child` and the full stream on `/portal/sponsor/updates`. Policies allow view only (no create/update/delete). Welfare panels show status, dates, categories, counsellor name, enrollment/fee summaries — not internal case notes.
 
 ## Acceptance tests
 
 ```bash
 php artisan test --filter=Milestone4
+php artisan test --filter=SponsorGalleryWelfare
 ```
 
 Criteria covered:
@@ -116,10 +151,11 @@ Criteria covered:
 1. Sponsor register → view sponsored child → download report
 2. Donation E2E (fake) + receipt; M-Pesa STK + callback (HTTP faked)
 3. Education support create/update → reflected in termly evaluation report
+4. Sponsor sees own gallery/updates/welfare; other sponsor 404 / no leak; admin upload + notify; photo consent hides gallery
 
 ## Seed
 
-`PortalSeeder` includes education support + termly evaluation for Amina Njeri, and completed donation receipts for demo sponsors.
+`PortalSeeder` includes education support hub + structured enrollments/fees/welfare/health/counselling/academic monitoring + termly evaluation for Amina Njeri (photo consent on), sample private progress photo + published updates, and completed donation receipts for demo sponsors.
 
 ## Week 5 handoff / gaps
 
@@ -127,4 +163,4 @@ Criteria covered:
 - ~~HTML-only receipts/reports~~ — closed: `barryvdh/laravel-dompdf` serves real PDFs for sponsorship reports and donation receipt downloads
 - Stripe remains secondary wiring only
 - Richer case-worker role (non-admin) can be split from admin later
-- Photo gallery updates for sponsors still rely on communications + documents
+- ~~Photo gallery updates for sponsors still rely on communications + documents~~ — closed: `child_photos` + `child_updates` with sponsor stream and admin education desk uploads

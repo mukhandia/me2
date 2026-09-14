@@ -3,26 +3,45 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Models\ChildUpdate;
 use App\Models\Communication;
 use App\Models\Donation;
 use App\Models\Sponsorship;
+use App\Support\SponsorChildAccess;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class SponsorDashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(SponsorChildAccess $access): View
     {
         $user = $this->authenticatedUser();
 
         $sponsorship = Sponsorship::query()
-            ->with(['child.academicScores', 'child.educationSupports', 'child.termlyEvaluations'])
+            ->with([
+                'child.academicScores',
+                'child.educationSupports',
+                'child.termlyEvaluations',
+                'child.photos' => fn ($query) => $query->forSponsors()->limit(6),
+            ])
             ->where('user_id', $user->id)
             ->where('status', 'active')
             ->latest('started_at')
             ->first();
 
         $child = $sponsorship?->child;
+        $childIds = $access->childIdsFor($user);
+
+        $latestUpdates = ChildUpdate::query()
+            ->with(['child', 'photo.child'])
+            ->published()
+            ->when(
+                $childIds === [],
+                fn ($query) => $query->whereRaw('1 = 0'),
+                fn ($query) => $query->whereIn('child_id', $childIds),
+            )
+            ->limit(5)
+            ->get();
 
         $history = Sponsorship::query()
             ->with('child')
@@ -81,6 +100,8 @@ class SponsorDashboardController extends Controller
             'academicChart' => $academicChart,
             'educationSupports' => $child?->educationSupports ?? collect(),
             'evaluations' => $child?->termlyEvaluations ?? collect(),
+            'gallery' => $child?->photos ?? collect(),
+            'latestUpdates' => $latestUpdates,
             'unreadNotifications' => $user->unreadNotifications()->count(),
             'sponsorshipMonths' => $sponsorshipMonths,
             'totalGiven' => $totalGiven,
@@ -102,6 +123,7 @@ class SponsorDashboardController extends Controller
                 'items' => [
                     ['label' => 'Dashboard', 'icon' => 'home', 'href' => route('portal.sponsor'), 'active' => $active === 'dashboard'],
                     ['label' => 'Sponsored Child', 'icon' => 'user', 'href' => route('portal.sponsor.child'), 'active' => $active === 'child'],
+                    ['label' => 'Updates', 'icon' => 'file-text', 'href' => route('portal.sponsor.updates'), 'active' => $active === 'updates'],
                     ['label' => 'Messages', 'icon' => 'message-square', 'href' => route('portal.sponsor.messages'), 'active' => $active === 'messages'],
                     ['label' => 'Notifications', 'icon' => 'bell', 'href' => route('portal.sponsor.notifications'), 'active' => $active === 'notifications'],
                 ],

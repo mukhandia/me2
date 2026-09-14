@@ -8,6 +8,7 @@ use App\Http\Controllers\Portal\SponsorDashboardController;
 use App\Http\Requests\Portal\StoreEducationSupportRequest;
 use App\Http\Requests\Portal\StoreTermlyEvaluationRequest;
 use App\Http\Requests\Portal\UpdateEducationSupportRequest;
+use App\Http\Requests\Portal\UpdateTermlyEvaluationRequest;
 use App\Models\Child;
 use App\Models\EducationSupport;
 use App\Models\TermlyEvaluation;
@@ -25,16 +26,26 @@ class EducationSupportController extends Controller
         $supports = EducationSupport::query()
             ->with(['child', 'recorder'])
             ->latest('id')
-            ->paginate(20);
+            ->paginate(10);
 
         $children = Child::query()->orderBy('first_name')->orderBy('last_name')->get();
+        $recentPhotos = \App\Models\ChildPhoto::query()
+            ->with('child')
+            ->latest('id')
+            ->limit(40)
+            ->get();
 
         return view('pages.portal.admin-education', [
             'supports' => $supports,
             'children' => $children,
+            'recentPhotos' => $recentPhotos,
             'evaluations' => TermlyEvaluation::query()->with('child')->latest('evaluated_at')->limit(10)->get(),
+            'deskLinks' => $this->deskLinks(),
             'groups' => AdminDashboardController::navGroups('education'),
             'user' => $this->user(),
+            'enrollmentStatuses' => EducationSupport::ENROLLMENT_STATUSES,
+            'feeStatuses' => EducationSupport::FEE_STATUSES,
+            'supportStatuses' => EducationSupport::SUPPORT_STATUSES,
         ]);
     }
 
@@ -67,7 +78,33 @@ class EducationSupportController extends Controller
         $evaluation = $evaluations->createOrUpdate($child, $request->validated(), $this->authenticatedUser());
         $auditLog->record($this->user(), "Saved termly evaluation #{$evaluation->id}");
 
-        return back()->with('status', 'Termly evaluation saved.');
+        return redirect()
+            ->route('portal.admin.education.evaluations.show', $evaluation)
+            ->with('status', 'Termly evaluation saved.');
+    }
+
+    public function updateEvaluation(
+        UpdateTermlyEvaluationRequest $request,
+        TermlyEvaluation $termlyEvaluation,
+        TermlyEvaluationService $evaluations,
+        RecordsAuditLog $auditLog,
+    ): RedirectResponse {
+        abort_unless($this->user()?->isAdmin(), 403);
+
+        $evaluation = $evaluations->createOrUpdate(
+            $termlyEvaluation->child,
+            [
+                ...$request->validated(),
+                'child_id' => $termlyEvaluation->child_id,
+            ],
+            $this->authenticatedUser(),
+        );
+
+        $auditLog->record($this->user(), "Updated termly evaluation #{$evaluation->id}");
+
+        return redirect()
+            ->route('portal.admin.education.evaluations.show', $evaluation)
+            ->with('status', 'Termly evaluation updated.');
     }
 
     public function showEvaluation(TermlyEvaluation $termlyEvaluation): View
@@ -94,5 +131,54 @@ class EducationSupportController extends Controller
                 ? AdminDashboardController::navGroups('education')
                 : SponsorDashboardController::navGroups('child'),
         ]);
+    }
+
+    /**
+     * @return list<array{label: string, description: string, href: string}>
+     */
+    private function deskLinks(): array
+    {
+        return [
+            [
+                'label' => 'School enrollments',
+                'description' => 'Placements, grades, and enrollment dates',
+                'href' => route('portal.admin.tables.show', 'school-enrollments'),
+            ],
+            [
+                'label' => 'School fee supports',
+                'description' => 'Fee amounts, terms, and payment status',
+                'href' => route('portal.admin.tables.show', 'school-fee-supports'),
+            ],
+            [
+                'label' => 'Welfare supports',
+                'description' => 'Structured welfare case history',
+                'href' => route('portal.admin.tables.show', 'welfare-supports'),
+            ],
+            [
+                'label' => 'Health supports',
+                'description' => 'Health visits and follow-up notes',
+                'href' => route('portal.admin.tables.show', 'health-supports'),
+            ],
+            [
+                'label' => 'Counselling records',
+                'description' => 'Sessions, counsellors, and follow-ups',
+                'href' => route('portal.admin.tables.show', 'counselling-records'),
+            ],
+            [
+                'label' => 'Academic monitoring',
+                'description' => 'Term scores, attendance, and subjects',
+                'href' => route('portal.admin.tables.show', 'academic-monitoring'),
+            ],
+            [
+                'label' => 'Education supports',
+                'description' => 'Case hub summaries (AJAX table)',
+                'href' => route('portal.admin.tables.show', 'education-supports'),
+            ],
+            [
+                'label' => 'Termly evaluations',
+                'description' => 'Editable reports for sponsors and admins',
+                'href' => route('portal.admin.tables.show', 'termly-evaluations'),
+            ],
+        ];
     }
 }

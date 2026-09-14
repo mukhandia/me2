@@ -3,26 +3,35 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
+use App\Models\AcademicMonitoringEntry;
 use App\Models\AcademicScore;
 use App\Models\AuditLog;
 use App\Models\Child;
+use App\Models\ChildPhoto;
+use App\Models\ChildUpdate;
 use App\Models\Church;
 use App\Models\Communication;
+use App\Models\CounsellingRecord;
 use App\Models\Donation;
 use App\Models\Donor;
 use App\Models\EducationSupport;
 use App\Models\EntrepreneurshipParticipant;
+use App\Models\HealthSupportRecord;
 use App\Models\MeIndicator;
 use App\Models\NewsPost;
 use App\Models\PartnerOrganization;
 use App\Models\Programme;
+use App\Models\SchoolEnrollment;
+use App\Models\SchoolFeeSupport;
 use App\Models\Sponsor;
 use App\Models\Sponsorship;
 use App\Models\User;
 use App\Models\Volunteer;
+use App\Models\WelfareSupportRecord;
 use App\Services\Education\TermlyEvaluationService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class PortalSeeder extends Seeder
 {
@@ -209,13 +218,7 @@ class PortalSeeder extends Seeder
                 'community_name' => 'Eastlands',
                 'status' => 'matched',
                 'public_slug' => 'amina-njeri',
-                'photo_consent' => false,
-                'approved_at' => now()->subMonths(15),
-            ],
-        );
-
-        Child::query()->updateOrCreate(
-            ['first_name' => 'Brian', 'last_name' => 'Kamau'],
+                'photo_consent' => true,
             [
                 'programme' => 'Education',
                 'school' => 'Bright Future Academy',
@@ -412,14 +415,130 @@ class PortalSeeder extends Seeder
             ->where('term_label', '2026-T1')
             ->first();
 
+        SchoolEnrollment::query()->updateOrCreate(
+            ['child_id' => $matchedChild->id, 'term_label' => '2026-T1'],
+            [
+                'recorded_by' => $admin->id,
+                'school_name' => 'Hope Primary School',
+                'grade_level' => 'Grade 6',
+                'status' => 'enrolled',
+                'enrollment_date' => now()->subMonths(8)->toDateString(),
+                'placement_notes' => 'Continued placement under Education Pillar.',
+            ],
+        );
+
+        SchoolFeeSupport::query()->updateOrCreate(
+            ['child_id' => $matchedChild->id, 'term_label' => '2026-T1'],
+            [
+                'recorded_by' => $admin->id,
+                'amount' => 18500,
+                'currency' => 'KES',
+                'status' => 'paid',
+                'paid_at' => now()->subMonths(1),
+                'notes' => 'Term 1 school fees covered.',
+            ],
+        );
+
+        WelfareSupportRecord::query()->updateOrCreate(
+            ['child_id' => $matchedChild->id, 'term_label' => '2026-T1', 'category' => 'psychosocial'],
+            [
+                'recorded_by' => $admin->id,
+                'recorded_on' => now()->subWeeks(3)->toDateString(),
+                'status' => 'stable',
+                'notes' => 'Home visit confirmed stable welfare conditions.',
+            ],
+        );
+
+        HealthSupportRecord::query()->updateOrCreate(
+            ['child_id' => $matchedChild->id, 'term_label' => '2026-T1', 'category' => 'checkup'],
+            [
+                'recorded_by' => $admin->id,
+                'recorded_on' => now()->subWeeks(4)->toDateString(),
+                'status' => 'good',
+                'notes' => 'Routine health checkup completed.',
+            ],
+        );
+
+        CounsellingRecord::query()->updateOrCreate(
+            ['child_id' => $matchedChild->id, 'term_label' => '2026-T1', 'session_date' => now()->subWeeks(2)->toDateString()],
+            [
+                'recorded_by' => $admin->id,
+                'counsellor' => 'Grace Wanjiku',
+                'status' => 'on_track',
+                'notes' => 'Confidence and classroom engagement improving.',
+                'follow_up' => 'Check-in mid next term.',
+                'follow_up_date' => now()->addMonths(2)->toDateString(),
+            ],
+        );
+
+        AcademicMonitoringEntry::query()->updateOrCreate(
+            ['child_id' => $matchedChild->id, 'term_label' => '2026-T1', 'subject' => 'Overall'],
+            [
+                'recorded_by' => $admin->id,
+                'attendance_percent' => 92,
+                'score' => 86,
+                'monitoring_percent' => 88,
+                'notes' => 'Strong term performance across core subjects.',
+                'recorded_on' => now()->subWeek()->toDateString(),
+            ],
+        );
+
         app(TermlyEvaluationService::class)->createOrUpdate(
             $matchedChild,
             [
                 'term_label' => '2026-T1',
                 'education_support_id' => $support?->id,
+                'academic_score' => 86,
+                'attendance_percent' => 92,
+                'welfare_summary' => 'psychosocial — stable — Home visit confirmed stable welfare conditions.',
+                'health_summary' => 'checkup — good — Routine health checkup completed.',
+                'counselling_summary' => 'Grace Wanjiku — on_track — Confidence and classroom engagement improving.',
                 'summary' => 'Amina continues strong academic progress with stable welfare and paid school fees.',
+                'recommendations' => 'Maintain fee support and mid-term counselling check-in.',
             ],
             $admin,
+        );
+
+        $seedPhotoPath = 'child-photos/'.$matchedChild->id.'/seed-classroom.jpg';
+        $placeholder = public_path('images/sponsorship.jpg');
+        if (is_file($placeholder)) {
+            Storage::disk('private')->put($seedPhotoPath, file_get_contents($placeholder));
+        } else {
+            Storage::disk('private')->put($seedPhotoPath, 'seed-placeholder');
+        }
+
+        $seedPhoto = ChildPhoto::query()->firstOrCreate(
+            ['child_id' => $matchedChild->id, 'path' => $seedPhotoPath],
+            [
+                'uploaded_by' => $admin->id,
+                'disk' => 'private',
+                'original_name' => 'classroom-day.jpg',
+                'mime_type' => 'image/jpeg',
+                'size' => Storage::disk('private')->size($seedPhotoPath),
+                'caption' => 'Mentoring day in class',
+                'taken_on' => now()->subDays(12)->toDateString(),
+                'visible_to_sponsors' => true,
+            ],
+        );
+
+        ChildUpdate::query()->updateOrCreate(
+            ['child_id' => $matchedChild->id, 'title' => 'Term 1 classroom highlight'],
+            [
+                'author_id' => $admin->id,
+                'child_photo_id' => $seedPhoto->id,
+                'body' => "Amina participated eagerly in reading circle this month. Attendance remains strong and she is settling well with her mentor.",
+                'published_at' => now()->subDays(5),
+            ],
+        );
+
+        ChildUpdate::query()->updateOrCreate(
+            ['child_id' => $matchedChild->id, 'title' => 'Welfare check-in shared'],
+            [
+                'author_id' => $admin->id,
+                'child_photo_id' => null,
+                'body' => 'A home visit confirmed stable welfare support. School fees for the term are paid and counselling remains on track.',
+                'published_at' => now()->subDays(2),
+            ],
         );
 
         Volunteer::query()->updateOrCreate(

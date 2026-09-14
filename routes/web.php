@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\SponsorRegistrationController;
 use App\Http\Controllers\Payments\PaymentWebhookController;
 use App\Http\Controllers\Portal\Admin\AdminAjaxResourceController;
 use App\Http\Controllers\Portal\Admin\AdminOptionsController;
+use App\Http\Controllers\Portal\Admin\ChildProgressController;
 use App\Http\Controllers\Portal\Admin\EducationSupportController;
 use App\Http\Controllers\Portal\AdminChildController;
 use App\Http\Controllers\Portal\AdminDashboardController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Portal\AdminNewsPostController;
 use App\Http\Controllers\Portal\AdminReportController;
 use App\Http\Controllers\Portal\AdminVolunteerController;
 use App\Http\Controllers\Portal\BeneficiaryPortalController;
+use App\Http\Controllers\Portal\ChildPhotoDownloadController;
 use App\Http\Controllers\Portal\DocumentDownloadController;
 use App\Http\Controllers\Portal\DonorDashboardController;
 use App\Http\Controllers\Portal\Intake\IntakeController;
@@ -24,6 +26,7 @@ use App\Http\Controllers\Portal\SponsorMessageController;
 use App\Http\Controllers\Portal\SponsorNotificationController;
 use App\Http\Controllers\Portal\SponsorProfileController;
 use App\Http\Controllers\Portal\SponsorReportController;
+use App\Http\Controllers\Portal\SponsorUpdatesController;
 use App\Http\Controllers\Site\BeneficiaryProfileController;
 use App\Http\Controllers\Site\ContactMessageController;
 use App\Http\Controllers\Site\DonationCheckoutController;
@@ -81,11 +84,14 @@ Route::post('/logout', [PortalLoginController::class, 'destroy'])
 Route::middleware(['auth.private'])->group(function () {
     Route::get('/portal/documents/{document}', DocumentDownloadController::class)
         ->name('portal.documents.download');
+    Route::get('/portal/child-photos/{childPhoto}', ChildPhotoDownloadController::class)
+        ->name('portal.child-photos.show');
 });
 
 Route::middleware(['auth.private', 'role:sponsor'])->prefix('portal/sponsor')->group(function () {
     Route::get('/', SponsorDashboardController::class)->name('portal.sponsor');
     Route::get('/child', [SponsorProfileController::class, 'child'])->name('portal.sponsor.child');
+    Route::get('/updates', SponsorUpdatesController::class)->name('portal.sponsor.updates');
     Route::get('/messages', [SponsorMessageController::class, 'index'])->name('portal.sponsor.messages');
     Route::post('/messages', [SponsorMessageController::class, 'store'])->name('portal.sponsor.messages.store');
     Route::post('/messages/{communication}/read', [SponsorMessageController::class, 'markRead'])->name('portal.sponsor.messages.read');
@@ -132,7 +138,10 @@ Route::middleware(['auth.private', 'role:admin'])->prefix('portal/admin')->group
     Route::post('/education', [EducationSupportController::class, 'store'])->name('portal.admin.education.store');
     Route::put('/education/{educationSupport}', [EducationSupportController::class, 'update'])->name('portal.admin.education.update');
     Route::post('/education/evaluations', [EducationSupportController::class, 'storeEvaluation'])->name('portal.admin.education.evaluations.store');
+    Route::put('/education/evaluations/{termlyEvaluation}', [EducationSupportController::class, 'updateEvaluation'])->name('portal.admin.education.evaluations.update');
     Route::get('/education/evaluations/{termlyEvaluation}', [EducationSupportController::class, 'showEvaluation'])->name('portal.admin.education.evaluations.show');
+    Route::post('/education/photos', [ChildProgressController::class, 'storePhoto'])->name('portal.admin.education.photos.store');
+    Route::post('/education/updates', [ChildProgressController::class, 'storeUpdate'])->name('portal.admin.education.updates.store');
 
     Route::get('/intake', [IntakeController::class, 'index'])->name('portal.admin.intake');
     Route::post('/intake', [IntakeController::class, 'store'])->name('portal.admin.intake.store');

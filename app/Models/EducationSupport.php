@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'child_id',
@@ -30,7 +31,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class EducationSupport extends Model
 {
     /** @use HasFactory<EducationSupportFactory> */
-    use Auditable, HasFactory;
+    use Auditable, HasFactory, SoftDeletes;
+
+    public const ENROLLMENT_STATUSES = ['enrolled', 'transferred', 'graduated', 'withdrawn', 'pending'];
+
+    public const FEE_STATUSES = ['pending', 'partial', 'paid', 'overdue', 'waived'];
+
+    public const SUPPORT_STATUSES = ['stable', 'good', 'on_track', 'monitoring', 'needs_attention', 'critical', 'pending'];
 
     protected $attributes = [
         'enrollment_status' => 'enrolled',

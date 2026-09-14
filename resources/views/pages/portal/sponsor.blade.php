@@ -116,6 +116,51 @@
         </x-dashboard.card>
     </div>
 
+    <div class="grid gap-6 xl:grid-cols-3">
+        <x-dashboard.card title="Progress updates" class="xl:col-span-2">
+            <ul class="space-y-4 text-sm">
+                @forelse ($latestUpdates as $update)
+                    <li class="rounded-xl border border-border p-4">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <p class="font-medium">{{ $update->title }}</p>
+                            <time class="text-xs text-muted-foreground">{{ $update->published_at?->format('d M Y') }}</time>
+                        </div>
+                        <p class="mt-1 text-muted-foreground">{{ $update->child?->full_name }} — {{ \Illuminate\Support\Str::limit($update->body, 120) }}</p>
+                    </li>
+                @empty
+                    <li class="text-muted-foreground">No progress updates yet.</li>
+                @endforelse
+            </ul>
+            <div class="mt-4">
+                <a href="{{ route('portal.sponsor.updates') }}" class="text-sm font-medium text-primary">Open updates stream</a>
+            </div>
+        </x-dashboard.card>
+
+        <x-dashboard.card title="Photo gallery">
+            @if ($child?->photo_consent && ($gallery ?? collect())->isNotEmpty())
+                <div class="grid grid-cols-2 gap-2">
+                    @foreach ($gallery->take(4) as $photo)
+                        <a href="{{ route('portal.child-photos.show', $photo) }}" class="overflow-hidden rounded-lg border border-border">
+                            <img
+                                src="{{ route('portal.child-photos.show', $photo) }}"
+                                alt="{{ $photo->caption ?: 'Progress photo' }}"
+                                class="aspect-square w-full object-cover"
+                                loading="lazy"
+                            >
+                        </a>
+                    @endforeach
+                </div>
+                <div class="mt-4">
+                    <a href="{{ route('portal.sponsor.child') }}" class="text-sm font-medium text-primary">View full gallery</a>
+                </div>
+            @elseif ($child && ! $child->photo_consent)
+                <p class="text-sm text-muted-foreground">Gallery unlocks when photo consent is recorded.</p>
+            @else
+                <p class="text-sm text-muted-foreground">No shared photos yet.</p>
+            @endif
+        </x-dashboard.card>
+    </div>
+
     @if (($educationSupports ?? collect())->isNotEmpty() || ($evaluations ?? collect())->isNotEmpty())
         <x-dashboard.card title="Education & termly progress">
             <div class="grid gap-6 lg:grid-cols-2 text-sm">
@@ -128,6 +173,9 @@
                             <li class="text-muted-foreground">None yet.</li>
                         @endforelse
                     </ul>
+                    <div class="mt-3">
+                        <a href="{{ route('portal.sponsor.child') }}" class="text-sm font-medium text-primary">View welfare & education depth</a>
+                    </div>
                 </div>
                 <div>
                     <h3 class="font-medium">Evaluations</h3>

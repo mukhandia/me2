@@ -25,6 +25,9 @@ class StoreTermlyEvaluationRequest extends FormRequest
             'welfare_score' => ['nullable', 'integer', 'min:0', 'max:100'],
             'health_score' => ['nullable', 'integer', 'min:0', 'max:100'],
             'counselling_score' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'welfare_summary' => ['nullable', 'string', 'max:5000'],
+            'health_summary' => ['nullable', 'string', 'max:5000'],
+            'counselling_summary' => ['nullable', 'string', 'max:5000'],
             'summary' => ['nullable', 'string', 'max:5000'],
             'recommendations' => ['nullable', 'string', 'max:5000'],
         ];

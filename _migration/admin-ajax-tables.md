@@ -54,6 +54,14 @@ CSRF: dashboard layout exposes `<meta name="csrf-token">`; the JS module sends `
 | `news` | NewsPost | CRUD |
 | `communications` | Communication | CRUD |
 | `academic-scores` | AcademicScore | CRUD |
+| `education-supports` | EducationSupport | CRUD |
+| `school-enrollments` | SchoolEnrollment | CRUD |
+| `school-fee-supports` | SchoolFeeSupport | CRUD |
+| `welfare-supports` | WelfareSupportRecord | CRUD |
+| `health-supports` | HealthSupportRecord | CRUD |
+| `counselling-records` | CounsellingRecord | CRUD |
+| `academic-monitoring` | AcademicMonitoringEntry | CRUD |
+| `termly-evaluations` | TermlyEvaluation | CRUD |
 | `me-indicators` | MeIndicator | CRUD |
 | `safeguarding` | SafeguardingRecord | CRUD (admin-only) |
 | `documents` | Document | list / update metadata / delete (no AJAX create; downloads stay on authorized route) |

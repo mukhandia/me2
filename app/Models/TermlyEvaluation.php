@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'child_id',
@@ -19,6 +20,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'welfare_score',
     'health_score',
     'counselling_score',
+    'welfare_summary',
+    'health_summary',
+    'counselling_summary',
     'summary',
     'recommendations',
     'snapshot',
@@ -27,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TermlyEvaluation extends Model
 {
     /** @use HasFactory<TermlyEvaluationFactory> */
-    use Auditable, HasFactory;
+    use Auditable, HasFactory, SoftDeletes;
 
     /**
      * @return array<string, string>

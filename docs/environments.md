@@ -61,6 +61,46 @@ FILESYSTEM_DISK=s3   # recommended for multi-server setups
 - HTTPS, secure session cookies, and queue/cache workers as needed.
 - Run migrations deliberately; never seed production with demo passwords.
 
+## CI/CD (GitHub Actions)
+
+Workflow: `.github/workflows/ci-cd.yml`
+
+| Branch | GitHub Environment | Behavior |
+|--------|--------------------|----------|
+| `staging` | `staging` | Full Pest suite → build → rsync → migrate + cache |
+| `main` | `production` | Full Pest suite → build → rsync → migrate + cache (no seed) |
+| PRs to either | — | Tests + asset build only (no deploy) |
+
+Build/test/composer/npm run on GitHub. The server only runs: `migrate --force`, cache rebuild, optional `storage:link`, and **staging-only** seed when you re-run the workflow with **Run database seeders**.
+
+Nothing is hardcoded for hosts, users, or paths — each GitHub Environment holds its own secrets.
+
+### One-time setup
+
+1. In GitHub → **Settings → Environments**, create two environments: `staging` and `production`.
+2. Generate a deploy key per server (or one key authorized on both):
+
+```sh
+ssh-keygen -t ed25519 -C "github-actions-me2-staging" -f me2_staging_deploy -N ""
+ssh-keygen -t ed25519 -C "github-actions-me2-production" -f me2_production_deploy -N ""
+```
+
+3. Append each public key to that server’s `~/.ssh/authorized_keys`.
+4. Add the secrets below on **each** environment (same names, different values).
+
+### Secrets per environment (`staging` and `production`)
+
+| Secret | Required | Notes |
+|--------|----------|--------|
+| `SSH_HOST` | yes | Server hostname or IP |
+| `SSH_USER` | yes | SSH deploy user |
+| `DEPLOY_PATH` | yes | Absolute app path on the server |
+| `SSH_KEY` | yes | Private key contents |
+| `SSH_PORT` | no | Defaults to `22` if unset |
+
+Keep each server’s `.env` on the host only — rsync never overwrites `.env`. Create `staging` from `main` once (`git checkout -b staging && git push -u origin staging`) before using staging deploys.
+
+
 ## Disks for Child Protection data
 
 - `private` — local non-public root (`storage/app/private`), `serve => false`.

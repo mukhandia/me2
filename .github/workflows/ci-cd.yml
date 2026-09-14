@@ -1,0 +1,191 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+    branches: [main, staging]
+  workflow_dispatch:
+    inputs:
+      run_seed:
+        description: Run database seeders after deploy (staging only; never production)
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, sqlite3, bcmath, ctype, fileinfo, json, openssl, tokenizer, xml, curl, zip, gd
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install NPM dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Prepare testing environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run full test suite
+        run: php artisan test
+
+  deploy:
+    name: Deploy (${{ github.ref_name == 'main' && 'production' || 'staging' }})
+    needs: test
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+
+    env:
+      DEPLOY_ENV: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql, bcmath, ctype, fileinfo, json, openssl, tokenizer, xml, curl, zip, gd
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-prod-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-prod-${{ runner.os }}-
+
+      - name: Install production Composer dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install NPM dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Resolve deploy target
+        id: target
+        shell: bash
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+        run: |
+          HOST="$SSH_HOST"
+          SSH_USER_VALUE="$SSH_USER"
+          PATH_VALUE="$DEPLOY_PATH"
+          PORT="${SSH_PORT:-22}"
+          KEY="$SSH_KEY"
+
+          missing=0
+          if [ -z "$HOST" ]; then echo "::error::Missing SSH_HOST secret for ${{ env.DEPLOY_ENV }} environment"; missing=1; fi
+          if [ -z "$SSH_USER_VALUE" ]; then echo "::error::Missing SSH_USER secret for ${{ env.DEPLOY_ENV }} environment"; missing=1; fi
+          if [ -z "$PATH_VALUE" ]; then echo "::error::Missing DEPLOY_PATH secret for ${{ env.DEPLOY_ENV }} environment"; missing=1; fi
+          if [ -z "$KEY" ]; then echo "::error::Missing SSH_KEY secret for ${{ env.DEPLOY_ENV }} environment"; missing=1; fi
+          if [ "$missing" -ne 0 ]; then exit 1; fi
+
+          {
+            echo "host=$HOST"
+            echo "user=$SSH_USER_VALUE"
+            echo "path=$PATH_VALUE"
+            echo "port=$PORT"
+          } >> "$GITHUB_OUTPUT"
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Rsync application to server
+        shell: bash
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -p ${{ steps.target.outputs.port }} -o IdentitiesOnly=yes" \
+            --exclude-from='.rsync-deploy-exclude' \
+            ./ \
+            "${{ steps.target.outputs.user }}@${{ steps.target.outputs.host }}:${{ steps.target.outputs.path }}"
+
+      - name: Run remote post-deploy commands
+        shell: bash
+        run: |
+          RUN_SEED='false'
+          if [ "${{ github.ref_name }}" = "staging" ] && [ "${{ github.event.inputs.run_seed || 'false' }}" = "true" ]; then
+            RUN_SEED='true'
+          fi
+
+          ssh -i ~/.ssh/deploy_key \
+            -p "${{ steps.target.outputs.port }}" \
+            -o IdentitiesOnly=yes \
+            "${{ steps.target.outputs.user }}@${{ steps.target.outputs.host }}" \
+            "DEPLOY_PATH='${{ steps.target.outputs.path }}' RUN_SEED='${RUN_SEED}' bash -s" <<'EOF'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+
+          mkdir -p \
+            storage/framework/{cache/data,sessions,views} \
+            storage/logs \
+            storage/app/{private,public} \
+            bootstrap/cache
+
+          php artisan migrate --force
+          php artisan optimize:clear
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+          php artisan event:cache || true
+
+          if [ "$RUN_SEED" = "true" ]; then
+            php artisan db:seed --force
+          fi
+
+          php artisan storage:link || true
+          EOF
