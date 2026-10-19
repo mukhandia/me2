@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\ChurchRegistrationController;
 use App\Http\Controllers\Auth\PortalLoginController;
 use App\Http\Controllers\Auth\SponsorRegistrationController;
 use App\Http\Controllers\Payments\PaymentWebhookController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Portal\AdminNewsPostController;
 use App\Http\Controllers\Portal\AdminReportController;
 use App\Http\Controllers\Portal\AdminVolunteerController;
 use App\Http\Controllers\Portal\BeneficiaryPortalController;
+use App\Http\Controllers\Portal\ChurchPortalController;
 use App\Http\Controllers\Portal\ChildPhotoDownloadController;
 use App\Http\Controllers\Portal\DocumentDownloadController;
 use App\Http\Controllers\Portal\DonorDashboardController;
@@ -74,6 +76,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/signin', [PortalLoginController::class, 'store'])->name('login.store');
     Route::get('/register/sponsor', [SponsorRegistrationController::class, 'create'])->name('register.sponsor');
     Route::post('/register/sponsor', [SponsorRegistrationController::class, 'store'])->name('register.sponsor.store');
+    Route::get('/register/church', [ChurchRegistrationController::class, 'create'])->name('register.church');
+    Route::post('/register/church', [ChurchRegistrationController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('register.church.store');
     Route::get('/password/set/{token}', [SponsorRegistrationController::class, 'showSetPassword'])->name('password.set');
     Route::post('/password/set', [SponsorRegistrationController::class, 'storeSetPassword'])->name('password.set.store');
 });
@@ -127,7 +133,10 @@ Route::middleware(['auth.private', 'role:youth_participant'])->prefix('portal/yo
 });
 
 Route::middleware(['auth.private', 'role:church'])->prefix('portal/church')->group(function () {
-    Route::get('/', [RoleHomeController::class, 'church'])->name('portal.church');
+    Route::get('/', [ChurchPortalController::class, 'home'])->name('portal.church');
+    Route::get('/profile', [ChurchPortalController::class, 'profile'])->name('portal.church.profile');
+    Route::get('/profile/edit', [ChurchPortalController::class, 'edit'])->name('portal.church.profile.edit');
+    Route::put('/profile', [ChurchPortalController::class, 'update'])->name('portal.church.profile.update');
 });
 
 Route::middleware(['auth.private', 'role:partner_organization'])->prefix('portal/partner')->group(function () {
