@@ -53,9 +53,34 @@ const bootDashboardNav = () => {
     }
 };
 
+const bootPasswordToggles = () => {
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+        const wrapper = button.closest('.relative');
+        const input = wrapper?.querySelector('[data-password-input]');
+        if (! input) {
+            return;
+        }
+
+        const showIcon = button.querySelector('[data-password-icon="show"]');
+        const hideIcon = button.querySelector('[data-password-icon="hide"]');
+
+        button.addEventListener('click', () => {
+            const revealing = input.type === 'password';
+            input.type = revealing ? 'text' : 'password';
+            button.setAttribute('aria-pressed', revealing ? 'true' : 'false');
+            button.setAttribute('aria-label', revealing ? 'Hide password' : 'Show password');
+            showIcon?.classList.toggle('hidden', revealing);
+            showIcon?.classList.toggle('grid', ! revealing);
+            hideIcon?.classList.toggle('hidden', ! revealing);
+            hideIcon?.classList.toggle('grid', revealing);
+        });
+    });
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     bootAdminAjaxTables();
     bootDashboardNav();
+    bootPasswordToggles();
 
     const header = document.querySelector('[data-site-header]');
     const toggle = document.querySelector('[data-mobile-menu-toggle]');

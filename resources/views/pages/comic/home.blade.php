@@ -1,7 +1,7 @@
 @php
 $primaryActions = [
     ['label' => 'Assess Your Church', 'href' => route('contact'), 'icon' => 'clipboard-list'],
-    ['label' => 'Register Your Church', 'href' => route('contact'), 'icon' => 'building-2'],
+    ['label' => 'Register Your Church', 'href' => route('register.church'), 'icon' => 'building-2'],
     ['label' => 'Join a Training', 'href' => route('contact'), 'icon' => 'graduation-cap'],
     ['label' => 'Access Resources', 'href' => route('contact'), 'icon' => 'book-open'],
     ['label' => 'Partner with CoMiC', 'href' => route('partner'), 'icon' => 'handshake'],
