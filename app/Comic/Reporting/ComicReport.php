@@ -12,6 +12,7 @@ use App\Models\ComicAssessment;
 use App\Models\Programme;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class ComicReport
@@ -44,6 +45,8 @@ class ComicReport
                 ['label' => 'Churches in scope', 'value' => (string) $churches->count()],
                 ['label' => 'Completed assessments', 'value' => (string) $scores->count()],
                 ['label' => 'Average score', 'value' => $scores->isEmpty() ? '—' : number_format((float) $scores->avg('overall_score'), 1).' / 5'],
+                ['label' => 'Support engagements', 'value' => $this->scopedCount('support_requests', $churches)],
+                ['label' => 'Toolkit submissions', 'value' => $this->scopedCount('toolkit_submissions', $churches)],
             ],
             'series' => $series,
             'rows' => $rows,
@@ -156,7 +159,7 @@ class ComicReport
                 'Programme' => $programme->name,
                 'Progress' => (string) ($programme->progress_percent ?? '—'),
                 'Churches assessed' => (string) $scores->count(),
-                'Average score' => $scores->isEmpty() ? '—' : number_format((float) $scores->avg(), 1),
+                'Average score' => $scores->isEmpty() ? '—' : number_format((float) $scores->avg('overall_score'), 1),
             ])->all(),
             ReportLevel::National => $this->nationalRows($churches, $byChurch),
         };
@@ -276,5 +279,21 @@ class ComicReport
         }
 
         return number_format((float) $scores->avg('overall_score'), 1);
+    }
+
+    /**
+     * @param  Collection<int, Church>  $churches
+     */
+    private function scopedCount(string $table, Collection $churches): string
+    {
+        if (! Schema::hasTable($table) || ! Schema::hasColumn($table, 'church_id')) {
+            return '—';
+        }
+
+        if ($churches->isEmpty()) {
+            return '0';
+        }
+
+        return (string) DB::table($table)->whereIn('church_id', $churches->pluck('id'))->count();
     }
 }

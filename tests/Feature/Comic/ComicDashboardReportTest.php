@@ -7,8 +7,13 @@ use App\Comic\Reporting\ReportLevel;
 use App\Enums\UserRole;
 use App\Geography\Models\ChurchPlacement;
 use App\Geography\Models\Region;
+use App\Mentorship\Models\SupportRequest;
 use App\Models\ComicAssessment;
 use App\Models\ComicAssessmentScore;
+use App\Resources\Models\LibraryAccessGrant;
+use App\Resources\Models\LibraryResource;
+use App\Toolkit\Models\ToolkitItem;
+use App\Toolkit\Models\ToolkitSubmission;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -244,4 +249,99 @@ test('reports export csv and pdf and anonymize individual identification', funct
 
     expect($coordinator->can(ComicPermission::REPORTS_EXPORT))->toBeTrue()
         ->and($coordinator->can(ComicPermission::REPORTS_NATIONAL))->toBeFalse();
+});
+
+test('dashboards and reports count mentorship and toolkit rows inside scope without identifying people', function () {
+    $region = Region::factory()->create(['name' => 'Mentorship Region']);
+    $other = Region::factory()->create(['name' => 'Other Mentorship Region', 'country_id' => $region->country_id]);
+    $church = comicChurch('Engaged Chapel');
+    $hidden = comicChurch('Private Chapel');
+
+    ChurchPlacement::query()->create([
+        'church_id' => $church->id,
+        'country_id' => $region->country_id,
+        'region_id' => $region->id,
+    ]);
+    ChurchPlacement::query()->create([
+        'church_id' => $hidden->id,
+        'country_id' => $other->country_id,
+        'region_id' => $other->id,
+    ]);
+
+    $administrator = comicRoleUser(ComicRole::ChurchAdministrator, ['church_id' => $church->id], UserRole::Church);
+    $coordinator = comicRoleUser(ComicRole::RegionalCoordinator, ['region_id' => $region->id]);
+
+    SupportRequest::query()->create([
+        'church_id' => $church->id,
+        'user_id' => $administrator->id,
+        'area' => 'digital_media',
+        'region_id' => $region->id,
+        'details' => 'Requester secret: Ada Lovelace ada@hidden.test',
+        'status' => 'assigned',
+    ]);
+    SupportRequest::query()->create([
+        'church_id' => $hidden->id,
+        'user_id' => $administrator->id,
+        'area' => 'crisis_communication',
+        'region_id' => $other->id,
+        'details' => 'Other church secret request',
+        'status' => 'open',
+    ]);
+
+    $item = ToolkitItem::factory()->interactive()->create();
+    ToolkitSubmission::query()->create([
+        'toolkit_item_id' => $item->id,
+        'church_id' => $church->id,
+        'user_id' => $administrator->id,
+        'answers' => ['notes' => 'Private toolkit answer'],
+        'status' => 'submitted',
+    ]);
+
+    $open = LibraryResource::factory()->create([
+        'title' => 'Open Strategy Guide',
+        'is_published' => true,
+        'access_mode' => 'open',
+    ]);
+    $restricted = LibraryResource::factory()->create([
+        'title' => 'Restricted Coast Manual',
+        'is_published' => true,
+        'access_mode' => 'restricted',
+    ]);
+    LibraryAccessGrant::query()->create([
+        'library_resource_id' => $restricted->id,
+        'grant_type' => 'church',
+        'church_id' => $hidden->id,
+    ]);
+
+    $this->actingAs($administrator)
+        ->get(route('comic.church.dashboard'))
+        ->assertOk()
+        ->assertSee('Digital media')
+        ->assertSee('1 / 1')
+        ->assertSee('Open Strategy Guide')
+        ->assertDontSee('Ada Lovelace')
+        ->assertDontSee('ada@hidden.test')
+        ->assertDontSee('Private toolkit answer')
+        ->assertDontSee('Restricted Coast Manual')
+        ->assertDontSee('Crisis communication');
+
+    expect($open->is_published)->toBeTrue();
+
+    $this->actingAs($coordinator)
+        ->get(route('comic.admin.dashboard'))
+        ->assertOk()
+        ->assertSee('Digital media')
+        ->assertDontSee('Crisis communication')
+        ->assertDontSee('Ada Lovelace')
+        ->assertDontSee('Restricted Coast Manual');
+
+    $report = app(ComicReport::class)->build($coordinator, ReportLevel::Regional);
+    $encoded = json_encode($report);
+
+    expect($encoded)->toContain('Support engagements')
+        ->and($encoded)->toContain('Toolkit submissions')
+        ->and($encoded)->not->toContain('Ada Lovelace')
+        ->and($encoded)->not->toContain('ada@hidden.test')
+        ->and($encoded)->not->toContain('Private toolkit answer')
+        ->and($encoded)->not->toContain('Other church secret request');
 });

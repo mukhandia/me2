@@ -40,6 +40,9 @@ class AdministratorDashboard
             $this->capacityTrends($churchIds),
             $this->technologyAdoption($churchIds),
             $this->programmeImpact($churchIds),
+            $this->supportEngagements($churchIds),
+            $this->toolkitAdoption($churchIds),
+            $this->resourceLibrary($churchIds),
         ];
     }
 
@@ -256,6 +259,96 @@ class AdministratorDashboard
             $assessed.' of '.$churches.' churches have a completed assessment',
             $percent,
         );
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function supportEngagements(?array $churchIds): Widget
+    {
+        if (! Schema::hasTable('support_requests')) {
+            return new Widget('support_engagements', 'Support engagements', 'unavailable', detail: 'Mentorship is not available yet.');
+        }
+
+        $query = DB::table('support_requests');
+
+        if ($churchIds !== null) {
+            $query->whereIn('church_id', $churchIds === [] ? [0] : $churchIds);
+        }
+
+        $rows = $query->get(['area', 'status']);
+
+        if ($rows->isEmpty()) {
+            return new Widget('support_engagements', 'Support engagements', 'empty', detail: 'No support engagements in scope.');
+        }
+
+        $series = $rows->groupBy('area')->map(fn ($group, string $area) => [
+            'label' => (string) config('mentorship.areas.'.$area, $area),
+            'value' => $group->count(),
+        ])->values()->all();
+
+        return new Widget('support_engagements', 'Support engagements', 'ready', (string) $rows->count(), 'Engagements in scope', null, $series);
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function toolkitAdoption(?array $churchIds): Widget
+    {
+        if (! Schema::hasTable('toolkit_submissions')) {
+            return new Widget('toolkit_adoption', 'Toolkit adoption', 'unavailable', detail: 'The toolkit is not available yet.');
+        }
+
+        $query = DB::table('toolkit_submissions')->where('status', '!=', 'draft');
+
+        if ($churchIds !== null) {
+            $query->whereIn('church_id', $churchIds === [] ? [0] : $churchIds);
+        }
+
+        $churches = (clone $query)->distinct()->count('church_id');
+        $scope = $churchIds === null ? Church::query()->count() : count($churchIds);
+
+        if ($churches === 0) {
+            return new Widget('toolkit_adoption', 'Toolkit adoption', 'empty', detail: 'No submitted toolkit items in scope.');
+        }
+
+        $percent = $scope === 0 ? 0 : (int) round(($churches / $scope) * 100);
+
+        return new Widget('toolkit_adoption', 'Toolkit adoption', 'ready', $churches.' churches', 'Churches with a submitted toolkit item', $percent);
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function resourceLibrary(?array $churchIds): Widget
+    {
+        if (! Schema::hasTable('library_resources')) {
+            return new Widget('resource_library', 'Resource library', 'unavailable', detail: 'The resource library is not available yet.');
+        }
+
+        $query = DB::table('library_resources')->where('is_published', true);
+
+        if ($churchIds !== null) {
+            $granted = Schema::hasTable('library_access_grants')
+                ? DB::table('library_access_grants')->whereIn('church_id', $churchIds === [] ? [0] : $churchIds)->pluck('library_resource_id')
+                : collect();
+
+            $query->where(function ($resources) use ($granted) {
+                $resources->where('access_mode', 'open');
+
+                if ($granted->isNotEmpty()) {
+                    $resources->orWhereIn('id', $granted->all());
+                }
+            });
+        }
+
+        $count = $query->count();
+
+        if ($count === 0) {
+            return new Widget('resource_library', 'Resource library', 'empty', detail: 'No published resources in scope.');
+        }
+
+        return new Widget('resource_library', 'Resource library', 'ready', (string) $count, 'Published resources in scope');
     }
 
     /**

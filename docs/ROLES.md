@@ -102,3 +102,5 @@ Dashboards and reports use the same permissions:
 - Church dashboard: `can('dashboards.church')` at `comic.church.dashboard`
 - CoMiC administrator dashboard: `can('dashboards.comic')` at `comic.admin.dashboard`
 - Reports: `can('reports.view')`, `can('reports.export')`, and the level permission such as `can('reports.regional')`
+
+Church and administrator dashboards read assessments, geography, mentorship (`support_requests`), the toolkit (`toolkit_submissions`), and the resource library when those tables exist. Counts stay inside `ComicScope`. Requester names, emails, phone numbers, and support-request details are not rendered. Training, certifications, interventions, and the implementation journey stay unavailable until those tables exist, then the same widgets read rows that have `church_id`.

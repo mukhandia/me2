@@ -35,6 +35,9 @@ class ChurchDashboard
             $this->upcomingActivities($church),
             $this->recommendedActions($assessment),
             $this->communicationPerformance($assessment),
+            $this->supportEngagements($church),
+            $this->toolkitProgress($church),
+            $this->availableResources($church),
         ];
     }
 
@@ -419,5 +422,105 @@ class ChurchDashboard
     private function percent(float $score): int
     {
         return max(0, min(100, (int) round(($score / 5) * 100)));
+    }
+
+    private function supportEngagements(Church $church): Widget
+    {
+        if (! Schema::hasTable('support_requests')) {
+            return new Widget('support_engagements', 'Support engagements', 'unavailable', detail: 'Mentorship is not available yet.');
+        }
+
+        $rows = DB::table('support_requests')->where('church_id', $church->id)->get(['area', 'status']);
+
+        if ($rows->isEmpty()) {
+            return new Widget('support_engagements', 'Support engagements', 'empty', detail: 'No support engagements for this church.');
+        }
+
+        $assigned = $rows->where('status', 'assigned')->count();
+        $open = $rows->count() - $assigned;
+        $series = $rows->groupBy('area')->map(fn ($group, string $area) => [
+            'label' => (string) config('mentorship.areas.'.$area, $area),
+            'value' => $group->count(),
+        ])->values()->all();
+
+        return new Widget(
+            'support_engagements',
+            'Support engagements',
+            'ready',
+            (string) $rows->count(),
+            $open.' open, '.$assigned.' assigned',
+            (int) round(($assigned / $rows->count()) * 100),
+            $series,
+        );
+    }
+
+    private function toolkitProgress(Church $church): Widget
+    {
+        if (! Schema::hasTable('toolkit_submissions')) {
+            return new Widget('toolkit_progress', 'Toolkit progress', 'unavailable', detail: 'The toolkit is not available yet.');
+        }
+
+        $statuses = DB::table('toolkit_submissions')->where('church_id', $church->id)->pluck('status');
+
+        if ($statuses->isEmpty()) {
+            return new Widget('toolkit_progress', 'Toolkit progress', 'empty', detail: 'No toolkit submissions for this church.');
+        }
+
+        $submitted = $statuses->reject(fn ($status) => $status === 'draft')->count();
+
+        return new Widget(
+            'toolkit_progress',
+            'Toolkit progress',
+            'ready',
+            $submitted.' / '.$statuses->count(),
+            'Submitted toolkit items',
+            (int) round(($submitted / $statuses->count()) * 100),
+        );
+    }
+
+    private function availableResources(Church $church): Widget
+    {
+        if (! Schema::hasTable('library_resources')) {
+            return new Widget('available_resources', 'Available resources', 'unavailable', detail: 'The resource library is not available yet.');
+        }
+
+        $titles = $this->resourceTitles([$church->id]);
+
+        if ($titles === []) {
+            return new Widget('available_resources', 'Available resources', 'empty', detail: 'No published resources are available to this church yet.');
+        }
+
+        return new Widget(
+            'available_resources',
+            'Available resources',
+            'ready',
+            (string) count($titles),
+            implode('; ', array_slice($titles, 0, 5)),
+        );
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     * @return list<string>
+     */
+    private function resourceTitles(?array $churchIds): array
+    {
+        $query = DB::table('library_resources')->where('is_published', true);
+
+        if ($churchIds !== null) {
+            $granted = Schema::hasTable('library_access_grants')
+                ? DB::table('library_access_grants')->whereIn('church_id', $churchIds === [] ? [0] : $churchIds)->pluck('library_resource_id')
+                : collect();
+
+            $query->where(function ($resources) use ($granted) {
+                $resources->where('access_mode', 'open');
+
+                if ($granted->isNotEmpty()) {
+                    $resources->orWhereIn('id', $granted->all());
+                }
+            });
+        }
+
+        return $query->orderBy('title')->pluck('title')->map(fn ($title) => (string) $title)->all();
     }
 }
