@@ -208,3 +208,5 @@ Route::middleware(['auth.private', 'role:sponsor'])->group(function () {
     Route::get('/portal/sponsor/evaluations/{termlyEvaluation}', [EducationSupportController::class, 'showEvaluation'])
         ->name('portal.sponsor.evaluations.show');
 });
+
+require __DIR__.'/comic.php';

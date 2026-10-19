@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PortalSeeder::class,
             GeographySeeder::class,
+            ComicAccessSeeder::class,
         ]);
     }
 }

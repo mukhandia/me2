@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Comic\Access\Concerns\HasComicAccess;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Passwords\CanResetPassword;
@@ -19,7 +20,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable implements CanResetPasswordContract
 {
     /** @use HasFactory<UserFactory> */
-    use CanResetPassword, HasFactory, Notifiable;
+    use CanResetPassword, HasComicAccess, HasFactory, Notifiable;
 
     /**
      * @return array<string, string>
@@ -85,16 +86,6 @@ class User extends Authenticatable implements CanResetPasswordContract
     public function hasRole(UserRole ...$roles): bool
     {
         return in_array($this->role, $roles, true);
-    }
-
-    public function allows(string $permission): bool
-    {
-        return $this->role?->allows($permission) ?? false;
-    }
-
-    public function homeRouteName(): string
-    {
-        return $this->role?->homeRouteName() ?? 'home';
     }
 
     public function sponsorships(): HasMany
