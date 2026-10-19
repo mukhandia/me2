@@ -11,6 +11,7 @@
     >
         <div class="flex flex-wrap gap-2 pt-3">
             <x-ui.button :href="route('portal.admin.comic.rules.index')" variant="outline">Recommendation rules</x-ui.button>
+            <x-ui.button :href="route('portal.admin.comic.interventions.rules.index')" variant="outline">Intervention rules</x-ui.button>
             <x-ui.button :href="route('portal.admin.comic.assessments.index')" variant="outline">Church assessments</x-ui.button>
         </div>
     </x-ui.page-header>

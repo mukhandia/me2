@@ -9,10 +9,14 @@
         title="Communication Status Assessment"
         :description="$church->name.' rates itself on the CoMiC levels. Completing an assessment generates the report.'"
     >
-        <form method="POST" action="{{ route('portal.church.assessments.store') }}" class="pt-3">
-            @csrf
-            <x-ui.button type="submit">Start assessment</x-ui.button>
-        </form>
+        <div class="flex flex-wrap gap-2 pt-3">
+            <form method="POST" action="{{ route('portal.church.assessments.store') }}">
+                @csrf
+                <x-ui.button type="submit">Start assessment</x-ui.button>
+            </form>
+            <x-ui.button :href="route('portal.church.interventions.index')" variant="outline">Intervention plan</x-ui.button>
+            <x-ui.button :href="route('portal.church.journey')" variant="outline">Journey</x-ui.button>
+        </div>
     </x-ui.page-header>
 
     <x-ui.card title="Assessments">

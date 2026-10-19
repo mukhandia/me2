@@ -31,7 +31,7 @@ test('the church dashboard renders empty and unavailable widgets without module 
         ->assertSee('Quiet Chapel')
         ->assertSee('No assessment yet')
         ->assertSee('No development level until an assessment is completed.')
-        ->assertSee('Interventions are not available yet.')
+        ->assertSee('No interventions are recorded for this church.')
         ->assertSee('Training is not available yet.')
         ->assertSee('No technology readiness score yet.')
         ->assertSee('No communication category scores yet.');
@@ -80,14 +80,16 @@ test('the church dashboard shows assessment score, level, and journey when data 
 });
 
 test('an intervention table wires the church widget once the module exists', function () {
-    Schema::create('comic_interventions', function (Blueprint $table) {
-        $table->id();
-        $table->unsignedBigInteger('church_id');
-        $table->string('name');
-        $table->unsignedTinyInteger('progress')->default(0);
-        $table->string('status')->default('active');
-        $table->timestamps();
-    });
+    if (! Schema::hasTable('comic_interventions')) {
+        Schema::create('comic_interventions', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('church_id');
+            $table->string('name');
+            $table->unsignedTinyInteger('progress')->default(0);
+            $table->string('status')->default('active');
+            $table->timestamps();
+        });
+    }
 
     $church = comicChurch('Active Chapel');
     $administrator = comicRoleUser(ComicRole::ChurchAdministrator, ['church_id' => $church->id]);

@@ -26,6 +26,18 @@ class ComicNavigation
                     'icon' => 'clipboard-list',
                     'active' => $active === 'assessment',
                 ],
+                [
+                    'label' => 'Intervention plan',
+                    'href' => route('portal.church.interventions.index'),
+                    'icon' => 'clipboard-list',
+                    'active' => $active === 'interventions',
+                ],
+                [
+                    'label' => 'Journey',
+                    'href' => route('portal.church.journey'),
+                    'icon' => 'compass',
+                    'active' => $active === 'journey',
+                ],
             ],
         ]];
     }

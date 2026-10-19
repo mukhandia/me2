@@ -8,12 +8,18 @@
     @php
         $pdfUrl = null;
         $printUrl = null;
+        $planUrl = null;
+        $journeyUrl = null;
         if (request()->routeIs('portal.admin.comic.assessments.*')) {
             $pdfUrl = route('portal.admin.comic.assessments.pdf', $assessment);
             $printUrl = route('portal.admin.comic.assessments.print', $assessment);
+            $planUrl = route('portal.admin.comic.interventions.index', ['church_id' => $assessment->church_id]);
+            $journeyUrl = route('portal.admin.comic.journey.show', $assessment->church_id);
         } elseif (request()->routeIs('portal.church.assessments.*')) {
             $pdfUrl = route('portal.church.assessments.pdf', $assessment);
             $printUrl = route('portal.church.assessments.print', $assessment);
+            $planUrl = route('portal.church.interventions.index');
+            $journeyUrl = route('portal.church.journey');
         } else {
             $share = $assessment->shares->firstWhere('user_id', $user->id);
             if ($share) {
@@ -31,6 +37,10 @@
             <div class="flex flex-wrap gap-2 pt-3">
                 <x-ui.button :href="$pdfUrl" variant="primary">Download PDF</x-ui.button>
                 <x-ui.button :href="$printUrl" variant="outline">Print</x-ui.button>
+                @if ($planUrl && $journeyUrl)
+                    <x-ui.button :href="$planUrl" variant="outline">Intervention plan</x-ui.button>
+                    <x-ui.button :href="$journeyUrl" variant="outline">Journey</x-ui.button>
+                @endif
             </div>
         @endif
     </x-ui.page-header>
