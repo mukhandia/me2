@@ -70,7 +70,7 @@
                 </x-site.prose>
             </div>
             <aside class="lg:col-span-5">
-                <div class="sticky top-28 space-y-6">
+                <div class="sticky top-20 space-y-6">
                     <x-site.panel class="bg-ink text-ink-foreground">
                         <p class="eyebrow text-accent">Communication as Ministry</p>
                         <p class="mt-5 font-display text-2xl leading-snug sm:text-3xl">

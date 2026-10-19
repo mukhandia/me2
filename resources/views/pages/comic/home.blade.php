@@ -86,13 +86,12 @@ $interventionAreas = [
             alt="A church media team preparing cameras and livestream equipment before a service"
             width="1920"
             height="1280"
-            class="absolute inset-0 size-full object-cover object-center opacity-20"
+            class="absolute inset-0 size-full object-cover object-center opacity-45"
         >
-        <div class="absolute inset-0 bg-ink/80" aria-hidden="true"></div>
-        <div class="absolute inset-0 bg-gradient-to-b from-ink via-ink/95 to-ink" aria-hidden="true"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/70 to-ink/90" aria-hidden="true"></div>
         <x-site.container class="relative py-16 text-center sm:py-20 lg:py-24">
             <div class="mx-auto max-w-3xl">
-                <x-site.heading as="h1" size="xl" class="rise text-ink-foreground">
+                <x-site.heading as="h1" size="xl" class="rise text-ink-foreground drop-shadow-sm">
                     CoMiC
                 </x-site.heading>
                 <p class="rise mt-6 font-display text-2xl italic text-accent sm:text-3xl">
@@ -119,7 +118,7 @@ $interventionAreas = [
     <x-site.section size="tight">
         <div class="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
             <div class="lg:col-span-5">
-                <div class="lg:sticky lg:top-28">
+                <div class="lg:sticky lg:top-20">
                     <x-site.heading as="h2" size="md">
                         CoMiC (Communications Mission for Churches)
                     </x-site.heading>
