@@ -32,7 +32,7 @@ test('the default CoMiC framework is seeded and can be seeded again', function (
 });
 
 test('a church completes an assessment and receives a CoMiC report', function () {
-    [$user] = comicChurch();
+    [$user] = assessmentChurch();
 
     $this->actingAs($user)
         ->post(route('portal.church.assessments.store'))
@@ -42,7 +42,7 @@ test('a church completes an assessment and receives a CoMiC report', function ()
     $this->actingAs($user)
         ->put(route('portal.church.assessments.update', $assessment), [
             'intent' => 'complete',
-            'answers' => comicAnswers(1),
+            'answers' => assessmentAnswers(1),
         ])
         ->assertRedirect(route('portal.church.assessments.report', $assessment));
 
@@ -78,7 +78,7 @@ test('a church completes an assessment and receives a CoMiC report', function ()
 });
 
 test('draft answers can be saved and an incomplete assessment cannot be completed', function () {
-    [$user] = comicChurch();
+    [$user] = assessmentChurch();
     $this->actingAs($user)->post(route('portal.church.assessments.store'));
     $assessment = ComicAssessment::query()->first();
     $questionId = ComicQuestion::query()->value('id');
@@ -104,7 +104,7 @@ test('draft answers can be saved and an incomplete assessment cannot be complete
 
 test('admin scoring settings change later reports', function () {
     $admin = User::factory()->admin()->create();
-    [$user] = comicChurch();
+    [$user] = assessmentChurch();
 
     $this->actingAs($admin)
         ->get(route('portal.admin.comic.framework'))
@@ -138,7 +138,7 @@ test('admin scoring settings change later reports', function () {
         'is_active' => true,
     ]);
 
-    $assessment = completeComicAssessment($this, $user, 4);
+    $assessment = completeChurchAssessment($this, $user, 4);
     $report = $assessment->report;
 
     expect((float) $assessment->overall_score)->toBe(4.0)
@@ -148,11 +148,11 @@ test('admin scoring settings change later reports', function () {
 });
 
 test('assessment reports are shared only with the granted signed-in user', function () {
-    [$owner] = comicChurch('Grace Chapel');
-    [$otherOwner] = comicChurch('Hope Chapel');
+    [$owner] = assessmentChurch('Grace Chapel');
+    [$otherOwner] = assessmentChurch('Hope Chapel');
     $leader = User::factory()->caseWorker()->create(['email' => 'leader@example.com']);
     $sponsor = User::factory()->sponsor()->create(['email' => 'sponsor@example.com']);
-    $assessment = completeComicAssessment($this, $owner, 2);
+    $assessment = completeChurchAssessment($this, $owner, 2);
 
     $this->actingAs($otherOwner)
         ->get(route('portal.church.assessments.report', $assessment))
@@ -200,7 +200,7 @@ test('assessment reports are shared only with the granted signed-in user', funct
     $this->actingAs($owner)->get(route('portal.admin.comic.framework'))->assertNotFound();
 });
 
-function comicChurch(string $name = 'Grace Chapel'): array
+function assessmentChurch(string $name = 'Grace Chapel'): array
 {
     $user = User::factory()->church()->create();
     $church = Church::query()->create([
@@ -213,7 +213,7 @@ function comicChurch(string $name = 'Grace Chapel'): array
     return [$user, $church];
 }
 
-function comicAnswers(int|float $score): array
+function assessmentAnswers(int|float $score): array
 {
     return ComicQuestion::query()
         ->where('is_active', true)
@@ -222,7 +222,7 @@ function comicAnswers(int|float $score): array
         ->all();
 }
 
-function completeComicAssessment(mixed $testCase, User $user, int|float $score): ComicAssessment
+function completeChurchAssessment(mixed $testCase, User $user, int|float $score): ComicAssessment
 {
     $testCase->actingAs($user)->post(route('portal.church.assessments.store'))->assertRedirect();
     $assessment = ComicAssessment::query()->where('status', 'draft')->latest('id')->first();
@@ -230,7 +230,7 @@ function completeComicAssessment(mixed $testCase, User $user, int|float $score):
     $testCase->actingAs($user)
         ->put(route('portal.church.assessments.update', $assessment), [
             'intent' => 'complete',
-            'answers' => comicAnswers($score),
+            'answers' => assessmentAnswers($score),
         ])
         ->assertRedirect();
 
