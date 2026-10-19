@@ -1,0 +1,213 @@
+<?php
+
+namespace App\Comic\Access;
+
+enum ComicRole: string
+{
+    case SuperAdministrator = 'super_administrator';
+    case ComicAdministrator = 'comic_administrator';
+    case RegionalCoordinator = 'regional_coordinator';
+    case ChurchAdministrator = 'church_administrator';
+    case CommunicationTeamMember = 'communication_team_member';
+    case Trainer = 'trainer';
+    case MentorConsultant = 'mentor_consultant';
+    case Participant = 'participant';
+    case PublicVisitor = 'public_visitor';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::SuperAdministrator => 'Super Administrator',
+            self::ComicAdministrator => 'CoMiC Administrator',
+            self::RegionalCoordinator => 'Regional Coordinator',
+            self::ChurchAdministrator => 'Church Administrator',
+            self::CommunicationTeamMember => 'Communication Team Member',
+            self::Trainer => 'Trainer',
+            self::MentorConsultant => 'Mentor/Consultant',
+            self::Participant => 'Participant',
+            self::PublicVisitor => 'Public Visitor',
+        };
+    }
+
+    public function summary(): string
+    {
+        return match ($this) {
+            self::SuperAdministrator => 'Full platform access.',
+            self::ComicAdministrator => 'Manages CoMiC programmes, churches, assessments, resources, and reports.',
+            self::RegionalCoordinator => 'Manages churches and activities within the assigned region.',
+            self::ChurchAdministrator => 'Manages the church CoMiC profile, communication projects, and content.',
+            self::CommunicationTeamMember => 'Drafts church content and uses assigned training, resources, and projects.',
+            self::Trainer => 'Manages assigned courses and participants.',
+            self::MentorConsultant => 'Manages assigned support engagements.',
+            self::Participant => 'Accesses courses, resources, assignments, and certificates.',
+            self::PublicVisitor => 'Accesses public CoMiC information and registration or application functions.',
+        };
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function permissions(): array
+    {
+        return match ($this) {
+            self::SuperAdministrator => ['*'],
+            self::ComicAdministrator => [
+                ComicPermission::PLATFORM_MANAGE,
+                ComicPermission::ROLES_ASSIGN,
+                ComicPermission::USERS_MANAGE,
+                ComicPermission::PROGRAMMES_VIEW,
+                ComicPermission::PROGRAMMES_MANAGE,
+                ComicPermission::CHURCHES_VIEW,
+                ComicPermission::CHURCHES_MANAGE,
+                ComicPermission::TEAM_MANAGE,
+                ComicPermission::ASSESSMENTS_VIEW,
+                ComicPermission::ASSESSMENTS_MANAGE,
+                ComicPermission::INTERVENTIONS_VIEW,
+                ComicPermission::INTERVENTIONS_MANAGE,
+                ComicPermission::JOURNEY_VIEW,
+                ComicPermission::JOURNEY_MANAGE,
+                ComicPermission::TRAINING_VIEW,
+                ComicPermission::TRAINING_MANAGE,
+                ComicPermission::COURSES_VIEW,
+                ComicPermission::CERTIFICATIONS_VIEW,
+                ComicPermission::CERTIFICATIONS_ISSUE,
+                ComicPermission::RESOURCES_VIEW,
+                ComicPermission::RESOURCES_MANAGE,
+                ComicPermission::TOOLKIT_VIEW,
+                ComicPermission::TOOLKIT_MANAGE,
+                ComicPermission::MENTORSHIP_VIEW,
+                ComicPermission::HUBS_VIEW,
+                ComicPermission::HUBS_MANAGE,
+                ComicPermission::GEOGRAPHY_VIEW,
+                ComicPermission::GEOGRAPHY_MANAGE,
+                ComicPermission::PROJECTS_VIEW,
+                ComicPermission::PROJECTS_MANAGE,
+                ComicPermission::CONTENT_VIEW,
+                ComicPermission::CONTENT_MANAGE,
+                ComicPermission::CRISIS_VIEW,
+                ComicPermission::CRISIS_MANAGE,
+                ComicPermission::DASHBOARDS_COMIC,
+                ComicPermission::REPORTS_VIEW,
+                ComicPermission::REPORTS_EXPORT,
+                ComicPermission::REPORTS_CHURCH,
+                ComicPermission::REPORTS_REGIONAL,
+                ComicPermission::REPORTS_DENOMINATIONAL,
+                ComicPermission::REPORTS_PROGRAMME,
+                ComicPermission::REPORTS_NATIONAL,
+            ],
+            self::RegionalCoordinator => [
+                ComicPermission::CHURCHES_VIEW,
+                ComicPermission::CHURCHES_MANAGE,
+                ComicPermission::ASSESSMENTS_VIEW,
+                ComicPermission::INTERVENTIONS_VIEW,
+                ComicPermission::JOURNEY_VIEW,
+                ComicPermission::TRAINING_VIEW,
+                ComicPermission::RESOURCES_VIEW,
+                ComicPermission::HUBS_VIEW,
+                ComicPermission::GEOGRAPHY_VIEW,
+                ComicPermission::PROJECTS_VIEW,
+                ComicPermission::DASHBOARDS_COMIC,
+                ComicPermission::REPORTS_VIEW,
+                ComicPermission::REPORTS_EXPORT,
+                ComicPermission::REPORTS_CHURCH,
+                ComicPermission::REPORTS_REGIONAL,
+            ],
+            self::ChurchAdministrator => [
+                ComicPermission::CHURCHES_VIEW,
+                ComicPermission::CHURCH_PROFILE_MANAGE,
+                ComicPermission::TEAM_MANAGE,
+                ComicPermission::ASSESSMENTS_VIEW,
+                ComicPermission::ASSESSMENTS_SUBMIT,
+                ComicPermission::INTERVENTIONS_VIEW,
+                ComicPermission::JOURNEY_VIEW,
+                ComicPermission::TRAINING_VIEW,
+                ComicPermission::RESOURCES_VIEW,
+                ComicPermission::PROJECTS_VIEW,
+                ComicPermission::PROJECTS_MANAGE,
+                ComicPermission::CONTENT_VIEW,
+                ComicPermission::CONTENT_MANAGE,
+                ComicPermission::DASHBOARDS_CHURCH,
+                ComicPermission::REPORTS_VIEW,
+                ComicPermission::REPORTS_EXPORT,
+                ComicPermission::REPORTS_CHURCH,
+            ],
+            self::CommunicationTeamMember => [
+                ComicPermission::TRAINING_ACCESS,
+                ComicPermission::RESOURCES_VIEW,
+                ComicPermission::PROJECTS_VIEW,
+                ComicPermission::PROJECTS_PARTICIPATE,
+                ComicPermission::CONTENT_VIEW,
+                ComicPermission::CONTENT_DRAFT,
+                ComicPermission::ASSIGNMENTS_VIEW,
+                ComicPermission::DASHBOARDS_CHURCH,
+            ],
+            self::Trainer => [
+                ComicPermission::COURSES_VIEW,
+                ComicPermission::COURSES_MANAGE,
+                ComicPermission::TRAINING_VIEW,
+                ComicPermission::TRAINING_MANAGE,
+                ComicPermission::PARTICIPANTS_MANAGE,
+                ComicPermission::CERTIFICATIONS_VIEW,
+                ComicPermission::RESOURCES_VIEW,
+                ComicPermission::ASSIGNMENTS_VIEW,
+            ],
+            self::MentorConsultant => [
+                ComicPermission::MENTORSHIP_VIEW,
+                ComicPermission::MENTORSHIP_MANAGE,
+                ComicPermission::ENGAGEMENTS_MANAGE,
+                ComicPermission::RESOURCES_VIEW,
+                ComicPermission::CHURCHES_VIEW,
+            ],
+            self::Participant => [
+                ComicPermission::COURSES_VIEW,
+                ComicPermission::TRAINING_ACCESS,
+                ComicPermission::RESOURCES_VIEW,
+                ComicPermission::ASSIGNMENTS_VIEW,
+                ComicPermission::CERTIFICATIONS_VIEW,
+            ],
+            self::PublicVisitor => [
+                ComicPermission::PUBLIC_VIEW,
+                ComicPermission::REGISTRATION_APPLY,
+            ],
+        };
+    }
+
+    public function allows(string $permission): bool
+    {
+        $permissions = $this->permissions();
+
+        return in_array('*', $permissions, true)
+            || in_array($permission, $permissions, true);
+    }
+
+    public function isUnscoped(): bool
+    {
+        return $this === self::SuperAdministrator || $this === self::ComicAdministrator;
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function ordered(): array
+    {
+        return [
+            self::SuperAdministrator,
+            self::ComicAdministrator,
+            self::RegionalCoordinator,
+            self::ChurchAdministrator,
+            self::CommunicationTeamMember,
+            self::Trainer,
+            self::MentorConsultant,
+            self::Participant,
+            self::PublicVisitor,
+        ];
+    }
+
+    /**
+     * Guests hold the public visitor permissions and nothing else.
+     */
+    public static function guestAllows(string $permission): bool
+    {
+        return self::PublicVisitor->allows($permission);
+    }
+}

@@ -23,6 +23,24 @@ test('homepage preserves approved ME2 messaging', function () {
         ->assertSee('Church Communication', false);
 });
 
+test('the homepage hero presents the three transformation pillars', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeInOrder([
+            'Preparing Learners for Life, Leadership and Purpose',
+            'Cultivating a Generation of Job Creators',
+            'Equipping Churches for Effective Ministry in a Digital World',
+            'Our Pillars of Transformation',
+        ], false)
+        ->assertSee('Education should do more than prepare young people to pass examinations', false)
+        ->assertSee('ME2 Foundation believes entrepreneurship is more than a career choice', false)
+        ->assertSee('The Church remains one of the most influential institutions', false)
+        ->assertSee('Learn More', false)
+        ->assertSee(route('pillars.education'), false)
+        ->assertSee(route('pillars.entrepreneurship'), false)
+        ->assertSee(route('pillars.church-communication'), false);
+});
+
 test('who we are and pillars include impact and involvement sections', function () {
     $this->get(route('who-we-are'))
         ->assertOk()

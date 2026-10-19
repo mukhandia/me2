@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Communication;
+
+use App\Models\User;
+
+class Navigation
+{
+    /**
+     * @return list<array{label: string, items: list<array{label: string, href: string, icon: string, active: bool}>}>
+     */
+    public static function groups(User $user, string $active): array
+    {
+        return [[
+            'label' => 'Communication',
+            'items' => collect(self::items($user))
+                ->map(fn (array $item): array => [
+                    'label' => $item['label'],
+                    'href' => $item['href'],
+                    'icon' => $item['icon'],
+                    'active' => $item['key'] === $active,
+                ])
+                ->all(),
+        ]];
+    }
+
+    /**
+     * @return list<array{label: string, href: string, icon: string, key: string}>
+     */
+    public static function churchHomeItems(User $user): array
+    {
+        return array_merge([
+            [
+                'label' => 'Home',
+                'href' => route('portal.church'),
+                'icon' => 'layout-dashboard',
+                'key' => 'home',
+            ],
+        ], self::items($user));
+    }
+
+    /**
+     * @return list<array{label: string, href: string, icon: string, key: string}>
+     */
+    public static function items(User $user): array
+    {
+        $items = [];
+
+        if (Access::canAny($user, Permissions::PROJECTS_VIEW)) {
+            $items[] = [
+                'label' => 'Projects',
+                'href' => route('communication.projects.index'),
+                'icon' => 'briefcase',
+                'key' => 'projects',
+            ];
+        }
+
+        if (Access::canAny($user, Permissions::CONTENT_VIEW)) {
+            $items[] = [
+                'label' => 'Content',
+                'href' => route('communication.content.index'),
+                'icon' => 'file-text',
+                'key' => 'content',
+            ];
+            $items[] = [
+                'label' => 'Calendar',
+                'href' => route('communication.content.calendar'),
+                'icon' => 'calendar-check',
+                'key' => 'calendar',
+            ];
+            $items[] = [
+                'label' => 'Archive',
+                'href' => route('communication.content.archive'),
+                'icon' => 'clipboard-list',
+                'key' => 'archive',
+            ];
+        }
+
+        if (Access::canAnyCrisis($user)) {
+            $items[] = [
+                'label' => 'Crisis',
+                'href' => route('crisis.index'),
+                'icon' => 'shield-check',
+                'key' => 'crisis',
+            ];
+        }
+
+        if (Access::canAny($user, Permissions::TEAM_MANAGE)) {
+            $items[] = [
+                'label' => 'Team access',
+                'href' => route('communication.team.index'),
+                'icon' => 'users',
+                'key' => 'team',
+            ];
+        }
+
+        return $items;
+    }
+}

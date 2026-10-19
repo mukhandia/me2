@@ -64,7 +64,7 @@ $participation = [
     title="ME2 Foundation: Transforming Communities. Empowering Futures."
     description="ME2 Foundation is a faith-inspired development foundation working through education, entrepreneurship, and church communication to build a legacy of hope, opportunity and service."
 >
-    <section class="relative isolate overflow-hidden bg-ink">
+    <section class="relative isolate overflow-hidden bg-ink" aria-labelledby="home-hero-heading">
         <img
             src="{{ asset('images/hero.jpg') }}"
             alt="Schoolchildren walking together outside their school in the morning light"
@@ -72,23 +72,22 @@ $participation = [
             height="1280"
             class="absolute inset-0 size-full object-cover object-center opacity-35"
         >
-        <div class="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/80 to-ink/95 lg:bg-gradient-to-r lg:from-ink/95 lg:via-ink/85 lg:to-ink/55" aria-hidden="true"></div>
-        <x-site.container class="relative py-24 text-center sm:py-32 lg:py-40">
-            <div class="mx-auto max-w-3xl">
-                <x-site.heading as="h1" size="xl" class="rise mt-7 text-ink-foreground">
+        <div class="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/80 to-ink lg:bg-gradient-to-br lg:from-ink lg:via-ink/90 lg:to-primary/75" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -left-24 top-8 size-72 rounded-full bg-accent/30 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -right-16 bottom-0 size-80 rounded-full bg-secondary/35 blur-3xl" aria-hidden="true"></div>
+        <x-site.container class="relative py-16 sm:py-20 lg:py-24">
+            <div class="mx-auto max-w-3xl text-center">
+                <p class="rise text-[0.75rem] font-medium tracking-[0.18em] text-accent uppercase">ME2 Foundation</p>
+                <x-site.heading id="home-hero-heading" as="h1" size="xl" class="rise mt-4 text-ink-foreground">
                     Transforming Communities. Empowering Futures.
                 </x-site.heading>
-                <p class="rise mt-7 font-display text-2xl italic text-accent sm:text-3xl">
+                <p class="rise mt-5 font-display text-2xl italic text-accent sm:text-3xl">
                     Building a Legacy of Hope, Opportunity and Service
                 </p>
-                <p class="rise mx-auto mt-8 max-w-2xl text-[1.0625rem] leading-[1.85] text-ink-foreground/85">
-                    Every community holds the potential to thrive. What transforms that potential into lasting impact is
-                    access to opportunity, knowledge, and purpose.
-                </p>
-                <div class="rise mt-10 flex flex-wrap justify-center gap-4">
-                    <x-site.action-link :href="route('give')" variant="accent">Join the Mission</x-site.action-link>
-                    <x-site.action-link :href="route('pillars.index')" variant="ghostOnInk">Discover Our Impact</x-site.action-link>
-                </div>
+            </div>
+
+            <div class="mt-12">
+                <x-site.pillar-cards :pillars="$pillars" />
             </div>
         </x-site.container>
     </section>

@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Comic\Access;
+
+use App\Models\User;
+
+class ComicNavigation
+{
+    /**
+     * @return list<array{label: string, items: list<array{label: string, icon: string, href: string, active?: bool}>}>
+     */
+    public static function groups(User $user, string $active): array
+    {
+        $items = [
+            [
+                'label' => 'Workspace',
+                'icon' => 'layout-dashboard',
+                'href' => route('comic.workspace'),
+                'active' => $active === 'workspace',
+            ],
+        ];
+
+        if ($user->can(ComicPermission::DASHBOARDS_CHURCH)) {
+            $items[] = [
+                'label' => 'Church dashboard',
+                'icon' => 'layout-dashboard',
+                'href' => route('comic.church.dashboard'),
+                'active' => $active === 'church-dashboard',
+            ];
+        }
+
+        if ($user->can(ComicPermission::DASHBOARDS_COMIC)) {
+            $items[] = [
+                'label' => 'Administrator dashboard',
+                'icon' => 'chart-bar',
+                'href' => route('comic.admin.dashboard'),
+                'active' => $active === 'admin-dashboard',
+            ];
+        }
+
+        if ($user->can(ComicPermission::CHURCHES_VIEW) || $user->can(ComicPermission::CHURCH_PROFILE_MANAGE)) {
+            $items[] = [
+                'label' => 'Churches',
+                'icon' => 'building-2',
+                'href' => route('comic.churches.index'),
+                'active' => $active === 'churches',
+            ];
+        }
+
+        if ($user->can(ComicPermission::REPORTS_VIEW)) {
+            $items[] = [
+                'label' => 'Reports',
+                'icon' => 'file-text',
+                'href' => route('comic.reports.index'),
+                'active' => $active === 'reports',
+            ];
+        }
+
+        if ($user->can(ComicPermission::ROLES_ASSIGN)) {
+            $items[] = [
+                'label' => 'Roles',
+                'icon' => 'shield-check',
+                'href' => route('comic.roles.index'),
+                'active' => $active === 'roles',
+            ];
+        }
+
+        $items[] = [
+            'label' => 'Public page',
+            'icon' => 'compass',
+            'href' => route('comic.public'),
+            'active' => $active === 'public',
+        ];
+
+        return [
+            [
+                'label' => 'CoMiC',
+                'items' => $items,
+            ],
+        ];
+    }
+}

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Communication\Navigation;
 use App\Http\Controllers\Controller;
+use App\Support\Comic\ComicNavigation;
 use Illuminate\View\View;
 
 class RoleHomeController extends Controller
