@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Comic\AdministratorDashboardController;
+use App\Http\Controllers\Comic\ChurchDashboardController;
 use App\Http\Controllers\Comic\ChurchDirectoryController;
+use App\Http\Controllers\Comic\ComicReportController;
 use App\Http\Controllers\Comic\PublicAccessController;
 use App\Http\Controllers\Comic\RoleAssignmentController;
 use App\Http\Controllers\Comic\WorkspaceController;
@@ -14,6 +17,21 @@ Route::post('/comic/join', [PublicAccessController::class, 'store'])
 
 Route::middleware(['auth.private', 'comic.member'])->group(function () {
     Route::get('/comic/workspace', WorkspaceController::class)->name('comic.workspace');
+});
+
+Route::middleware(['auth.private', 'comic.permission:dashboards.church'])->group(function () {
+    Route::get('/comic/dashboard', ChurchDashboardController::class)->name('comic.church.dashboard');
+});
+
+Route::middleware(['auth.private', 'comic.permission:dashboards.comic'])->group(function () {
+    Route::get('/comic/admin', AdministratorDashboardController::class)->name('comic.admin.dashboard');
+});
+
+Route::middleware(['auth.private', 'comic.permission:reports.view'])->group(function () {
+    Route::get('/comic/reports', [ComicReportController::class, 'index'])->name('comic.reports.index');
+    Route::get('/comic/reports/{level}.csv', [ComicReportController::class, 'csv'])->name('comic.reports.csv');
+    Route::get('/comic/reports/{level}.pdf', [ComicReportController::class, 'pdf'])->name('comic.reports.pdf');
+    Route::get('/comic/reports/{level}', [ComicReportController::class, 'show'])->name('comic.reports.show');
 });
 
 Route::middleware(['auth.private', 'comic.permission:churches.view,church.profile.manage'])->group(function () {

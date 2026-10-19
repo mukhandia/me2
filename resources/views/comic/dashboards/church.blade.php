@@ -1,0 +1,60 @@
+<x-layouts.dashboard
+    title="Church dashboard | CoMiC"
+    description="Church CoMiC assessment, capacity, and recommended actions."
+    role="CoMiC"
+    :user-name="$user->name"
+    :groups="$groups"
+>
+    <x-ui.page-header
+        title="Church dashboard"
+        description="Assessment score, development level, team capacity, and the modules that are ready for this church."
+    />
+
+    @if ($churches->count() > 1)
+        <x-ui.card title="Choose a church">
+            <ul class="flex flex-wrap gap-2">
+                @foreach ($churches as $church)
+                    <li>
+                        <x-ui.button href="{{ route('comic.church.dashboard', ['church' => $church->id]) }}" variant="{{ $selected?->id === $church->id ? 'primary' : 'outline' }}" size="sm">
+                            {{ $church->name }}
+                        </x-ui.button>
+                    </li>
+                @endforeach
+            </ul>
+        </x-ui.card>
+    @endif
+
+    @if (! $selected)
+        <x-ui.card title="No church in scope">
+            <p class="text-sm text-muted-foreground">Choose a church, or ask an administrator to assign this account to one.</p>
+        </x-ui.card>
+    @else
+        <p class="text-sm text-muted-foreground">Showing {{ $selected->name }}.</p>
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            @foreach ($widgets as $widget)
+                <x-dashboard.card :title="$widget->title">
+                    @if ($widget->state === 'unavailable')
+                        <p class="text-sm text-muted-foreground">{{ $widget->detail }}</p>
+                    @elseif ($widget->state === 'empty')
+                        <p class="text-sm text-muted-foreground">{{ $widget->detail }}</p>
+                    @else
+                        <p class="font-display text-3xl">{{ $widget->value }}</p>
+                        @if ($widget->detail)
+                            <p class="mt-2 text-sm text-muted-foreground">{{ $widget->detail }}</p>
+                        @endif
+                        @if ($widget->progress !== null)
+                            <div class="mt-4">
+                                <x-dashboard.progress-row :label="$widget->title" :value="$widget->progress" />
+                            </div>
+                        @endif
+                        @if ($widget->series !== [])
+                            <div class="mt-4">
+                                <x-dashboard.bar-chart :data="$widget->series" caption="Category scores on the 1 to 5 scale" />
+                            </div>
+                        @endif
+                    @endif
+                </x-dashboard.card>
+            @endforeach
+        </div>
+    @endif
+</x-layouts.dashboard>

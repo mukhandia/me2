@@ -96,3 +96,9 @@ $user->can('comic.scope.region', $regionId);
 Regional membership is read from `church_placements` and from churches attached to hubs in that region. `comic_scope_links` remains a nullable hook, and `churches.region_id` is used when that column exists. A coordinator with no region and no church sees an empty set, not the whole directory.
 
 Use both checks in module queries: the permission (`can('assessments.manage')`) and the scope (`ComicScope::apply()` or `allowsChurch()`). A regional coordinator may hold `churches.manage` and still only receive rows for their region.
+
+Dashboards and reports use the same permissions:
+
+- Church dashboard: `can('dashboards.church')` at `comic.church.dashboard`
+- CoMiC administrator dashboard: `can('dashboards.comic')` at `comic.admin.dashboard`
+- Reports: `can('reports.view')`, `can('reports.export')`, and the level permission such as `can('reports.regional')`
