@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Controllers\Learning;
+
+use App\Enums\Learning\CourseStatus;
+use App\Enums\Learning\EnrollmentStatus;
+use App\Http\Controllers\Controller;
+use App\Models\Learning\Course;
+use App\Models\Learning\Enrollment;
+use App\Support\Learning\LearningAccess;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class EnrollmentController extends Controller
+{
+    public function index(Request $request): View
+    {
+        abort_unless(LearningAccess::canParticipate($request->user()) || LearningAccess::canManage($request->user()), 403);
+
+        $enrollments = Enrollment::query()
+            ->forUser($request->user())
+            ->with(['course.category', 'certificate'])
+            ->latest('registered_at')
+            ->get();
+
+        return view('learning.my', [
+            'enrollments' => $enrollments,
+        ]);
+    }
+
+    public function store(Request $request, Course $course): RedirectResponse
+    {
+        $user = $this->authenticatedUser();
+
+        abort_unless(LearningAccess::canParticipate($user), 403);
+        abort_unless($course->status === CourseStatus::Published, 404);
+
+        $enrollment = Enrollment::query()->firstOrCreate(
+            [
+                'course_id' => $course->id,
+                'user_id' => $user->id,
+            ],
+            [
+                'church_id' => $user->churchProfile?->id,
+                'status' => EnrollmentStatus::Registered,
+                'progress_percent' => 0,
+                'registered_at' => now(),
+            ],
+        );
+
+        $message = $enrollment->wasRecentlyCreated
+            ? 'You are registered for '.$course->title.'.'
+            : 'You are already registered for this course.';
+
+        return redirect()
+            ->route('learning.learn', $enrollment)
+            ->with('status', $message);
+    }
+}

@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             CommunicationTemplateSeeder::class,
             CommunicationAccessSeeder::class,
             CrisisCommunicationSeeder::class,
+            LearningCentreSeeder::class,
         ]);
     }
 }

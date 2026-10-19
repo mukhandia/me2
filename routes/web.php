@@ -210,3 +210,4 @@ Route::middleware(['auth.private', 'role:sponsor'])->group(function () {
 });
 
 require __DIR__.'/comic.php';
+require __DIR__.'/learning.php';
