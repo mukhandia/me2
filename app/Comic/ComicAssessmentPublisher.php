@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Comic;
+
+use App\Enums\ComicAssessmentStatus;
+use App\Models\ComicAssessment;
+
+class ComicAssessmentPublisher
+{
+    /**
+     * @param  array<string, mixed>  $report
+     */
+    public function publish(ComicAssessment $assessment, array $report): void
+    {
+        $assessment->forceFill([
+            'status' => ComicAssessmentStatus::Completed,
+            'completed_at' => now(),
+            'overall_score' => $report['overall'],
+            'report' => $report,
+        ])->save();
+
+        $assessment->scores()->delete();
+
+        $rows = [[
+            'subject_type' => 'overall',
+            'subject_id' => null,
+            'slug' => 'overall',
+            'name' => 'Overall CoMiC score',
+            'score' => $report['overall'],
+            'weight' => null,
+        ]];
+
+        foreach ($report['levels'] as $level) {
+            $rows[] = [
+                'subject_type' => 'level',
+                'subject_id' => $level['id'],
+                'slug' => $level['slug'],
+                'name' => $level['name'],
+                'score' => $level['score'],
+                'weight' => $level['weight'],
+            ];
+
+            foreach ($level['categories'] as $category) {
+                $rows[] = [
+                    'subject_type' => 'category',
+                    'subject_id' => $category['id'],
+                    'slug' => $category['slug'],
+                    'name' => $category['name'],
+                    'score' => $category['score'],
+                    'weight' => $category['weight'],
+                ];
+            }
+        }
+
+        $assessment->scores()->createMany($rows);
+    }
+}
