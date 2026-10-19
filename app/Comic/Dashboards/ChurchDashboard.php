@@ -13,11 +13,14 @@ use App\Models\ComicAssessmentScore;
 use App\Models\ComicCategory;
 use App\Models\ComicLevel;
 use App\Models\ComicRecommendationRule;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class ChurchDashboard
 {
+    public function __construct(private ProgrammeFacts $facts) {}
+
     /**
      * @return list<Widget>
      */
@@ -30,6 +33,9 @@ class ChurchDashboard
             $this->developmentLevel($church, $assessment),
             $this->interventionProgress($church),
             $this->trainingProgress($church),
+            $this->certifications($church),
+            $this->projects($church),
+            $this->content($church),
             $this->teamCapacity($church),
             $this->infrastructure($assessment),
             $this->upcomingActivities($church),
@@ -104,26 +110,105 @@ class ChurchDashboard
 
     private function interventionProgress(Church $church): Widget
     {
-        return $this->progressWidget(
-            ModuleSignals::interventions(),
-            $church,
+        $facts = $this->facts->interventions([$church->id]);
+
+        if ($facts === null) {
+            return new Widget('intervention_progress', 'Intervention progress', 'unavailable', detail: 'Interventions are not available yet.');
+        }
+
+        if ($facts['count'] === 0) {
+            return new Widget('intervention_progress', 'Intervention progress', 'empty', detail: 'No interventions are recorded for this church.');
+        }
+
+        return new Widget(
             'intervention_progress',
             'Intervention progress',
-            'Interventions are not available yet.',
-            'No interventions are recorded for this church.',
+            'ready',
+            $facts['active'].' active',
+            $facts['progress'].'% complete',
+            $facts['progress'],
         );
     }
 
     private function trainingProgress(Church $church): Widget
     {
-        return $this->progressWidget(
-            ModuleSignals::training(),
-            $church,
+        $facts = $this->facts->training([$church->id]);
+
+        if ($facts === null) {
+            return new Widget('training_progress', 'Training progress', 'unavailable', detail: 'Training is not available yet.');
+        }
+
+        if ($facts['count'] === 0) {
+            return new Widget('training_progress', 'Training progress', 'empty', detail: 'No training records for this church.');
+        }
+
+        return new Widget(
             'training_progress',
             'Training progress',
-            'Training is not available yet.',
-            'No training records for this church.',
+            'ready',
+            $facts['completed'].' / '.$facts['count'],
+            $facts['progress'].'% complete',
+            $facts['progress'],
         );
+    }
+
+    private function certifications(Church $church): Widget
+    {
+        $count = $this->facts->certificates([$church->id]);
+
+        if ($count === null) {
+            return new Widget('certifications', 'Certifications', 'unavailable', detail: 'Certifications are not available yet.');
+        }
+
+        if ($count === 0) {
+            return new Widget('certifications', 'Certifications', 'empty', detail: 'No certificates for this church.');
+        }
+
+        return new Widget('certifications', 'Certifications', 'ready', (string) $count, 'Issued certificates');
+    }
+
+    private function projects(Church $church): Widget
+    {
+        $facts = $this->facts->projects([$church->id]);
+
+        if ($facts === null) {
+            return new Widget('communication_projects', 'Communication projects', 'unavailable', detail: 'Communication projects are not available yet.');
+        }
+
+        if ($facts['count'] === 0) {
+            return new Widget('communication_projects', 'Communication projects', 'empty', detail: 'No communication projects for this church.');
+        }
+
+        $names = DB::table('communication_projects')
+            ->where('church_id', $church->id)
+            ->orderBy('name')
+            ->limit(5)
+            ->pluck('name')
+            ->map(fn ($name) => (string) $name)
+            ->all();
+
+        return new Widget(
+            'communication_projects',
+            'Communication projects',
+            'ready',
+            $facts['active'].' active',
+            implode('; ', $names),
+        );
+    }
+
+    private function content(Church $church): Widget
+    {
+        $facts = $this->facts->content([$church->id]);
+
+        if ($facts === null) {
+            return new Widget('content', 'Content', 'unavailable', detail: 'Content management is not available yet.');
+        }
+
+        if ($facts['count'] === 0) {
+            return new Widget('content', 'Content', 'empty', detail: 'No content items for this church.');
+        }
+
+        return new Widget('content', 'Content', 'ready', (string) $facts['count'], $facts['scheduled'].' scheduled');
     }
 
     private function teamCapacity(Church $church): Widget
@@ -161,7 +246,7 @@ class ChurchDashboard
 
     private function upcomingActivities(Church $church): Widget
     {
-        if (! Schema::hasTable('hub_events') && ! Schema::hasTable('hub_calendar_entries')) {
+        if (! Schema::hasTable('hub_events') && ! Schema::hasTable('hub_calendar_entries') && ! Schema::hasTable('content_items')) {
             return new Widget('upcoming_activities', 'Upcoming activities', 'unavailable', detail: 'Activities are not available yet.');
         }
 
@@ -169,13 +254,9 @@ class ChurchDashboard
             ? DB::table('hub_church')->where('church_id', $church->id)->pluck('hub_id')->all()
             : [];
 
-        if ($hubIds === []) {
-            return new Widget('upcoming_activities', 'Upcoming activities', 'empty', detail: 'This church is not linked to a regional hub yet.');
-        }
-
         $items = [];
 
-        if (Schema::hasTable('hub_events')) {
+        if ($hubIds !== [] && Schema::hasTable('hub_events')) {
             $items = array_merge($items, HubEvent::query()
                 ->whereIn('hub_id', $hubIds)
                 ->where('starts_at', '>=', now())
@@ -186,7 +267,7 @@ class ChurchDashboard
                 ->all());
         }
 
-        if (Schema::hasTable('hub_calendar_entries')) {
+        if ($hubIds !== [] && Schema::hasTable('hub_calendar_entries')) {
             $items = array_merge($items, HubCalendarEntry::query()
                 ->whereIn('hub_id', $hubIds)
                 ->where('starts_at', '>=', now())
@@ -197,8 +278,20 @@ class ChurchDashboard
                 ->all());
         }
 
+        if (Schema::hasTable('content_items')) {
+            $items = array_merge($items, DB::table('content_items')
+                ->where('church_id', $church->id)
+                ->whereNotNull('scheduled_for')
+                ->where('scheduled_for', '>=', now())
+                ->orderBy('scheduled_for')
+                ->limit(5)
+                ->get(['title', 'scheduled_for'])
+                ->map(fn ($item) => $item->title.' · '.Carbon::parse($item->scheduled_for)->format('d M Y'))
+                ->all());
+        }
+
         if ($items === []) {
-            return new Widget('upcoming_activities', 'Upcoming activities', 'empty', detail: 'No upcoming hub activities.');
+            return new Widget('upcoming_activities', 'Upcoming activities', 'empty', detail: 'No upcoming activities.');
         }
 
         return new Widget('upcoming_activities', 'Upcoming activities', 'ready', (string) count($items), implode('; ', $items));
@@ -241,68 +334,20 @@ class ChurchDashboard
     }
 
     /**
-     * @param  array{classes: list<string>, tables: list<string>}  $signal
-     */
-    private function progressWidget(array $signal, Church $church, string $key, string $title, string $unavailable, string $empty): Widget
-    {
-        if (! ModuleSignals::available($signal)) {
-            return new Widget($key, $title, 'unavailable', detail: $unavailable);
-        }
-
-        $table = ModuleSignals::table($signal);
-
-        if ($table === null || ! Schema::hasColumn($table, 'church_id')) {
-            return new Widget($key, $title, 'unavailable', detail: $unavailable);
-        }
-
-        $query = DB::table($table)->where('church_id', $church->id);
-        $count = (clone $query)->count();
-
-        if ($count === 0) {
-            return new Widget($key, $title, 'empty', detail: $empty);
-        }
-
-        $column = collect(['progress_percent', 'progress', 'percent'])->first(fn (string $name) => Schema::hasColumn($table, $name));
-        $progress = $column ? (int) round((float) (clone $query)->avg($column)) : null;
-
-        return new Widget($key, $title, 'ready', $count.' '.($count === 1 ? 'record' : 'records'), $progress === null ? null : $progress.'% complete', $progress);
-    }
-
-    /**
      * @return array{value: string, detail: ?string, progress: ?int}|null
      */
     private function journeyFromModule(Church $church): ?array
     {
-        $signal = ModuleSignals::journeys();
+        $journey = $this->facts->journeyForChurch((int) $church->id);
 
-        if (! ModuleSignals::available($signal)) {
+        if ($journey === null) {
             return null;
         }
-
-        $table = ModuleSignals::table($signal);
-
-        if ($table === null || ! Schema::hasColumn($table, 'church_id')) {
-            return null;
-        }
-
-        $labelColumn = collect(['phase', 'name', 'title'])->first(fn (string $name) => Schema::hasColumn($table, $name));
-
-        if ($labelColumn === null) {
-            return null;
-        }
-
-        $row = DB::table($table)->where('church_id', $church->id)->orderByDesc('id')->first();
-
-        if ($row === null) {
-            return null;
-        }
-
-        $progressColumn = collect(['progress_percent', 'progress'])->first(fn (string $name) => Schema::hasColumn($table, $name));
 
         return [
-            'value' => (string) $row->{$labelColumn},
+            'value' => $journey['phase'],
             'detail' => 'From the implementation journey.',
-            'progress' => $progressColumn ? (int) round((float) $row->{$progressColumn}) : null,
+            'progress' => $journey['progress'],
         ];
     }
 

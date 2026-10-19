@@ -3,6 +3,7 @@
 namespace App\Comic\Reporting;
 
 use App\Comic\Access\ComicScope;
+use App\Comic\Dashboards\ProgrammeFacts;
 use App\Enums\ComicAssessmentStatus;
 use App\Geography\Models\ChurchPlacement;
 use App\Geography\Models\Denomination;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Schema;
 
 class ComicReport
 {
-    public function __construct(private ComicScope $scope) {}
+    public function __construct(private ComicScope $scope, private ProgrammeFacts $facts) {}
 
     /**
      * @return array{
@@ -34,8 +35,13 @@ class ComicReport
     {
         $churches = $this->churches($user, $level, $churchId, $regionId);
         $scores = $this->scoresFor($churches);
-        $rows = $this->rows($level, $churches, $scores);
+        $activity = $this->facts->snapshot($churches->pluck('id')->map(fn ($id) => (int) $id)->all());
+        $rows = $this->rows($level, $churches, $scores, $activity);
         $series = $this->series($level, $rows);
+        $trainingCount = array_sum(array_column($activity['training'], 'count'));
+        $trainingProgress = $activity['training'] === []
+            ? '—'
+            : (int) round(array_sum(array_column($activity['training'], 'progress')) / count($activity['training'])).'%';
 
         return [
             'title' => 'CoMiC '.$level->label().' report',
@@ -45,6 +51,12 @@ class ComicReport
                 ['label' => 'Churches in scope', 'value' => (string) $churches->count()],
                 ['label' => 'Completed assessments', 'value' => (string) $scores->count()],
                 ['label' => 'Average score', 'value' => $scores->isEmpty() ? '—' : number_format((float) $scores->avg('overall_score'), 1).' / 5'],
+                ['label' => 'Training enrollments', 'value' => (string) $trainingCount],
+                ['label' => 'Average training progress', 'value' => $trainingProgress],
+                ['label' => 'Certificates', 'value' => (string) array_sum($activity['certificates'])],
+                ['label' => 'Active interventions', 'value' => (string) array_sum(array_column($activity['interventions'], 'active'))],
+                ['label' => 'Communication projects', 'value' => (string) array_sum($activity['projects'])],
+                ['label' => 'Scheduled content', 'value' => (string) array_sum($activity['scheduled'])],
                 ['label' => 'Support engagements', 'value' => $this->scopedCount('support_requests', $churches)],
                 ['label' => 'Toolkit submissions', 'value' => $this->scopedCount('toolkit_submissions', $churches)],
             ],
@@ -138,30 +150,48 @@ class ComicReport
     /**
      * @param  Collection<int, Church>  $churches
      * @param  Collection<int, ComicAssessment>  $scores
+     * @param  array{
+     *     training: array<int, array{count: int, progress: int}>,
+     *     certificates: array<int, int>,
+     *     interventions: array<int, array{active: int, progress: int}>,
+     *     journeys: array<int, string>,
+     *     projects: array<int, int>,
+     *     scheduled: array<int, int>
+     * }  $activity
      * @return list<array<string, string>>
      */
-    private function rows(ReportLevel $level, Collection $churches, Collection $scores): array
+    private function rows(ReportLevel $level, Collection $churches, Collection $scores, array $activity): array
     {
         $byChurch = $scores->keyBy('church_id');
 
         return match ($level) {
-            ReportLevel::Church, ReportLevel::Regional => $churches->map(function (Church $church) use ($byChurch) {
+            ReportLevel::Church, ReportLevel::Regional => $churches->map(function (Church $church) use ($byChurch, $activity) {
                 $score = $byChurch->get($church->id);
+                $id = (int) $church->id;
+                $training = $activity['training'][$id] ?? null;
 
                 return [
                     'Church' => $church->name,
                     'Location' => (string) ($church->location ?: '—'),
                     'Score' => $score ? number_format((float) $score->overall_score, 1) : '—',
+                    'Journey phase' => $activity['journeys'][$id] ?? '—',
+                    'Training progress' => $training === null ? '—' : $training['progress'].'%',
+                    'Certificates' => (string) ($activity['certificates'][$id] ?? 0),
+                    'Active interventions' => (string) ($activity['interventions'][$id]['active'] ?? 0),
+                    'Projects' => (string) ($activity['projects'][$id] ?? 0),
                 ];
             })->all(),
-            ReportLevel::Denominational => $this->denominationRows($churches, $byChurch),
+            ReportLevel::Denominational => $this->denominationRows($churches, $byChurch, $activity),
             ReportLevel::Programme => Programme::query()->orderBy('name')->get()->map(fn (Programme $programme) => [
                 'Programme' => $programme->name,
                 'Progress' => (string) ($programme->progress_percent ?? '—'),
                 'Churches assessed' => (string) $scores->count(),
                 'Average score' => $scores->isEmpty() ? '—' : number_format((float) $scores->avg('overall_score'), 1),
+                'Training enrollments' => (string) array_sum(array_column($activity['training'], 'count')),
+                'Certificates' => (string) array_sum($activity['certificates']),
+                'Active interventions' => (string) array_sum(array_column($activity['interventions'], 'active')),
             ])->all(),
-            ReportLevel::National => $this->nationalRows($churches, $byChurch),
+            ReportLevel::National => $this->nationalRows($churches, $byChurch, $activity),
         };
     }
 
@@ -170,13 +200,16 @@ class ComicReport
      * @param  Collection<int|string, ComicAssessment>  $byChurch
      * @return list<array<string, string>>
      */
-    private function denominationRows(Collection $churches, Collection $byChurch): array
+    private function denominationRows(Collection $churches, Collection $byChurch, array $activity): array
     {
         if (! Schema::hasTable('church_placements') || ! Schema::hasTable('denominations')) {
             return [[
                 'Denomination' => 'All denominations',
                 'Churches' => (string) $churches->count(),
                 'Average score' => $this->average($byChurch),
+                'Training enrollments' => (string) array_sum(array_column($activity['training'], 'count')),
+                'Certificates' => (string) array_sum($activity['certificates']),
+                'Active interventions' => (string) array_sum(array_column($activity['interventions'], 'active')),
             ]];
         }
 
@@ -189,17 +222,23 @@ class ComicReport
                 'Denomination' => 'Unassigned',
                 'Churches' => (string) $churches->count(),
                 'Average score' => $this->average($byChurch),
+                'Training enrollments' => (string) array_sum(array_column($activity['training'], 'count')),
+                'Certificates' => (string) array_sum($activity['certificates']),
+                'Active interventions' => (string) array_sum(array_column($activity['interventions'], 'active')),
             ]];
         }
 
-        return $groups->map(function (Collection $group, int|string $denominationId) use ($names, $byChurch) {
-            $ids = $group->pluck('church_id');
+        return $groups->map(function (Collection $group, int|string $denominationId) use ($names, $byChurch, $activity) {
+            $ids = $group->pluck('church_id')->map(fn ($id) => (int) $id);
             $scores = $byChurch->only($ids->all());
 
             return [
                 'Denomination' => (string) ($names[$denominationId] ?? 'Unassigned'),
                 'Churches' => (string) $ids->unique()->count(),
                 'Average score' => $this->average($scores),
+                'Training enrollments' => (string) $this->sumTraining($activity, $ids->all()),
+                'Certificates' => (string) $this->sumMap($activity['certificates'], $ids->all()),
+                'Active interventions' => (string) $this->sumActive($activity, $ids->all()),
             ];
         })->values()->all();
     }
@@ -209,13 +248,16 @@ class ComicReport
      * @param  Collection<int|string, ComicAssessment>  $byChurch
      * @return list<array<string, string>>
      */
-    private function nationalRows(Collection $churches, Collection $byChurch): array
+    private function nationalRows(Collection $churches, Collection $byChurch, array $activity): array
     {
         if (! Schema::hasTable('church_placements') || ! Schema::hasTable('regions')) {
             return [[
                 'Region' => 'National',
                 'Churches' => (string) $churches->count(),
                 'Average score' => $this->average($byChurch),
+                'Training enrollments' => (string) array_sum(array_column($activity['training'], 'count')),
+                'Certificates' => (string) array_sum($activity['certificates']),
+                'Active interventions' => (string) array_sum(array_column($activity['interventions'], 'active')),
             ]];
         }
 
@@ -228,18 +270,57 @@ class ComicReport
                 'Region' => 'Unplaced',
                 'Churches' => (string) $churches->count(),
                 'Average score' => $this->average($byChurch),
+                'Training enrollments' => (string) array_sum(array_column($activity['training'], 'count')),
+                'Certificates' => (string) array_sum($activity['certificates']),
+                'Active interventions' => (string) array_sum(array_column($activity['interventions'], 'active')),
             ]];
         }
 
-        return $groups->map(function (Collection $group, int|string $regionId) use ($names, $byChurch) {
-            $ids = $group->pluck('church_id');
+        return $groups->map(function (Collection $group, int|string $regionId) use ($names, $byChurch, $activity) {
+            $ids = $group->pluck('church_id')->map(fn ($id) => (int) $id)->unique()->values();
 
             return [
                 'Region' => (string) ($names[$regionId] ?? 'Unplaced'),
-                'Churches' => (string) $ids->unique()->count(),
+                'Churches' => (string) $ids->count(),
                 'Average score' => $this->average($byChurch->only($ids->all())),
+                'Training enrollments' => (string) $this->sumTraining($activity, $ids->all()),
+                'Certificates' => (string) $this->sumMap($activity['certificates'], $ids->all()),
+                'Active interventions' => (string) $this->sumActive($activity, $ids->all()),
             ];
         })->values()->all();
+    }
+
+    /**
+     * @param  array{training: array<int, array{count: int, progress: int}>}  $activity
+     * @param  list<int>  $churchIds
+     */
+    private function sumTraining(array $activity, array $churchIds): int
+    {
+        return array_sum(array_map(
+            fn (int $id) => $activity['training'][$id]['count'] ?? 0,
+            $churchIds,
+        ));
+    }
+
+    /**
+     * @param  array{interventions: array<int, array{active: int, progress: int}>}  $activity
+     * @param  list<int>  $churchIds
+     */
+    private function sumActive(array $activity, array $churchIds): int
+    {
+        return array_sum(array_map(
+            fn (int $id) => $activity['interventions'][$id]['active'] ?? 0,
+            $churchIds,
+        ));
+    }
+
+    /**
+     * @param  array<int, int>  $counts
+     * @param  list<int>  $churchIds
+     */
+    private function sumMap(array $counts, array $churchIds): int
+    {
+        return array_sum(array_map(fn (int $id) => $counts[$id] ?? 0, $churchIds));
     }
 
     /**

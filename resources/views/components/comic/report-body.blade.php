@@ -10,6 +10,37 @@
         return (int) max(0, min(100, round(((float) $score / $max) * 100)));
     };
     $levelItems = collect($report['levels'] ?? [])->map(fn ($level) => ['label' => $level['name'], 'score' => $level['score']])->all();
+    $categorySlug = function (?string $name): ?string {
+        if ($name === null || $name === '' || ! \Illuminate\Support\Facades\Schema::hasTable('comic_categories')) {
+            return null;
+        }
+
+        return \App\Models\ComicCategory::query()->where('name', $name)->value('slug');
+    };
+    $toolkitItems = \Illuminate\Support\Facades\Schema::hasTable('toolkit_items')
+        ? \App\Toolkit\Models\ToolkitItem::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug'])
+        : collect();
+    $libraryItems = \Illuminate\Support\Facades\Schema::hasTable('library_resources')
+        ? \App\Resources\Models\LibraryResource::query()->where('is_published', true)->orderBy('title')->get(['id', 'title', 'slug'])
+        : collect();
+    $linkedTools = function (array $item) use ($toolkitItems, $libraryItems): array {
+        $haystack = strtolower(trim(($item['title'] ?? '').' '.($item['body'] ?? '')));
+        $links = [];
+
+        foreach ($toolkitItems as $tool) {
+            if (strlen($tool->name) >= 10 && str_contains($haystack, strtolower($tool->name))) {
+                $links[] = ['label' => $tool->name, 'href' => route('toolkit.show', $tool)];
+            }
+        }
+
+        foreach ($libraryItems as $resource) {
+            if (strlen($resource->title) >= 10 && str_contains($haystack, strtolower($resource->title))) {
+                $links[] = ['label' => $resource->title, 'href' => route('resources.show', $resource)];
+            }
+        }
+
+        return $links;
+    };
 @endphp
 
 <div class="space-y-8">
@@ -89,6 +120,30 @@
                             @endif
                             <p class="mt-2 text-sm">{{ $item['body'] }}</p>
                             <p class="mt-2 text-sm text-muted-foreground">Where the church takes part: {{ $item['participation'] }}</p>
+                            @if ($key === 'training')
+                                @php $trainingSlug = $item['category_slug'] ?? $categorySlug($item['category'] ?? null); @endphp
+                                @if ($trainingSlug)
+                                    <p class="mt-2 text-sm">
+                                        <a href="{{ route('learning.catalogue', ['assessment' => $trainingSlug]) }}" class="font-medium text-primary underline">Open suggested training</a>
+                                    </p>
+                                    @php $suggestedCourses = \App\Models\Learning\Course::query()->published()->forAssessmentCategory($trainingSlug)->orderBy('title')->get(); @endphp
+                                    @if ($suggestedCourses->isNotEmpty())
+                                        <ul class="mt-2 space-y-1 text-sm">
+                                            @foreach ($suggestedCourses as $course)
+                                                <li><a href="{{ route('learning.courses.show', $course) }}" class="underline">{{ $course->title }}</a></li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                @endif
+                            @endif
+                            @php $toolLinks = $linkedTools($item); @endphp
+                            @if ($toolLinks !== [])
+                                <ul class="mt-2 space-y-1 text-sm">
+                                    @foreach ($toolLinks as $link)
+                                        <li><a href="{{ $link['href'] }}" class="underline">{{ $link['label'] }}</a></li>
+                                    @endforeach
+                                </ul>
+                            @endif
                         </article>
                     @endforeach
                 </div>

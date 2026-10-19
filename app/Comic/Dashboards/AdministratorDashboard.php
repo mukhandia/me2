@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
 
 class AdministratorDashboard
 {
-    public function __construct(private ComicScope $scope) {}
+    public function __construct(private ComicScope $scope, private ProgrammeFacts $facts) {}
 
     /**
      * @return list<Widget>
@@ -33,9 +33,9 @@ class AdministratorDashboard
             $this->churchesByRegion($churchIds),
             $this->assessmentCompletion($churchIds),
             $this->averageScores($churchIds),
-            $this->countedModule(ModuleSignals::training(), $churchIds, 'training_participation', 'Training participation', 'Training is not available yet.', 'No training records in scope.'),
-            $this->countedModule(ModuleSignals::certifications(), $churchIds, 'certifications', 'Certifications', 'Certifications are not available yet.', 'No certifications in scope.'),
-            $this->countedModule(ModuleSignals::interventions(), $churchIds, 'active_interventions', 'Active interventions', 'Interventions are not available yet.', 'No active interventions in scope.', activeOnly: true),
+            $this->trainingParticipation($churchIds),
+            $this->certifications($churchIds),
+            $this->activeInterventions($churchIds),
             $this->regionalPerformance($churchIds),
             $this->capacityTrends($churchIds),
             $this->technologyAdoption($churchIds),
@@ -43,7 +43,113 @@ class AdministratorDashboard
             $this->supportEngagements($churchIds),
             $this->toolkitAdoption($churchIds),
             $this->resourceLibrary($churchIds),
+            $this->projects($churchIds),
+            $this->content($churchIds),
         ];
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function trainingParticipation(?array $churchIds): Widget
+    {
+        $facts = $this->facts->training($churchIds);
+
+        if ($facts === null) {
+            return new Widget('training_participation', 'Training participation', 'unavailable', detail: 'Training is not available yet.');
+        }
+
+        if ($facts['count'] === 0) {
+            return new Widget('training_participation', 'Training participation', 'empty', detail: 'No training records in scope.');
+        }
+
+        return new Widget(
+            'training_participation',
+            'Training participation',
+            'ready',
+            $facts['completed'].' / '.$facts['count'],
+            $facts['progress'].'% average progress',
+            $facts['progress'],
+        );
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function certifications(?array $churchIds): Widget
+    {
+        $count = $this->facts->certificates($churchIds);
+
+        if ($count === null) {
+            return new Widget('certifications', 'Certifications', 'unavailable', detail: 'Certifications are not available yet.');
+        }
+
+        if ($count === 0) {
+            return new Widget('certifications', 'Certifications', 'empty', detail: 'No certifications in scope.');
+        }
+
+        return new Widget('certifications', 'Certifications', 'ready', (string) $count, 'Issued certificates in scope');
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function activeInterventions(?array $churchIds): Widget
+    {
+        $facts = $this->facts->interventions($churchIds);
+
+        if ($facts === null) {
+            return new Widget('active_interventions', 'Active interventions', 'unavailable', detail: 'Interventions are not available yet.');
+        }
+
+        if ($facts['active'] === 0) {
+            return new Widget('active_interventions', 'Active interventions', 'empty', detail: 'No active interventions in scope.');
+        }
+
+        return new Widget(
+            'active_interventions',
+            'Active interventions',
+            'ready',
+            (string) $facts['active'],
+            $facts['progress'].'% average progress',
+            $facts['progress'],
+        );
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function projects(?array $churchIds): Widget
+    {
+        $facts = $this->facts->projects($churchIds);
+
+        if ($facts === null) {
+            return new Widget('communication_projects', 'Communication projects', 'unavailable', detail: 'Communication projects are not available yet.');
+        }
+
+        if ($facts['count'] === 0) {
+            return new Widget('communication_projects', 'Communication projects', 'empty', detail: 'No communication projects in scope.');
+        }
+
+        return new Widget('communication_projects', 'Communication projects', 'ready', (string) $facts['active'], 'Active or planning');
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function content(?array $churchIds): Widget
+    {
+        $facts = $this->facts->content($churchIds);
+
+        if ($facts === null) {
+            return new Widget('content', 'Content', 'unavailable', detail: 'Content management is not available yet.');
+        }
+
+        if ($facts['count'] === 0) {
+            return new Widget('content', 'Content', 'empty', detail: 'No content items in scope.');
+        }
+
+        return new Widget('content', 'Content', 'ready', (string) $facts['count'], $facts['scheduled'].' scheduled');
     }
 
     /**
@@ -349,41 +455,6 @@ class AdministratorDashboard
         }
 
         return new Widget('resource_library', 'Resource library', 'ready', (string) $count, 'Published resources in scope');
-    }
-
-    /**
-     * @param  array{classes: list<string>, tables: list<string>}  $signal
-     * @param  list<int>|null  $churchIds
-     */
-    private function countedModule(array $signal, ?array $churchIds, string $key, string $title, string $unavailable, string $empty, bool $activeOnly = false): Widget
-    {
-        if (! ModuleSignals::available($signal)) {
-            return new Widget($key, $title, 'unavailable', detail: $unavailable);
-        }
-
-        $table = ModuleSignals::table($signal);
-
-        if ($table === null || ! Schema::hasColumn($table, 'church_id')) {
-            return new Widget($key, $title, 'unavailable', detail: $unavailable);
-        }
-
-        $query = DB::table($table);
-
-        if ($churchIds !== null) {
-            $query->whereIn('church_id', $churchIds === [] ? [0] : $churchIds);
-        }
-
-        if ($activeOnly && Schema::hasColumn($table, 'status')) {
-            $query->where('status', 'active');
-        }
-
-        $count = $query->count();
-
-        if ($count === 0) {
-            return new Widget($key, $title, 'empty', detail: $empty);
-        }
-
-        return new Widget($key, $title, 'ready', (string) $count, $count === 1 ? 'Record in scope' : 'Records in scope');
     }
 
     /**
