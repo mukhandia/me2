@@ -32,7 +32,7 @@ test('the church dashboard renders empty and unavailable widgets without module 
         ->assertSee('No assessment yet')
         ->assertSee('No development level until an assessment is completed.')
         ->assertSee('No interventions are recorded for this church.')
-        ->assertSee('Training is not available yet.')
+        ->assertSee('No training records for this church.')
         ->assertSee('No technology readiness score yet.')
         ->assertSee('No communication category scores yet.');
 
@@ -136,8 +136,8 @@ test('the administrator dashboard is empty without assessments and scoped by reg
         ->assertOk()
         ->assertSee('Registered churches')
         ->assertSee('No completed assessments.')
-        ->assertSee('Training is not available yet.')
-        ->assertSee('Certifications are not available yet.')
+        ->assertSee('No training records in scope.')
+        ->assertSee('No certifications in scope.')
         ->assertSee('Nairobi Region')
         ->assertSee('Coast Region');
 

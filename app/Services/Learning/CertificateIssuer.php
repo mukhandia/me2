@@ -27,6 +27,7 @@ class CertificateIssuer
             'enrollment_id' => $enrollment->id,
             'user_id' => $enrollment->user_id,
             'course_id' => $enrollment->course_id,
+            'church_id' => $enrollment->church_id,
             'certificate_number' => 'PENDING-'.Str::upper(Str::random(12)),
             'verification_code' => $this->verificationCode(),
             'participant_name' => $enrollment->user->name,

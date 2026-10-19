@@ -1,37 +1,40 @@
 <?php
 
+use App\Comic\Access\ComicRole;
+use App\Comic\Access\ComicRoleAssignment;
 use App\Enums\UserRole;
 use App\Models\Learning\Course;
 use App\Models\Learning\Trainer;
 use App\Models\User;
 use App\Support\Learning\LearningAccess;
-use App\Support\Learning\LearningCentre;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
-test('managers follow the platform permission and admins always pass', function () {
-    $admin = User::factory()->admin()->make();
-    $sponsor = User::factory()->sponsor()->make();
+test('course management follows the platform permissions', function () {
+    $admin = User::factory()->admin()->create();
+    $sponsor = User::factory()->sponsor()->create();
+    $trainer = User::factory()->church()->create();
+
+    ComicRoleAssignment::factory()->role(ComicRole::Trainer)->create([
+        'user_id' => $trainer->id,
+    ]);
 
     expect(LearningAccess::canManage($admin))->toBeTrue()
         ->and(LearningAccess::canTrain($admin))->toBeTrue()
+        ->and(LearningAccess::canManage($trainer))->toBeTrue()
         ->and(LearningAccess::canManage($sponsor))->toBeFalse()
-        ->and($sponsor->allows(LearningCentre::MANAGE))->toBeFalse();
+        ->and(LearningAccess::canParticipate($sponsor))->toBeFalse()
+        ->and(LearningAccess::canParticipate(null))->toBeFalse();
 });
 
-test('participation stays open until the platform grants learning.participate', function () {
-    $sponsor = User::factory()->sponsor()->make();
-    $defined = LearningAccess::permissionGranted(LearningCentre::PARTICIPATE);
+test('a participant assignment can enrol and an assigned trainer can train that course', function () {
+    $participant = User::factory()->church()->create();
+    ComicRoleAssignment::factory()->role(ComicRole::Participant)->create([
+        'user_id' => $participant->id,
+    ]);
 
-    expect(LearningAccess::canParticipate($sponsor))
-        ->toBe($defined ? $sponsor->allows(LearningCentre::PARTICIPATE) : true);
-
-    expect(LearningAccess::canParticipate(null))->toBeFalse();
-});
-
-test('an assigned trainer can train that course without a separate role', function () {
     $trainerUser = User::factory()->role(UserRole::Church)->create();
     $course = Course::factory()->published()->create();
     $trainer = Trainer::factory()->create([
@@ -42,9 +45,7 @@ test('an assigned trainer can train that course without a separate role', functi
 
     $outsider = User::factory()->beneficiary()->create();
 
-    expect(LearningAccess::canTrainCourse($trainerUser, $course))->toBeTrue();
-
-    if (! LearningAccess::canTrain($outsider)) {
-        expect(LearningAccess::canTrainCourse($outsider, $course))->toBeFalse();
-    }
+    expect(LearningAccess::canParticipate($participant))->toBeTrue()
+        ->and(LearningAccess::canTrainCourse($trainerUser, $course))->toBeTrue()
+        ->and(LearningAccess::canTrainCourse($outsider, $course))->toBeFalse();
 });

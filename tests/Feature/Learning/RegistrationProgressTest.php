@@ -2,6 +2,7 @@
 
 use App\Enums\Learning\EnrollmentStatus;
 use App\Enums\Learning\ResourceKind;
+use App\Models\Church;
 use App\Models\Learning\Assignment;
 use App\Models\Learning\Course;
 use App\Models\Learning\Enrollment;
@@ -35,6 +36,21 @@ test('participants can register once for a published course', function () {
 
     expect(Enrollment::query()->count())->toBe(1);
 
+    $owner = User::factory()->church()->create();
+    $church = Church::query()->create([
+        'user_id' => $owner->id,
+        'name' => 'Scoped Chapel',
+    ]);
+    $scoped = LearningHttp::participant();
+    $scoped->comicRoleAssignments()->update(['church_id' => $church->id]);
+    $scopedCourse = Course::factory()->published()->create();
+
+    $this->actingAs($scoped)
+        ->post(route('learning.courses.register', $scopedCourse))
+        ->assertRedirect();
+
+    expect(Enrollment::query()->where('user_id', $scoped->id)->value('church_id'))->toBe($church->id);
+
     $this->actingAs($participant)
         ->get(route('learning.my'))
         ->assertOk()
@@ -46,7 +62,7 @@ test('guests cannot register and archived courses stay closed', function () {
     $archived = Course::factory()->archived()->create();
 
     $this->post(route('learning.courses.register', $course))
-        ->assertRedirect(route('login'));
+        ->assertNotFound();
 
     $this->actingAs(LearningHttp::participant())
         ->post(route('learning.courses.register', $archived))
@@ -148,7 +164,7 @@ test('required attendance blocks completion until the threshold is met', functio
         ->post(route('learning.attendance.mark', $session), [
             'records' => [$enrollment->id => 'absent'],
         ])
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 test('a graded assignment can satisfy the assignment gate', function () {
@@ -213,7 +229,7 @@ test('enrolled participants can download a pdf resource', function () {
 
     $this->actingAs($stranger)
         ->get(route('learning.resources.show', [$enrollment, $resource]))
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 /**

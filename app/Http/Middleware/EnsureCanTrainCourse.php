@@ -18,7 +18,7 @@ class EnsureCanTrainCourse
         $course = $request->route('course');
 
         abort_unless($course instanceof Course, 404);
-        abort_unless(LearningAccess::canTrainCourse($request->user(), $course), 403);
+        abort_unless(LearningAccess::canTrainCourse($request->user(), $course), 404);
 
         return $next($request);
     }

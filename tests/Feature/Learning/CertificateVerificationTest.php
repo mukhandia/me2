@@ -84,7 +84,7 @@ test('completion generates a certificate that anyone can verify', function () {
 
     $this->actingAs($stranger)
         ->get(route('learning.certificates.pdf', $certificate))
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 test('certificate numbers stay unique for the same completion', function () {

@@ -76,8 +76,8 @@ class LessonController extends Controller
 
         abort_unless(
             LearningAccess::canParticipate($user) || LearningAccess::canManage($user),
-            403,
+            404,
         );
-        abort_unless($enrollment->isAccessibleBy($user), 403);
+        abort_unless($enrollment->isAccessibleBy($user), 404);
     }
 }

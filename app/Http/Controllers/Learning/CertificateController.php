@@ -21,7 +21,7 @@ class CertificateController extends Controller
 
     public function index(Request $request): View
     {
-        abort_unless(LearningAccess::canParticipate($request->user()) || LearningAccess::canManage($request->user()), 403);
+        abort_unless(LearningAccess::canParticipate($request->user()) || LearningAccess::canManage($request->user()), 404);
 
         $certificates = Certificate::query()
             ->where('user_id', $request->user()->id)
@@ -61,7 +61,7 @@ class CertificateController extends Controller
 
         abort_unless(
             $certificate->user_id === $user?->id || LearningAccess::canManage($user),
-            403,
+            404,
         );
     }
 }

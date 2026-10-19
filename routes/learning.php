@@ -12,7 +12,6 @@ use App\Http\Controllers\Learning\LessonController;
 use App\Http\Controllers\Learning\QuizController;
 use App\Http\Controllers\Learning\ResourceController;
 use App\Http\Controllers\Learning\VerifyCertificateController;
-use App\Http\Middleware\EnsureCanManageLearning;
 use App\Http\Middleware\EnsureCanTrainCourse;
 use Illuminate\Support\Facades\Route;
 
@@ -28,7 +27,7 @@ Route::prefix('learning')->name('learning.')->group(function () {
         ->where('code', '[A-Za-z0-9\-]+')
         ->name('verify.show');
 
-    Route::middleware('auth')->group(function () {
+    Route::middleware('auth.private')->group(function () {
         Route::post('/courses/{course:slug}/register', [EnrollmentController::class, 'store'])->name('courses.register');
         Route::get('/my', [EnrollmentController::class, 'index'])->name('my');
 
@@ -53,7 +52,7 @@ Route::prefix('learning')->name('learning.')->group(function () {
         Route::post('/attendance/{session}/records', [AttendanceController::class, 'mark'])->name('attendance.mark');
         Route::post('/submissions/{submission}/grade', [AssignmentController::class, 'grade'])->name('submissions.grade');
 
-        Route::middleware(EnsureCanManageLearning::class)->prefix('admin')->name('admin.')->group(function () {
+        Route::middleware('comic.permission:courses.manage,training.manage')->prefix('admin')->name('admin.')->group(function () {
             Route::get('/courses', [CourseAdminController::class, 'index'])->name('courses.index');
             Route::get('/courses/create', [CourseAdminController::class, 'create'])->name('courses.create');
             Route::post('/courses', [CourseAdminController::class, 'store'])->name('courses.store');

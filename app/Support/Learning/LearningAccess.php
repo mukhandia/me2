@@ -2,7 +2,6 @@
 
 namespace App\Support\Learning;
 
-use App\Enums\UserRole;
 use App\Models\Learning\Course;
 use App\Models\User;
 
@@ -10,7 +9,12 @@ class LearningAccess
 {
     public static function canManage(?User $user): bool
     {
-        return $user?->allows(LearningCentre::MANAGE) ?? false;
+        if ($user === null) {
+            return false;
+        }
+
+        return $user->can(LearningCentre::COURSES_MANAGE)
+            || $user->can(LearningCentre::TRAINING_MANAGE);
     }
 
     public static function canTrain(?User $user): bool
@@ -19,12 +23,12 @@ class LearningAccess
             return false;
         }
 
-        return $user->allows(LearningCentre::TRAIN) || $user->allows(LearningCentre::MANAGE);
+        return self::canManage($user) || $user->can(LearningCentre::PARTICIPANTS_MANAGE);
     }
 
     /**
-     * Trainers assigned to the course may mark attendance for it even before
-     * the Trainer role grants learning.train.
+     * Trainer and administrator permissions can mark attendance. A person
+     * linked on the course through learning_trainers.user_id can as well.
      */
     public static function canTrainCourse(?User $user, Course $course): bool
     {
@@ -48,21 +52,6 @@ class LearningAccess
             return false;
         }
 
-        if ($user->allows(LearningCentre::PARTICIPATE) || self::canTrain($user)) {
-            return true;
-        }
-
-        return ! self::permissionGranted(LearningCentre::PARTICIPATE);
-    }
-
-    public static function permissionGranted(string $permission): bool
-    {
-        foreach (UserRole::cases() as $role) {
-            if (in_array($permission, $role->permissions(), true)) {
-                return true;
-            }
-        }
-
-        return false;
+        return self::canTrain($user) || $user->can(LearningCentre::TRAINING_ACCESS);
     }
 }

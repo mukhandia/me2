@@ -6,6 +6,7 @@ use App\Enums\Learning\CourseStatus;
 use App\Enums\Learning\DeliveryMode;
 use App\Enums\Learning\LessonType;
 use App\Enums\Learning\ResourceKind;
+use App\Models\ComicCategory;
 use App\Models\Learning\Course;
 use App\Models\Learning\CourseCategory;
 use App\Models\Learning\CourseTag;
@@ -29,19 +30,19 @@ class LearningCentreSeeder extends Seeder
      */
     public const COURSES = [
         ['title' => 'Theology of Christian Communication', 'key' => 'theology', 'summary' => 'Biblical foundations for truthful, gracious communication in the church.', 'hours' => 10, 'mode' => DeliveryMode::Blended],
-        ['title' => 'Church Communication Strategy', 'key' => 'strategy', 'summary' => 'Plan a communication strategy that serves mission, discipleship, and the community.', 'hours' => 8, 'mode' => DeliveryMode::Blended],
-        ['title' => 'Media Literacy', 'key' => 'media_literacy', 'summary' => 'Read, question, and use media wisely in congregational life.', 'hours' => 6, 'mode' => DeliveryMode::Online],
-        ['title' => 'Digital Literacy', 'key' => 'digital_literacy', 'summary' => 'Core digital skills for church teams who create and share messages.', 'hours' => 6, 'mode' => DeliveryMode::Online],
-        ['title' => 'Social Media Management', 'key' => 'social_media', 'summary' => 'Run a church social presence with consistency, care, and a clear voice.', 'hours' => 8, 'mode' => DeliveryMode::Online],
-        ['title' => 'Content Creation', 'key' => 'content_creation', 'summary' => 'Shape sermons, stories, and announcements into useful content.', 'hours' => 8, 'mode' => DeliveryMode::Online],
-        ['title' => 'Photography', 'key' => 'photography', 'summary' => 'Photograph church life with dignity, consent, and a clear purpose.', 'hours' => 8, 'mode' => DeliveryMode::InPerson],
-        ['title' => 'Video Production', 'key' => 'video_production', 'summary' => 'Plan, shoot, and edit short films for worship and outreach.', 'hours' => 12, 'mode' => DeliveryMode::Blended],
-        ['title' => 'Crisis Communication', 'key' => 'crisis_communication', 'summary' => 'Speak clearly and pastorally when a church faces a public crisis.', 'hours' => 6, 'mode' => DeliveryMode::Blended],
-        ['title' => 'Public Relations', 'key' => 'public_relations', 'summary' => 'Build trusted relationships with communities, media, and partners.', 'hours' => 6, 'mode' => DeliveryMode::Online],
-        ['title' => 'Communication Ethics', 'key' => 'ethics', 'summary' => 'Consent, truthfulness, safeguarding, and the ethics of church media.', 'hours' => 6, 'mode' => DeliveryMode::Online],
-        ['title' => 'AI for Church Communication', 'key' => 'ai', 'summary' => 'Use AI tools responsibly in writing, design, and congregational care.', 'hours' => 6, 'mode' => DeliveryMode::Online],
+        ['title' => 'Church Communication Strategy', 'key' => 'communication-strategy', 'summary' => 'Plan a communication strategy that serves mission, discipleship, and the community.', 'hours' => 8, 'mode' => DeliveryMode::Blended],
+        ['title' => 'Media Literacy', 'key' => 'media-literacy', 'summary' => 'Read, question, and use media wisely in congregational life.', 'hours' => 6, 'mode' => DeliveryMode::Online],
+        ['title' => 'Digital Literacy', 'key' => 'digital-literacy', 'summary' => 'Core digital skills for church teams who create and share messages.', 'hours' => 6, 'mode' => DeliveryMode::Online],
+        ['title' => 'Social Media Management', 'key' => 'social-media', 'summary' => 'Run a church social presence with consistency, care, and a clear voice.', 'hours' => 8, 'mode' => DeliveryMode::Online],
+        ['title' => 'Content Creation', 'key' => 'content-production', 'summary' => 'Shape sermons, stories, and announcements into useful content.', 'hours' => 8, 'mode' => DeliveryMode::Online],
+        ['title' => 'Photography', 'key' => 'content-production', 'summary' => 'Photograph church life with dignity, consent, and a clear purpose.', 'hours' => 8, 'mode' => DeliveryMode::InPerson],
+        ['title' => 'Video Production', 'key' => 'content-production', 'summary' => 'Plan, shoot, and edit short films for worship and outreach.', 'hours' => 12, 'mode' => DeliveryMode::Blended],
+        ['title' => 'Crisis Communication', 'key' => 'crisis-communication', 'summary' => 'Speak clearly and pastorally when a church faces a public crisis.', 'hours' => 6, 'mode' => DeliveryMode::Blended],
+        ['title' => 'Public Relations', 'key' => 'audience-understanding', 'summary' => 'Build trusted relationships with communities, media, and partners.', 'hours' => 6, 'mode' => DeliveryMode::Online],
+        ['title' => 'Communication Ethics', 'key' => 'communication-ethics', 'summary' => 'Consent, truthfulness, safeguarding, and the ethics of church media.', 'hours' => 6, 'mode' => DeliveryMode::Online],
+        ['title' => 'AI for Church Communication', 'key' => 'ai-adoption', 'summary' => 'Use AI tools responsibly in writing, design, and congregational care.', 'hours' => 6, 'mode' => DeliveryMode::Online],
         ['title' => 'Digital Analytics', 'key' => 'analytics', 'summary' => 'Read reach, engagement, and response so communication can improve.', 'hours' => 6, 'mode' => DeliveryMode::Online],
-        ['title' => 'Communication Leadership', 'key' => 'leadership', 'summary' => 'Lead a church communication team with clarity, formation, and care.', 'hours' => 10, 'mode' => DeliveryMode::Blended],
+        ['title' => 'Communication Leadership', 'key' => 'roles', 'summary' => 'Lead a church communication team with clarity, formation, and care.', 'hours' => 10, 'mode' => DeliveryMode::Blended],
     ];
 
     public function run(): void
@@ -58,16 +59,17 @@ class LearningCentreSeeder extends Seeder
 
         foreach (self::COURSES as $index => $definition) {
             $category = CourseCategory::query()->updateOrCreate(
-                ['slug' => $definition['key']],
+                ['slug' => Str::slug($definition['title'])],
                 [
                     'name' => $definition['title'],
                     'assessment_category_key' => $definition['key'],
+                    'comic_category_id' => ComicCategory::query()->where('slug', $definition['key'])->value('id'),
                     'description' => $definition['summary'],
                 ],
             );
 
             $tag = CourseTag::query()->updateOrCreate(
-                ['slug' => $definition['key']],
+                ['slug' => Str::slug($definition['title'])],
                 [
                     'name' => $definition['title'],
                     'assessment_category_key' => $definition['key'],

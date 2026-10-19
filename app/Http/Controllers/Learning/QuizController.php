@@ -81,8 +81,8 @@ class QuizController extends Controller
     {
         $user = $request->user();
 
-        abort_unless(LearningAccess::canParticipate($user) || LearningAccess::canManage($user), 403);
-        abort_unless($enrollment->isAccessibleBy($user), 403);
+        abort_unless(LearningAccess::canParticipate($user) || LearningAccess::canManage($user), 404);
+        abort_unless($enrollment->isAccessibleBy($user), 404);
         abort_unless($quiz->course_id === $enrollment->course_id, 404);
     }
 }

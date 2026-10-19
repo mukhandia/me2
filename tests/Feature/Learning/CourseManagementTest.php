@@ -23,7 +23,7 @@ test('admins can create, update, and archive courses', function () {
 
     expect($course)->not->toBeNull()
         ->and($course->status)->toBe(CourseStatus::Published)
-        ->and($course->category?->assessment_category_key)->toBe('media_literacy')
+        ->and($course->category?->assessment_category_key)->toBe('media-literacy')
         ->and($course->slug)->not->toBeEmpty();
 
     $this->actingAs($admin)
@@ -67,15 +67,15 @@ test('course management is refused to guests and non managers', function () {
     $sponsor = User::factory()->sponsor()->create();
 
     $this->get(route('learning.admin.courses.index'))
-        ->assertRedirect(route('login'));
+        ->assertNotFound();
 
     $this->actingAs($sponsor)
         ->get(route('learning.admin.courses.index'))
-        ->assertForbidden();
+        ->assertNotFound();
 
     $this->actingAs($sponsor)
         ->post(route('learning.admin.courses.store'), LearningHttp::coursePayload())
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 test('course creation validates the title', function () {
@@ -92,7 +92,7 @@ test('assessment categories and tags link suggested training to courses', functi
     $category = CourseCategory::query()->create([
         'name' => 'Crisis',
         'slug' => 'crisis',
-        'assessment_category_key' => 'crisis_communication',
+        'assessment_category_key' => 'crisis-communication',
     ]);
 
     $tagged = Course::factory()->published()->create(['title' => 'Tagged ethics lab']);
@@ -108,7 +108,7 @@ test('assessment categories and tags link suggested training to courses', functi
         'category_id' => $category->id,
     ]);
 
-    $this->get(route('learning.catalogue', ['assessment' => 'crisis_communication']))
+    $this->get(route('learning.catalogue', ['assessment' => 'crisis-communication']))
         ->assertOk()
         ->assertSee('Crisis studio')
         ->assertDontSee('Tagged ethics lab');
@@ -130,6 +130,7 @@ test('the learning centre seeder publishes the catalogue courses', function () {
         expect($course)->not->toBeNull()
             ->and($course->status)->toBe(CourseStatus::Published)
             ->and($course->category?->assessment_category_key)->toBe($definition['key'])
+            ->and($course->category?->comic_category_id)->not->toBeNull()
             ->and($course->lessons)->toHaveCount(1)
             ->and($course->quizzes)->toHaveCount(1)
             ->and($course->resources)->toHaveCount(1);

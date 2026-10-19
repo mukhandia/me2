@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Learning;
 
-use App\Enums\UserRole;
+use App\Comic\Access\ComicRole;
+use App\Comic\Access\ComicRoleAssignment;
 use App\Models\User;
-use App\Support\Learning\LearningAccess;
 
 class LearningHttp
 {
@@ -25,24 +25,18 @@ class LearningHttp
             'require_quiz_pass' => '1',
             'quiz_pass_score' => 70,
             'new_category_name' => 'Media Literacy',
-            'new_assessment_category_key' => 'media_literacy',
+            'new_assessment_category_key' => 'media-literacy',
         ], $overrides);
     }
 
     public static function participant(): User
     {
-        foreach (UserRole::cases() as $role) {
-            if ($role === UserRole::Admin) {
-                continue;
-            }
+        $user = User::factory()->church()->create();
 
-            $candidate = User::factory()->role($role)->make();
+        ComicRoleAssignment::factory()->role(ComicRole::Participant)->create([
+            'user_id' => $user->id,
+        ]);
 
-            if (LearningAccess::canParticipate($candidate)) {
-                return User::factory()->role($role)->create();
-            }
-        }
-
-        return User::factory()->admin()->create();
+        return $user;
     }
 }

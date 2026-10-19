@@ -71,7 +71,7 @@
                 </div>
                 <div>
                     <label for="new_assessment_category_key" class="text-sm font-medium">Assessment category key</label>
-                    <input id="new_assessment_category_key" name="new_assessment_category_key" value="{{ old('new_assessment_category_key') }}" pattern="[a-z0-9_]*" class="{{ $input }}">
+                    <input id="new_assessment_category_key" name="new_assessment_category_key" value="{{ old('new_assessment_category_key') }}" pattern="[a-z0-9_-]*" class="{{ $input }}">
                 </div>
             </div>
             <fieldset>
@@ -92,7 +92,7 @@
                 </div>
                 <div>
                     <label for="new_tag_assessment_category_key" class="text-sm font-medium">Tag assessment key</label>
-                    <input id="new_tag_assessment_category_key" name="new_tag_assessment_category_key" value="{{ old('new_tag_assessment_category_key') }}" pattern="[a-z0-9_]*" class="{{ $input }}">
+                    <input id="new_tag_assessment_category_key" name="new_tag_assessment_category_key" value="{{ old('new_tag_assessment_category_key') }}" pattern="[a-z0-9_-]*" class="{{ $input }}">
                 </div>
             </div>
 

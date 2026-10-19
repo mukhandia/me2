@@ -6,6 +6,7 @@ use App\Enums\Learning\CourseStatus;
 use App\Enums\Learning\EnrollmentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Learning\SaveCourseRequest;
+use App\Models\ComicCategory;
 use App\Models\Learning\AssignmentSubmission;
 use App\Models\Learning\Course;
 use App\Models\Learning\CourseCategory;
@@ -168,11 +169,15 @@ class CourseController extends Controller
     {
         if ($request->filled('new_category_name')) {
             $name = $request->string('new_category_name')->toString();
+            $assessmentKey = $request->input('new_assessment_category_key');
             $category = CourseCategory::query()->updateOrCreate(
                 ['slug' => Str::slug($name) ?: 'category'],
                 [
                     'name' => $name,
-                    'assessment_category_key' => $request->input('new_assessment_category_key'),
+                    'assessment_category_key' => $assessmentKey,
+                    'comic_category_id' => $assessmentKey
+                        ? ComicCategory::query()->where('slug', $assessmentKey)->value('id')
+                        : null,
                 ],
             );
             $course->category_id = $category->id;

@@ -13,6 +13,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->string('assessment_category_key')->nullable()->index();
+            $table->foreignId('comic_category_id')->nullable()->constrained('comic_categories')->nullOnDelete();
             $table->text('description')->nullable();
             $table->timestamps();
         });
@@ -43,7 +44,7 @@ return new class extends Migration
             $table->boolean('require_attendance')->default(false);
             $table->unsignedTinyInteger('attendance_required_percent')->nullable();
             $table->foreignId('church_id')->nullable()->constrained('churches')->nullOnDelete();
-            $table->unsignedBigInteger('hub_id')->nullable()->index();
+            $table->foreignId('hub_id')->nullable()->constrained('hubs')->nullOnDelete();
             $table->timestamp('published_at')->nullable()->index();
             $table->timestamp('archived_at')->nullable()->index();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
@@ -209,11 +210,12 @@ return new class extends Migration
             $table->unique(['session_id', 'enrollment_id']);
         });
 
-        Schema::create('learning_certificates', function (Blueprint $table) {
+        Schema::create('certificates', function (Blueprint $table) {
             $table->id();
             $table->foreignId('enrollment_id')->unique()->constrained('learning_enrollments')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('course_id')->constrained('learning_courses')->cascadeOnDelete();
+            $table->foreignId('church_id')->nullable()->constrained('churches')->nullOnDelete();
             $table->string('certificate_number')->unique();
             $table->string('verification_code', 16)->unique();
             $table->string('participant_name');
@@ -229,7 +231,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('learning_certificates');
+        Schema::dropIfExists('certificates');
         Schema::dropIfExists('learning_attendance_records');
         Schema::dropIfExists('learning_attendance_sessions');
         Schema::dropIfExists('learning_quiz_attempts');

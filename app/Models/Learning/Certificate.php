@@ -2,6 +2,7 @@
 
 namespace App\Models\Learning;
 
+use App\Models\Church;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'enrollment_id',
     'user_id',
     'course_id',
+    'church_id',
     'certificate_number',
     'verification_code',
     'participant_name',
@@ -26,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Certificate extends Model
 {
-    protected $table = 'learning_certificates';
+    protected $table = 'certificates';
 
     /**
      * @return array<string, string>
@@ -51,6 +53,11 @@ class Certificate extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    public function church(): BelongsTo
+    {
+        return $this->belongsTo(Church::class);
     }
 
     public function scopeIssuedBetween(Builder $query, mixed $from, mixed $to): Builder

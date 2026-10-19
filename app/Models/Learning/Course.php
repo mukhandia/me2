@@ -4,6 +4,7 @@ namespace App\Models\Learning;
 
 use App\Enums\Learning\CourseStatus;
 use App\Enums\Learning\DeliveryMode;
+use App\Geography\Models\Hub;
 use App\Models\Church;
 use App\Models\User;
 use Database\Factories\Learning\CourseFactory;
@@ -20,8 +21,8 @@ use Illuminate\Support\Str;
  * Catalogue course. Suggested training for an assessment category is
  * Course::forAssessmentCategory($key), or the public catalogue at
  * /learning?assessment={key}. Categories and tags both carry
- * assessment_category_key. church_id links an existing church. hub_id is a
- * nullable hook for regional hubs and is not a foreign key yet.
+ * assessment_category_key, and course categories also store comic_category_id.
+ * church_id and hub_id are nullable foreign keys to churches and hubs.
  */
 #[Fillable([
     'category_id',
@@ -128,6 +129,11 @@ class Course extends Model
     public function church(): BelongsTo
     {
         return $this->belongsTo(Church::class);
+    }
+
+    public function hub(): BelongsTo
+    {
+        return $this->belongsTo(Hub::class);
     }
 
     public function scopePublished(Builder $query): Builder

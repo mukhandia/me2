@@ -7,6 +7,7 @@ use App\Enums\Learning\EnrollmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Learning\Course;
 use App\Models\Learning\Enrollment;
+use App\Models\User;
 use App\Support\Learning\LearningAccess;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +17,7 @@ class EnrollmentController extends Controller
 {
     public function index(Request $request): View
     {
-        abort_unless(LearningAccess::canParticipate($request->user()) || LearningAccess::canManage($request->user()), 403);
+        abort_unless(LearningAccess::canParticipate($request->user()) || LearningAccess::canManage($request->user()), 404);
 
         $enrollments = Enrollment::query()
             ->forUser($request->user())
@@ -33,7 +34,7 @@ class EnrollmentController extends Controller
     {
         $user = $this->authenticatedUser();
 
-        abort_unless(LearningAccess::canParticipate($user), 403);
+        abort_unless(LearningAccess::canParticipate($user), 404);
         abort_unless($course->status === CourseStatus::Published, 404);
 
         $enrollment = Enrollment::query()->firstOrCreate(
@@ -42,7 +43,7 @@ class EnrollmentController extends Controller
                 'user_id' => $user->id,
             ],
             [
-                'church_id' => $user->churchProfile?->id,
+                'church_id' => $this->churchIdFor($user),
                 'status' => EnrollmentStatus::Registered,
                 'progress_percent' => 0,
                 'registered_at' => now(),
@@ -56,5 +57,22 @@ class EnrollmentController extends Controller
         return redirect()
             ->route('learning.learn', $enrollment)
             ->with('status', $message);
+    }
+
+    /**
+     * Dashboards count learning_enrollments by church_id. Prefer the church
+     * profile, then the church on a CoMiC role assignment.
+     */
+    private function churchIdFor(User $user): ?int
+    {
+        if ($user->churchProfile?->id) {
+            return (int) $user->churchProfile->id;
+        }
+
+        $assigned = $user->comicRoleAssignments()
+            ->whereNotNull('church_id')
+            ->value('church_id');
+
+        return $assigned === null ? null : (int) $assigned;
     }
 }

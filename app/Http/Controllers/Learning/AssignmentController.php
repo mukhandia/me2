@@ -66,7 +66,7 @@ class AssignmentController extends Controller
     public function grade(Request $request, AssignmentSubmission $submission): RedirectResponse
     {
         $submission->load('assignment.course', 'enrollment');
-        abort_unless(LearningAccess::canTrainCourse($request->user(), $submission->assignment->course), 403);
+        abort_unless(LearningAccess::canTrainCourse($request->user(), $submission->assignment->course), 404);
 
         $data = $request->validate([
             'score' => ['required', 'integer', 'min:0', 'max:'.$submission->assignment->max_score],
@@ -88,8 +88,8 @@ class AssignmentController extends Controller
     {
         $user = $request->user();
 
-        abort_unless(LearningAccess::canParticipate($user) || LearningAccess::canManage($user), 403);
-        abort_unless($enrollment->isAccessibleBy($user), 403);
+        abort_unless(LearningAccess::canParticipate($user) || LearningAccess::canManage($user), 404);
+        abort_unless($enrollment->isAccessibleBy($user), 404);
         abort_unless($assignment->course_id === $enrollment->course_id, 404);
     }
 }

@@ -2,19 +2,20 @@
 
 namespace App\Support\Learning;
 
+use App\Comic\Access\ComicPermission;
+
 /**
- * Branding and permission names for the CoMiC Learning Centre.
+ * Branding for the CoMiC Learning Centre.
  *
- * Role-based access is owned by the platform role system (see docs/ROLES.md
- * once it lands). This centre does not define its own roles. It checks:
+ * Access uses the platform CoMiC permissions in docs/ROLES.md. This centre
+ * does not define its own roles.
  *
- * - learning.manage — create, edit, archive courses; manage trainers and grading
- * - learning.train — mark attendance and grade work for a course
- * - learning.participate — register and study
+ * - courses.manage or training.manage — create, edit, and archive courses
+ * - courses.manage, training.manage, or participants.manage — attendance and grading
+ * - training.access — register and study
  *
- * Administrators already pass every check through the wildcard permission.
- * Until learning.participate is granted on at least one role, any signed-in
- * account may enrol.
+ * A trainer linked on learning_trainers.user_id may mark attendance for that
+ * course as well. ME2 administrators pass every named permission.
  */
 final class LearningCentre
 {
@@ -22,9 +23,11 @@ final class LearningCentre
 
     public const BRAND = 'CoMiC / ME2 Foundation';
 
-    public const MANAGE = 'learning.manage';
+    public const COURSES_MANAGE = ComicPermission::COURSES_MANAGE;
 
-    public const TRAIN = 'learning.train';
+    public const TRAINING_MANAGE = ComicPermission::TRAINING_MANAGE;
 
-    public const PARTICIPATE = 'learning.participate';
+    public const TRAINING_ACCESS = ComicPermission::TRAINING_ACCESS;
+
+    public const PARTICIPANTS_MANAGE = ComicPermission::PARTICIPANTS_MANAGE;
 }

@@ -59,7 +59,7 @@ class AttendanceController extends Controller
         $session->load('course');
         abort_unless(
             LearningAccess::canTrainCourse($request->user(), $session->course),
-            403,
+            404,
         );
 
         $data = $request->validate([
