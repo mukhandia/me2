@@ -8,6 +8,25 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::dropIfExists('certificates');
+        Schema::dropIfExists('learning_attendance_records');
+        Schema::dropIfExists('learning_attendance_sessions');
+        Schema::dropIfExists('learning_quiz_attempts');
+        Schema::dropIfExists('learning_assignment_submissions');
+        Schema::dropIfExists('learning_lesson_progress');
+        Schema::dropIfExists('learning_enrollments');
+        Schema::dropIfExists('learning_quiz_questions');
+        Schema::dropIfExists('learning_quizzes');
+        Schema::dropIfExists('learning_assignments');
+        Schema::dropIfExists('learning_resources');
+        Schema::dropIfExists('learning_lessons');
+        Schema::dropIfExists('learning_course_trainer');
+        Schema::dropIfExists('learning_trainers');
+        Schema::dropIfExists('learning_course_tag');
+        Schema::dropIfExists('learning_courses');
+        Schema::dropIfExists('learning_course_tags');
+        Schema::dropIfExists('learning_course_categories');
+
         Schema::create('learning_course_categories', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -176,7 +195,7 @@ return new class extends Migration
             $table->timestamp('graded_at')->nullable();
             $table->foreignId('graded_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
-            $table->unique(['enrollment_id', 'assignment_id']);
+            $table->unique(['enrollment_id', 'assignment_id'], 'las_enrollment_assignment_unique');
         });
 
         Schema::create('learning_quiz_attempts', function (Blueprint $table) {

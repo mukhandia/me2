@@ -8,6 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::dropIfExists('support_match_suggestions');
+        Schema::dropIfExists('support_requests');
+        Schema::dropIfExists('expert_expertises');
+        Schema::dropIfExists('expert_profiles');
+
         Schema::create('expert_profiles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
@@ -54,7 +59,7 @@ return new class extends Migration
             $table->unsignedInteger('availability_rank');
             $table->timestamps();
 
-            $table->unique(['support_request_id', 'expert_profile_id']);
+            $table->unique(['support_request_id', 'expert_profile_id'], 'sms_request_expert_unique');
         });
     }
 
