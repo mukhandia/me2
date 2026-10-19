@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Support\Comic\ComicNavigation;
 use Illuminate\View\View;
 
 class RoleHomeController extends Controller
@@ -68,11 +69,9 @@ class RoleHomeController extends Controller
             'roleLabel' => $user->role->portalLabel(),
             'headline' => 'Church partner home',
             'summary' => $church
-                ? "{$church->name}: communication resources and partnership updates will live here."
-                : 'Church partnership tools will appear here.',
-            'groups' => $this->navGroups('home', 'Church', [
-                ['label' => 'Home', 'href' => route('portal.church'), 'icon' => 'layout-dashboard', 'key' => 'home'],
-            ]),
+                ? "{$church->name}: complete the CoMiC Communication Status Assessment and share the report with authorized leaders."
+                : 'Start the CoMiC Communication Status Assessment for this church account.',
+            'groups' => ComicNavigation::church('home'),
         ]);
     }
 

@@ -2,39 +2,37 @@
 
 namespace App\Comic;
 
+use App\Comic\Access\ComicPermission;
+use App\Comic\Access\ComicScope;
 use App\Models\ComicAssessment;
 use App\Models\ComicAssessmentShare;
 use App\Models\User;
 
 /**
- * Access seam for the Communication Status Assessment.
- *
- * Platform roles belong to the shared role system. When docs/ROLES.md lands,
- * change only this class: Super Admin and CoMiC Admin configure the framework,
- * Church Admin completes the assessment, and explicit grants cover the other
- * authorized leaders. This class does not define a second set of roles.
+ * Assessment checks on top of the platform role system in App\Comic\Access.
+ * Permissions are ComicPermission::ASSESSMENTS_*. The isChurch() branch is
+ * only for existing ME2 church accounts that do not yet have an assignment.
  */
 class ComicAccess
 {
-    public const CONFIGURE = 'comic.framework.manage';
-
-    public const TAKE = 'comic.assessment.take';
-
-    public const VIEW_ANY = 'comic.assessment.view_any';
+    public function __construct(private ComicScope $scope) {}
 
     public function configureFramework(User $user): bool
     {
-        return $user->allows(self::CONFIGURE) || $user->isAdmin();
+        return $user->can(ComicPermission::ASSESSMENTS_MANAGE);
     }
 
     public function takeAssessment(User $user): bool
     {
-        return $user->allows(self::TAKE) || $user->isChurch();
+        return $user->can(ComicPermission::ASSESSMENTS_SUBMIT)
+            || $user->can(ComicPermission::ASSESSMENTS_MANAGE)
+            || $user->isChurch();
     }
 
     public function viewAnyAssessments(User $user): bool
     {
-        return $user->allows(self::VIEW_ANY) || $user->isAdmin();
+        return $user->can(ComicPermission::ASSESSMENTS_VIEW)
+            || $user->can(ComicPermission::ASSESSMENTS_MANAGE);
     }
 
     public function ownsAssessment(User $user, ComicAssessment $assessment): bool
@@ -46,7 +44,15 @@ class ComicAccess
 
     public function viewAssessment(User $user, ComicAssessment $assessment): bool
     {
-        if ($this->viewAnyAssessments($user) || $this->ownsAssessment($user, $assessment)) {
+        if ($this->ownsAssessment($user, $assessment)) {
+            return true;
+        }
+
+        if ($this->withinScope($user, $assessment) && $this->viewAnyAssessments($user)) {
+            return true;
+        }
+
+        if ($this->withinScope($user, $assessment) && $user->can(ComicPermission::ASSESSMENTS_SUBMIT)) {
             return true;
         }
 
@@ -60,13 +66,20 @@ class ComicAccess
 
     public function manageAssessment(User $user, ComicAssessment $assessment): bool
     {
-        return $this->viewAnyAssessments($user) || $this->ownsAssessment($user, $assessment);
+        if ($this->ownsAssessment($user, $assessment)) {
+            return true;
+        }
+
+        if (! $this->withinScope($user, $assessment)) {
+            return false;
+        }
+
+        return $user->can(ComicPermission::ASSESSMENTS_MANAGE)
+            || $user->can(ComicPermission::ASSESSMENTS_SUBMIT);
     }
 
     /**
-     * Sharing is an explicit grant to an existing portal account.
-     * Public visitors have no account. Narrow the check here when leader
-     * permissions are published in the platform role system.
+     * Sharing grants an existing portal account. Public visitors have no account.
      */
     public function canReceiveShare(User $user): bool
     {
@@ -84,10 +97,17 @@ class ComicAccess
             return false;
         }
 
-        if ($this->viewAnyAssessments($user) || $this->ownsAssessment($user, $assessment)) {
+        if ((int) $share->user_id === (int) $user->id || $this->ownsAssessment($user, $assessment)) {
             return true;
         }
 
-        return (int) $share->user_id === (int) $user->id;
+        return $this->viewAnyAssessments($user) && $this->withinScope($user, $assessment);
+    }
+
+    private function withinScope(User $user, ComicAssessment $assessment): bool
+    {
+        $churchId = (int) $assessment->church_id;
+
+        return $churchId > 0 && $this->scope->allowsChurch($user, $churchId);
     }
 }
