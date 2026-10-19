@@ -1,16 +1,9 @@
 @php
 $nav = [
     ['to' => route('who-we-are'), 'label' => 'Who We Are'],
-    [
-        'to' => route('pillars.index'),
-        'label' => 'Our Pillars',
-        'children' => [
-            ['to' => route('pillars.education'), 'label' => 'Education'],
-            ['to' => route('sponsorship'), 'label' => 'Child Sponsorship Programme (Education)'],
-            ['to' => route('pillars.entrepreneurship'), 'label' => 'Entrepreneurship & Economic Empowerment'],
-            ['to' => route('pillars.church-communication'), 'label' => 'Church Communication & Digital Transformation'],
-        ],
-    ],
+    ['to' => route('pillars.education'), 'label' => 'Education'],
+    ['to' => route('pillars.entrepreneurship'), 'label' => 'Entrepreneurship'],
+    ['to' => route('comic.home'), 'label' => 'CoMiC'],
     [
         'to' => route('volunteer'),
         'label' => 'Get Involved',
@@ -36,23 +29,23 @@ $nav = [
         Skip to content
     </a>
 
-    <x-site.container class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 py-4">
-        <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-4">
+    <x-site.container class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-2 sm:py-2.5">
+        <a href="{{ route('home') }}" class="flex shrink-0 items-center">
             <img
                 src="{{ asset('images/me2-logo.png') }}"
                 alt="ME2 Foundation logo"
-                class="h-20 w-auto max-w-[340px] shrink-0 object-contain sm:h-28 sm:max-w-[440px]"
+                class="h-12 w-auto max-w-none object-contain object-left sm:h-14"
             >
         </a>
 
-        <div class="flex items-center gap-2">
-            <nav class="hidden items-center gap-1 xl:flex" aria-label="Primary">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Primary">
                 @foreach ($nav as $item)
                     @if (! empty($item['children']))
                         <div class="group relative">
                             <a
                                 href="{{ $item['to'] }}"
-                                class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm text-muted-foreground transition-colors hover:text-primary {{ request()->url() === $item['to'] ? 'text-primary' : '' }}"
+                                class="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm text-muted-foreground transition-colors hover:text-primary {{ request()->url() === $item['to'] ? 'text-primary' : '' }}"
                             >
                                 {{ $item['label'] }}
                                 <x-icon name="chevron-down" class="size-3.5" />
@@ -75,7 +68,7 @@ $nav = [
                     @else
                         <a
                             href="{{ $item['to'] }}"
-                            class="inline-flex min-h-11 items-center rounded-full px-4 text-sm text-muted-foreground transition-colors hover:text-primary {{ request()->url() === $item['to'] ? 'text-primary' : '' }}"
+                            class="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm text-muted-foreground transition-colors hover:text-primary {{ request()->url() === $item['to'] ? 'text-primary' : '' }}"
                         >
                             {{ $item['label'] }}
                         </a>
@@ -85,7 +78,7 @@ $nav = [
 
             <a
                 href="{{ route('give') }}"
-                class="hidden min-h-11 items-center rounded-full bg-accent px-6 text-sm font-medium text-accent-foreground shadow-soft transition-transform hover:-translate-y-0.5 sm:inline-flex"
+                class="hidden min-h-9 items-center rounded-full bg-accent px-5 text-sm font-medium text-accent-foreground shadow-soft transition-transform hover:-translate-y-0.5 sm:inline-flex"
             >
                 Give
             </a>
@@ -95,7 +88,7 @@ $nav = [
                 data-mobile-menu-toggle
                 aria-label="Open menu"
                 aria-expanded="false"
-                class="grid size-11 place-items-center rounded-xl border border-border text-foreground xl:hidden"
+                class="grid size-10 place-items-center rounded-xl border border-border text-foreground xl:hidden"
             >
                 <x-icon name="menu" class="size-5" data-icon-open />
                 <x-icon name="x" class="size-5 hidden" data-icon-close />
