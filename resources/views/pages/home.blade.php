@@ -58,13 +58,49 @@ $participation = [
     ['icon' => 'handshake', 'title' => 'Partner With Us', 'note' => 'Partner as an organisation', 'to' => route('partner')],
     ['icon' => 'gift', 'title' => 'Give', 'note' => 'Support the work directly', 'to' => route('give')],
 ];
+
+$heroPillars = [
+    [
+        'level' => 'Level 1',
+        'title' => 'Foundation',
+        'icon' => 'book-open',
+        'iconClass' => 'bg-primary text-primary-foreground',
+        'body' => 'Level 1 of the CoMiC framework: theology and literacy. It grounds church communication in biblical witness and equips churches to understand communication, media, and digital behaviour.',
+        'topics' => 'Theology, communication understanding, media and digital literacy, audience understanding, and ethics.',
+        'href' => route('comic.home').'#framework',
+        'action' => 'Explore the framework',
+        'delay' => '80ms',
+    ],
+    [
+        'level' => 'Level 2',
+        'title' => 'Systems',
+        'icon' => 'settings',
+        'iconClass' => 'bg-secondary text-secondary-foreground',
+        'body' => 'Level 2 of the CoMiC framework: infrastructure and capacity. It builds communication systems, platforms, workflows, and communication leadership.',
+        'topics' => 'Strategy, team, content, platforms, workflow, and crisis communication.',
+        'href' => route('contact'),
+        'action' => 'Take the assessment',
+        'delay' => '160ms',
+    ],
+    [
+        'level' => 'Level 3',
+        'title' => 'Acceleration',
+        'icon' => 'rocket',
+        'iconClass' => 'bg-accent text-accent-foreground',
+        'body' => 'Level 3 of the CoMiC framework: emerging technologies, including artificial intelligence, analytics, automation, and technology readiness.',
+        'topics' => 'AI adoption, analytics, automation, digital innovation, and emerging platforms.',
+        'href' => route('comic.join'),
+        'action' => 'Join CoMiC',
+        'delay' => '240ms',
+    ],
+];
 @endphp
 
 <x-layouts.site
     title="ME2 Foundation: Transforming Communities. Empowering Futures."
     description="ME2 Foundation is a faith-inspired development foundation working through education, entrepreneurship, and church communication to build a legacy of hope, opportunity and service."
 >
-    <section class="relative isolate overflow-hidden bg-ink">
+    <section class="relative isolate overflow-hidden bg-ink" aria-labelledby="home-hero-heading">
         <img
             src="{{ asset('images/hero.jpg') }}"
             alt="Schoolchildren walking together outside their school in the morning light"
@@ -72,23 +108,45 @@ $participation = [
             height="1280"
             class="absolute inset-0 size-full object-cover object-center opacity-35"
         >
-        <div class="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/80 to-ink/95 lg:bg-gradient-to-r lg:from-ink/95 lg:via-ink/85 lg:to-ink/55" aria-hidden="true"></div>
-        <x-site.container class="relative py-24 text-center sm:py-32 lg:py-40">
-            <div class="mx-auto max-w-3xl">
-                <x-site.heading as="h1" size="xl" class="rise mt-7 text-ink-foreground">
-                    Transforming Communities. Empowering Futures.
+        <div class="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/80 to-ink lg:bg-gradient-to-br lg:from-ink lg:via-ink/90 lg:to-primary/75" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -left-24 top-8 size-72 rounded-full bg-accent/30 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -right-16 bottom-0 size-80 rounded-full bg-secondary/35 blur-3xl" aria-hidden="true"></div>
+        <x-site.container class="relative py-16 sm:py-20 lg:py-24">
+            <div class="mx-auto max-w-3xl text-center">
+                <p class="rise text-[0.75rem] font-medium tracking-[0.18em] text-accent uppercase">ME2 Foundation</p>
+                <x-site.heading id="home-hero-heading" as="h1" size="xl" class="rise mt-4 text-ink-foreground">
+                    CoMiC
                 </x-site.heading>
-                <p class="rise mt-7 font-display text-2xl italic text-accent sm:text-3xl">
-                    Building a Legacy of Hope, Opportunity and Service
+                <p class="rise mt-5 font-display text-2xl italic text-accent sm:text-3xl">
+                    Communications Mission for Churches
                 </p>
-                <p class="rise mx-auto mt-8 max-w-2xl text-[1.0625rem] leading-[1.85] text-ink-foreground/85">
-                    Every community holds the potential to thrive. What transforms that potential into lasting impact is
-                    access to opportunity, knowledge, and purpose.
+                <p class="rise mx-auto mt-6 max-w-2xl text-[1.0625rem] leading-[1.75] text-ink-foreground/90">
+                    Three development levels carry a church from theological grounding and literacy, through communication systems, into the responsible use of emerging technology.
                 </p>
-                <div class="rise mt-10 flex flex-wrap justify-center gap-4">
-                    <x-site.action-link :href="route('give')" variant="accent">Join the Mission</x-site.action-link>
-                    <x-site.action-link :href="route('pillars.index')" variant="ghostOnInk">Discover Our Impact</x-site.action-link>
-                </div>
+            </div>
+
+            <div class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+                @foreach ($heroPillars as $pillar)
+                    <article
+                        class="rise group flex h-full flex-col rounded-2xl border border-white/15 bg-card p-6 text-foreground shadow-soft motion-safe:transition motion-safe:duration-300 motion-safe:hover:-translate-y-1 motion-safe:hover:border-primary/30 motion-safe:hover:shadow-lift"
+                        style="animation-delay: {{ $pillar['delay'] }}"
+                    >
+                        <span class="grid size-12 place-items-center rounded-xl {{ $pillar['iconClass'] }}">
+                            <x-icon :name="$pillar['icon']" class="size-6" />
+                        </span>
+                        <p class="mt-5 text-[0.7rem] font-medium tracking-[0.14em] text-muted-foreground uppercase">{{ $pillar['level'] }}</p>
+                        <h2 class="mt-2 font-display text-3xl leading-tight text-foreground">{{ $pillar['title'] }}</h2>
+                        <p class="mt-3 text-[0.95rem] leading-relaxed text-muted-foreground">{{ $pillar['body'] }}</p>
+                        <p class="mt-4 text-[0.85rem] leading-relaxed text-foreground/85">{{ $pillar['topics'] }}</p>
+                        <a
+                            href="{{ $pillar['href'] }}"
+                            class="mt-auto inline-flex min-h-11 items-center gap-2 pt-6 text-[0.95rem] font-medium text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        >
+                            {{ $pillar['action'] }}
+                            <x-icon name="arrow-right" class="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+                        </a>
+                    </article>
+                @endforeach
             </div>
         </x-site.container>
     </section>

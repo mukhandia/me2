@@ -23,6 +23,27 @@ test('homepage preserves approved ME2 messaging', function () {
         ->assertSee('Church Communication', false);
 });
 
+test('the homepage hero presents the three CoMiC development pillars', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Communications Mission for Churches', false)
+        ->assertSee('Foundation', false)
+        ->assertSee('Systems', false)
+        ->assertSee('Acceleration', false)
+        ->assertSee('theology and literacy', false)
+        ->assertSee('infrastructure and capacity', false)
+        ->assertSee('emerging technologies', false)
+        ->assertSee('media and digital literacy', false)
+        ->assertSee('crisis communication', false)
+        ->assertSee('digital innovation', false)
+        ->assertSee('Explore the framework', false)
+        ->assertSee('Take the assessment', false)
+        ->assertSee('Join CoMiC', false)
+        ->assertSee(route('comic.home').'#framework', false)
+        ->assertSee(route('comic.join'), false)
+        ->assertSee(route('contact'), false);
+});
+
 test('who we are and pillars include impact and involvement sections', function () {
     $this->get(route('who-we-are'))
         ->assertOk()
