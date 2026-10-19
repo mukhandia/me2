@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Communication;
+
+final class Permissions
+{
+    public const PROJECTS_VIEW = 'communication_projects.view';
+
+    public const PROJECTS_CREATE = 'communication_projects.create';
+
+    public const PROJECTS_UPDATE = 'communication_projects.update';
+
+    public const PROJECTS_DELETE = 'communication_projects.delete';
+
+    public const CONTENT_VIEW = 'content.view';
+
+    public const CONTENT_DRAFT = 'content.draft';
+
+    public const CONTENT_REVIEW = 'content.review';
+
+    public const CONTENT_APPROVE = 'content.approve';
+
+    public const CONTENT_PUBLISH = 'content.publish';
+
+    public const CONTENT_ANALYTICS = 'content.analytics';
+
+    public const CONTENT_ARCHIVE = 'content.archive';
+
+    public const CRISIS_VIEW = 'crisis.view';
+
+    public const CRISIS_MANAGE = 'crisis.manage';
+
+    public const CRISIS_INCIDENTS_LOG = 'crisis.incidents.log';
+
+    public const CRISIS_REVIEW = 'crisis.review';
+
+    public const TEAM_MANAGE = 'communication.team.manage';
+
+    /**
+     * @return list<string>
+     */
+    public static function all(): array
+    {
+        return array_column(self::catalog(), 'name');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function crisis(): array
+    {
+        return [
+            self::CRISIS_VIEW,
+            self::CRISIS_MANAGE,
+            self::CRISIS_INCIDENTS_LOG,
+            self::CRISIS_REVIEW,
+        ];
+    }
+
+    /**
+     * Church administrator: drafts, reviews, approves, publishes, and manages crisis response.
+     *
+     * @return list<string>
+     */
+    public static function churchAdministrator(): array
+    {
+        return self::all();
+    }
+
+    /**
+     * Communication team member: drafts content and can read projects.
+     *
+     * @return list<string>
+     */
+    public static function teamMember(): array
+    {
+        return [
+            self::PROJECTS_VIEW,
+            self::CONTENT_VIEW,
+            self::CONTENT_DRAFT,
+        ];
+    }
+
+    /**
+     * Reviewer: reviews and approves content. Publishing stays with the church administrator.
+     *
+     * @return list<string>
+     */
+    public static function reviewer(): array
+    {
+        return [
+            self::PROJECTS_VIEW,
+            self::CONTENT_VIEW,
+            self::CONTENT_REVIEW,
+            self::CONTENT_APPROVE,
+        ];
+    }
+
+    /**
+     * Designated crisis team. Sensitive crisis records require these explicit permissions.
+     *
+     * @return list<string>
+     */
+    public static function crisisTeam(): array
+    {
+        return self::crisis();
+    }
+
+    public static function isCrisis(string $permission): bool
+    {
+        return str_starts_with($permission, 'crisis.');
+    }
+
+    /**
+     * Catalog registered with the shared role system when that registry is present.
+     *
+     * @return list<array{name: string, label: string, group: string}>
+     */
+    public static function catalog(): array
+    {
+        return [
+            ['name' => self::PROJECTS_VIEW, 'label' => 'View communication projects', 'group' => 'communication_projects'],
+            ['name' => self::PROJECTS_CREATE, 'label' => 'Create communication projects', 'group' => 'communication_projects'],
+            ['name' => self::PROJECTS_UPDATE, 'label' => 'Update communication projects', 'group' => 'communication_projects'],
+            ['name' => self::PROJECTS_DELETE, 'label' => 'Delete communication projects', 'group' => 'communication_projects'],
+            ['name' => self::CONTENT_VIEW, 'label' => 'View content plans', 'group' => 'content'],
+            ['name' => self::CONTENT_DRAFT, 'label' => 'Draft content', 'group' => 'content'],
+            ['name' => self::CONTENT_REVIEW, 'label' => 'Review content', 'group' => 'content'],
+            ['name' => self::CONTENT_APPROVE, 'label' => 'Approve content', 'group' => 'content'],
+            ['name' => self::CONTENT_PUBLISH, 'label' => 'Schedule and publish content', 'group' => 'content'],
+            ['name' => self::CONTENT_ANALYTICS, 'label' => 'Record content analytics', 'group' => 'content'],
+            ['name' => self::CONTENT_ARCHIVE, 'label' => 'Archive content', 'group' => 'content'],
+            ['name' => self::CRISIS_VIEW, 'label' => 'View crisis communication', 'group' => 'crisis'],
+            ['name' => self::CRISIS_MANAGE, 'label' => 'Manage crisis plans and guidance', 'group' => 'crisis'],
+            ['name' => self::CRISIS_INCIDENTS_LOG, 'label' => 'Log crisis incidents', 'group' => 'crisis'],
+            ['name' => self::CRISIS_REVIEW, 'label' => 'Record post-crisis reviews', 'group' => 'crisis'],
+            ['name' => self::TEAM_MANAGE, 'label' => 'Manage communication team access', 'group' => 'communication'],
+        ];
+    }
+
+    public static function label(string $permission): string
+    {
+        foreach (self::catalog() as $entry) {
+            if ($entry['name'] === $permission) {
+                return $entry['label'];
+            }
+        }
+
+        return $permission;
+    }
+
+    public static function registerWithRoleSystem(): void
+    {
+        foreach ([
+            'App\\Authorization\\PermissionRegistry',
+            'App\\Support\\Roles\\PermissionRegistry',
+            'App\\Roles\\PermissionRegistry',
+        ] as $class) {
+            if (class_exists($class) && method_exists($class, 'register')) {
+                $class::register(self::catalog());
+            }
+        }
+    }
+}

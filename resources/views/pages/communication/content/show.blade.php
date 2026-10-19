@@ -1,0 +1,97 @@
+<x-communication.layout :title="$item->title" :user="$user" :groups="$groups">
+    <x-ui.page-header :title="$item->title" :description="($item->church?->name ?? 'Platform').' · '.$item->channel">
+        <div class="mt-4 flex flex-wrap gap-2">
+            <x-ui.badge variant="primary">{{ $item->status->label() }}</x-ui.badge>
+            @if ($item->archived_at)
+                <x-ui.badge>Archived</x-ui.badge>
+            @endif
+            @if ($item->scheduled_for)
+                <x-ui.badge>Scheduled {{ $item->scheduled_for->toDayDateTimeString() }}</x-ui.badge>
+            @endif
+            @if ($item->published_at)
+                <x-ui.badge>Published {{ $item->published_at->toDayDateTimeString() }}</x-ui.badge>
+            @endif
+        </div>
+    </x-ui.page-header>
+
+    <x-ui.card title="Content">
+        @if ($item->summary)
+            <p class="text-sm text-muted-foreground">{{ $item->summary }}</p>
+        @endif
+        <div class="mt-4 whitespace-pre-line text-sm">{{ $item->body }}</div>
+        @if ($item->project)
+            <p class="mt-4 text-sm">Project: <a class="text-primary" href="{{ route('communication.projects.show', $item->project) }}">{{ $item->project->name }}</a></p>
+        @endif
+        @if ($item->analytics_notes)
+            <div class="mt-4">
+                <h3 class="font-medium">Analytics</h3>
+                <p class="mt-1 whitespace-pre-line text-sm text-muted-foreground">{{ $item->analytics_notes }}</p>
+            </div>
+        @endif
+    </x-ui.card>
+
+    @if ($item->archived_at === null && $transitions->isNotEmpty())
+        <x-ui.card title="Workflow">
+            <form method="POST" action="{{ route('communication.content.transition', $item) }}" class="grid gap-4">
+                @csrf
+                <x-ui.select name="to_status" label="Move to">
+                    @foreach ($transitions as $status)
+                        <option value="{{ $status->value }}">{{ $status->label() }}</option>
+                    @endforeach
+                </x-ui.select>
+                <x-ui.input type="datetime-local" name="scheduled_for" label="Publish time" :value="old('scheduled_for', $item->scheduled_for?->format('Y-m-d\TH:i'))" />
+                <x-ui.textarea name="notes" label="Note" rows="3">{{ old('notes') }}</x-ui.textarea>
+                @error('to_status')
+                    <p class="text-xs text-destructive" role="alert">{{ $message }}</p>
+                @enderror
+                @error('scheduled_for')
+                    <p class="text-xs text-destructive" role="alert">{{ $message }}</p>
+                @enderror
+                @error('body')
+                    <p class="text-xs text-destructive" role="alert">{{ $message }}</p>
+                @enderror
+                <x-ui.button type="submit">Update status</x-ui.button>
+            </form>
+        </x-ui.card>
+    @endif
+
+    <div class="flex flex-wrap gap-3">
+        @can('update', $item)
+            <x-ui.button href="{{ route('communication.content.edit', $item) }}" variant="outline">Edit</x-ui.button>
+        @endcan
+        @if ($canArchive && $item->archived_at === null)
+            <form method="POST" action="{{ route('communication.content.archive.store', $item) }}">
+                @csrf
+                <x-ui.button type="submit" variant="outline">Archive</x-ui.button>
+            </form>
+        @endif
+        @if ($canArchive && $item->archived_at !== null)
+            <form method="POST" action="{{ route('communication.content.restore', $item) }}">
+                @csrf
+                <x-ui.button type="submit">Restore</x-ui.button>
+            </form>
+        @endif
+    </div>
+
+    <x-ui.card title="Approval and workflow log">
+        @if ($item->transitions->isEmpty())
+            <p class="text-sm text-muted-foreground">No workflow actions yet.</p>
+        @else
+            <ol class="space-y-3 text-sm">
+                @foreach ($item->transitions as $transition)
+                    <li class="rounded-xl border border-border p-3">
+                        <p class="font-medium">{{ str_replace('_', ' ', $transition->action) }}</p>
+                        <p class="text-muted-foreground">
+                            {{ $transition->from_status->label() }} to {{ $transition->to_status->label() }}
+                            · {{ $transition->user?->name ?? 'Unknown' }}
+                            · {{ $transition->created_at?->toDayDateTimeString() }}
+                        </p>
+                        @if ($transition->notes)
+                            <p class="mt-1">{{ $transition->notes }}</p>
+                        @endif
+                    </li>
+                @endforeach
+            </ol>
+        @endif
+    </x-ui.card>
+</x-communication.layout>

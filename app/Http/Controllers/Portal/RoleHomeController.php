@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Communication\Navigation;
 use App\Http\Controllers\Controller;
 use App\Support\Comic\ComicNavigation;
 use Illuminate\View\View;
@@ -69,9 +70,15 @@ class RoleHomeController extends Controller
             'roleLabel' => $user->role->portalLabel(),
             'headline' => 'Church partner home',
             'summary' => $church
-                ? "{$church->name}: complete the CoMiC Communication Status Assessment and share the report with authorized leaders."
-                : 'Start the CoMiC Communication Status Assessment for this church account.',
-            'groups' => ComicNavigation::church('home'),
+                ? "{$church->name}: complete the CoMiC Communication Status Assessment, then plan campaigns, content, and crisis communication from this workspace."
+                : 'Start the CoMiC Communication Status Assessment for this church account. Campaign, content, and crisis tools appear when this account is authorized.',
+            'groups' => array_merge(
+                ComicNavigation::church('home'),
+                array_values(array_filter(
+                    Navigation::groups($user, 'home'),
+                    fn (array $group): bool => $group['items'] !== [],
+                )),
+            ),
         ]);
     }
 
