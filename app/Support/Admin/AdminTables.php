@@ -156,6 +156,54 @@ final class AdminTables
         return $nav;
     }
 
+    /**
+     * Slim nav for case workers (intake / matching / education only).
+     *
+     * @return list<array{label: string, items: list<array{label: string, icon: string, href: string, active?: bool}>}>
+     */
+    public static function caseWorkerNavGroups(string $active): array
+    {
+        return [
+            [
+                'label' => 'Case work',
+                'items' => [
+                    [
+                        'label' => 'Education support',
+                        'icon' => 'graduation-cap',
+                        'href' => route('portal.admin.education'),
+                        'active' => $active === 'education',
+                    ],
+                    [
+                        'label' => 'Intake',
+                        'icon' => 'clipboard-list',
+                        'href' => route('portal.admin.intake'),
+                        'active' => $active === 'intake',
+                    ],
+                    [
+                        'label' => 'Matching',
+                        'icon' => 'users',
+                        'href' => route('portal.admin.matching'),
+                        'active' => $active === 'matching',
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @return list<array{label: string, items: list<array{label: string, icon: string, href: string, active?: bool}>}>
+     */
+    public static function staffNavGroups(string $active, ?User $user = null): array
+    {
+        $user ??= Auth::user() instanceof User ? Auth::user() : null;
+
+        if ($user?->isCaseWorker()) {
+            return self::caseWorkerNavGroups($active);
+        }
+
+        return self::navGroups($active);
+    }
+
     private static function users(): AdminTableDefinition
     {
         $roles = collect(UserRole::ordered())

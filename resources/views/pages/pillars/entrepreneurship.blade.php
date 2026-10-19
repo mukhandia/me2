@@ -3,7 +3,7 @@ $journey = [
     ['label' => 'Mindset', 'icon' => 'brain', 'body' => 'Entrepreneurial thinking nurtured while young people are still in school.'],
     ['label' => 'Skills', 'icon' => 'wrench', 'body' => 'Practical, entrepreneurial and enterprise skills built step by step.'],
     ['label' => 'Idea', 'icon' => 'lightbulb', 'body' => 'Recognising abilities and identifying viable opportunities nearby.'],
-    ['label' => 'Starting Small', 'icon' => 'rocket', 'body' => 'Beginning with what is available — no perfect conditions required.'],
+    ['label' => 'Starting Small', 'icon' => 'rocket', 'body' => 'Beginning with what is available, no perfect conditions required.'],
     ['label' => 'Mentorship', 'icon' => 'users', 'body' => 'Mentors, professionals and networks walking with each young person.'],
     ['label' => 'Establishment', 'icon' => 'building-2', 'body' => 'Support through setting up and the earliest stages of trading.'],
     ['label' => 'Growth', 'icon' => 'trending-up', 'body' => 'Linkages to partners for appropriate resources or starter funding.'],
@@ -22,7 +22,7 @@ $ourRole = [
 @endphp
 
 <x-layouts.site
-    title="Entrepreneurship & Economic Empowerment — ME2 Foundation"
+    title="Entrepreneurship & Economic Empowerment | ME2 Foundation"
     description="Through the Start Small Initiative, ME2 Foundation cultivates a generation of job creators with mentorship, training, market linkages, and startup support."
 >
     <div class="border-b border-border bg-background">
@@ -67,7 +67,7 @@ $ourRole = [
             <p class="mt-6 text-[1.0625rem] leading-[1.85] text-muted-foreground">
                 Entrepreneurial thinking should be nurtured while young people are still in school, not after graduation. A
                 young person does not need significant capital, fully equipped premises or a perfect business plan to take
-                the first step — and we keep walking with them long after it.
+                the first step, and we keep walking with them long after it.
             </p>
         </div>
         <ol class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" role="list">
@@ -89,7 +89,7 @@ $ourRole = [
     <x-site.section tone="surface">
         <div class="max-w-3xl">
             <p class="eyebrow text-primary">Our Role</p>
-            <x-site.heading as="h2" size="md" class="mt-5">We walk with young people — not a one-off training session</x-site.heading>
+            <x-site.heading as="h2" size="md" class="mt-5">We walk with young people, not a one-off training session</x-site.heading>
         </div>
         <ul class="mt-12 grid gap-5 sm:grid-cols-2" role="list">
             @foreach ($ourRole as $role)
@@ -150,7 +150,7 @@ $ourRole = [
                 </x-site.prose>
             </div>
             <aside class="lg:col-span-5">
-                <div class="sticky top-28 space-y-6">
+                <div class="sticky top-20 space-y-6">
                     <x-site.panel class="bg-ink text-ink-foreground">
                         <p class="eyebrow text-accent">Start Small Initiative</p>
                         <p class="mt-5 font-display text-2xl leading-snug sm:text-3xl">How can I create value?</p>
@@ -158,7 +158,7 @@ $ourRole = [
                     <x-site.panel>
                         <p class="eyebrow text-primary">Our Approach</p>
                         <p class="mt-5 text-[0.95rem] leading-[1.8] text-muted-foreground">
-                            Practical, progressive, and relationship-driven — from idea development to
+                            Practical, progressive, and relationship-driven: from idea development to
                             enterprise growth.
                         </p>
                     </x-site.panel>

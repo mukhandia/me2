@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Donor home — ME2 Foundation"
+    title="Donor home | ME2 Foundation"
     description="Your giving history and receipts."
     role="Donor"
     :user-name="$user->name"

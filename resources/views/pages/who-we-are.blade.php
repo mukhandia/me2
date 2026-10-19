@@ -1,5 +1,5 @@
 <x-layouts.site
-    title="Who We Are — ME2 Foundation"
+    title="Who We Are | ME2 Foundation"
     description="ME2 Foundation is a faith-inspired development foundation committed to unlocking human potential and strengthening communities through practical, sustainable solutions."
 >
     <x-site.page-hero

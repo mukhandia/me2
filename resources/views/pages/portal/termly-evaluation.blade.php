@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Termly evaluation — ME2 Foundation"
+    title="Termly evaluation | ME2 Foundation"
     description="Education support termly evaluation report."
     :role="$user->isAdmin() ? 'Administrator' : 'Sponsor'"
     :user-name="$user->name"

@@ -53,6 +53,11 @@ class SiteController extends Controller
         return view('pages.pillars.church-communication');
     }
 
+    public function comicHome(): View
+    {
+        return view('pages.comic.home');
+    }
+
     public function sponsorship(): View
     {
         $opportunities = Child::query()

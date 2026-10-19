@@ -7,8 +7,8 @@ on:
     branches: [main, staging]
   workflow_dispatch:
     inputs:
-      run_seed:
-        description: Run database seeders after deploy (staging only; never production)
+      skip_seed:
+        description: Skip database seeders on staging deploy
         type: boolean
         default: false
 
@@ -158,8 +158,10 @@ jobs:
         shell: bash
         run: |
           RUN_SEED='false'
-          if [ "${{ github.ref_name }}" = "staging" ] && [ "${{ github.event.inputs.run_seed || 'false' }}" = "true" ]; then
-            RUN_SEED='true'
+          if [ "${{ github.ref_name }}" = "staging" ]; then
+            if [ "${{ github.event.inputs.skip_seed || 'false' }}" != "true" ]; then
+              RUN_SEED='true'
+            fi
           fi
 
           ssh -i ~/.ssh/deploy_key \

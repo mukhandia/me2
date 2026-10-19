@@ -1,5 +1,5 @@
 <x-layouts.site
-    title="Gift received — ME2 Foundation"
+    title="Gift received | ME2 Foundation"
     description="Thank you for your gift."
     robots="noindex"
 >
@@ -8,7 +8,7 @@
             <x-site.panel>
                 <x-site.heading as="h1" size="sm">
                     @if ($donation->isPaid())
-                        Asante — your gift was received
+                        Asante, your gift was received
                     @else
                         Payment still processing
                     @endif

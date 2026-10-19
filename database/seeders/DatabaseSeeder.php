@@ -11,6 +11,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->environment('production')) {
+            $this->command?->error('Refusing to seed demo data in production.');
+
+            return;
+        }
+
         $this->call([
             PortalSeeder::class,
         ]);

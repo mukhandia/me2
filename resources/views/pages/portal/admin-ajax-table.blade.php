@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="{{ $table->label }} — ME2 Foundation"
+    title="{{ $table->label }} | ME2 Foundation"
     description="Manage {{ strtolower($table->label) }} with live search, sorting, and pagination."
     role="Administrator"
     :user-name="$user->name"

@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Children — ME2 Foundation"
+    title="Children | ME2 Foundation"
     description="Manage sponsored children and matching."
     role="Administrator"
     :user-name="$user->name"

@@ -1,5 +1,5 @@
 <x-layouts.site
-    title="Sign in — ME2 Foundation"
+    title="Sign in | ME2 Foundation"
     description="Sign in to continue."
     robots="noindex"
 >

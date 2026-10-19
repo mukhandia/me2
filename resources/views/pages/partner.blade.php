@@ -1,5 +1,5 @@
 <x-layouts.site
-    title="Partner With Us — Greater Impact Happens Together | ME2 Foundation"
+    title="Partner With Us: Greater Impact Happens Together | ME2 Foundation"
     description="ME2 Foundation works alongside churches, businesses, educational institutions, development organizations, government agencies, foundations, and community leaders."
 >
     <x-site.page-hero

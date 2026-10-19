@@ -5,6 +5,7 @@ namespace App\Enums;
 enum UserRole: string
 {
     case Admin = 'admin';
+    case CaseWorker = 'case_worker';
     case Sponsor = 'sponsor';
     case Donor = 'donor';
     case Beneficiary = 'beneficiary';
@@ -16,6 +17,7 @@ enum UserRole: string
     {
         return match ($this) {
             self::Admin => 'Administrator',
+            self::CaseWorker => 'Case Worker',
             self::Sponsor => 'Sponsor',
             self::Donor => 'Donor',
             self::Beneficiary => 'Beneficiary',
@@ -37,6 +39,7 @@ enum UserRole: string
     {
         return match ($this) {
             self::Admin => 'portal.admin',
+            self::CaseWorker => 'portal.admin.education',
             self::Sponsor => 'portal.sponsor',
             self::Donor => 'portal.donor',
             self::Beneficiary => 'portal.beneficiary',
@@ -53,6 +56,14 @@ enum UserRole: string
     {
         return match ($this) {
             self::Admin => ['*'],
+            self::CaseWorker => [
+                'portal.access',
+                'intake.manage',
+                'matching.manage',
+                'education.manage',
+                'children.view',
+                'documents.view_own',
+            ],
             self::Sponsor => [
                 'portal.access',
                 'sponsorship.view_own',
@@ -71,6 +82,7 @@ enum UserRole: string
                 'portal.access',
                 'beneficiary.view_own',
                 'documents.view_own',
+                'beneficiary.apply',
             ],
             self::YouthParticipant => [
                 'portal.access',
@@ -106,6 +118,7 @@ enum UserRole: string
     {
         return [
             self::Admin,
+            self::CaseWorker,
             self::Sponsor,
             self::Donor,
             self::Beneficiary,

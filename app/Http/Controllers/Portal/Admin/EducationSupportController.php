@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Portal\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Portal\AdminDashboardController;
 use App\Http\Controllers\Portal\SponsorDashboardController;
 use App\Http\Requests\Portal\StoreEducationSupportRequest;
 use App\Http\Requests\Portal\StoreTermlyEvaluationRequest;
@@ -13,6 +12,7 @@ use App\Models\Child;
 use App\Models\EducationSupport;
 use App\Models\TermlyEvaluation;
 use App\Services\Education\TermlyEvaluationService;
+use App\Support\Admin\AdminTables;
 use App\Support\RecordsAuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -21,7 +21,7 @@ class EducationSupportController extends Controller
 {
     public function index(): View
     {
-        abort_unless($this->user()?->isAdmin(), 403);
+        abort_unless($this->user()?->isProgrammeStaff(), 403);
 
         $supports = EducationSupport::query()
             ->with(['child', 'recorder'])
@@ -35,14 +35,16 @@ class EducationSupportController extends Controller
             ->limit(40)
             ->get();
 
+        $user = $this->user();
+
         return view('pages.portal.admin-education', [
             'supports' => $supports,
             'children' => $children,
             'recentPhotos' => $recentPhotos,
             'evaluations' => TermlyEvaluation::query()->with('child')->latest('evaluated_at')->limit(10)->get(),
-            'deskLinks' => $this->deskLinks(),
-            'groups' => AdminDashboardController::navGroups('education'),
-            'user' => $this->user(),
+            'deskLinks' => $user?->isAdmin() ? $this->deskLinks() : [],
+            'groups' => AdminTables::staffNavGroups('education', $user),
+            'user' => $user,
             'enrollmentStatuses' => EducationSupport::ENROLLMENT_STATUSES,
             'feeStatuses' => EducationSupport::FEE_STATUSES,
             'supportStatuses' => EducationSupport::SUPPORT_STATUSES,
@@ -89,7 +91,7 @@ class EducationSupportController extends Controller
         TermlyEvaluationService $evaluations,
         RecordsAuditLog $auditLog,
     ): RedirectResponse {
-        abort_unless($this->user()?->isAdmin(), 403);
+        abort_unless($this->user()?->isProgrammeStaff(), 403);
 
         $evaluation = $evaluations->createOrUpdate(
             $termlyEvaluation->child,
@@ -109,7 +111,7 @@ class EducationSupportController extends Controller
 
     public function showEvaluation(TermlyEvaluation $termlyEvaluation): View
     {
-        abort_unless($this->user()?->isAdmin() || $this->user()?->isSponsor(), 403);
+        abort_unless($this->user()?->isProgrammeStaff() || $this->user()?->isSponsor(), 403);
 
         if ($this->user()?->isSponsor()) {
             abort_unless(
@@ -124,11 +126,13 @@ class EducationSupportController extends Controller
 
         $termlyEvaluation->load(['child', 'educationSupport', 'preparer']);
 
+        $user = $this->user();
+
         return view('pages.portal.termly-evaluation', [
             'evaluation' => $termlyEvaluation,
-            'user' => $this->user(),
-            'groups' => $this->user()?->isAdmin()
-                ? AdminDashboardController::navGroups('education')
+            'user' => $user,
+            'groups' => $user?->isProgrammeStaff()
+                ? AdminTables::staffNavGroups('education', $user)
                 : SponsorDashboardController::navGroups('child'),
         ]);
     }

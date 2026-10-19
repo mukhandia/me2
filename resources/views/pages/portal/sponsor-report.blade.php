@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>Sponsorship report — {{ $child->full_name }}</title>
+    <title>Sponsorship report: {{ $child->full_name }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #222; margin: 28px; line-height: 1.45; }
         h1 { font-size: 20px; margin: 0 0 4px; }
@@ -48,7 +48,7 @@
     <section>
         <h2>Education support</h2>
         @forelse ($educationSupports as $support)
-            <p><strong>{{ $support->school_name }}</strong> ({{ $support->term_label ?: 'ongoing' }}) — fees {{ $support->school_fees_status }}, welfare {{ $support->welfare_status ?: 'n/a' }}</p>
+            <p><strong>{{ $support->school_name }}</strong> ({{ $support->term_label ?: 'ongoing' }}): fees {{ $support->school_fees_status }}, welfare {{ $support->welfare_status ?: 'n/a' }}</p>
         @empty
             <p>No education support records.</p>
         @endforelse
@@ -67,7 +67,7 @@
         <h2>Communications</h2>
         <table>
             @forelse ($communications as $item)
-                <tr><th>{{ $item->occurred_at->format('d M Y') }}</th><td>{{ $item->type }} — {{ $item->summary }}</td></tr>
+                <tr><th>{{ $item->occurred_at->format('d M Y') }}</th><td>{{ $item->type }}: {{ $item->summary }}</td></tr>
             @empty
                 <tr><td colspan="2">No communications.</td></tr>
             @endforelse
@@ -78,7 +78,7 @@
         <h2>Contribution history</h2>
         <table>
             @forelse ($donations as $donation)
-                <tr><th>{{ optional($donation->donated_at)->format('d M Y') }}</th><td>{{ $donation->fund }} — KES {{ number_format((float) $donation->amount, 0) }}</td></tr>
+                <tr><th>{{ optional($donation->donated_at)->format('d M Y') }}</th><td>{{ $donation->fund }}: KES {{ number_format((float) $donation->amount, 0) }}</td></tr>
             @empty
                 <tr><td colspan="2">No contributions recorded.</td></tr>
             @endforelse

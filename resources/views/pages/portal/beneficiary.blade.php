@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Beneficiary portal — ME2 Foundation"
+    title="Beneficiary portal | ME2 Foundation"
     description="Your education progress and sponsorship status."
     role="Beneficiary"
     :user-name="$user->name"
@@ -11,13 +11,44 @@
         <x-ui.alert variant="info">{{ session('status') }}</x-ui.alert>
     @endif
 
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <a href="{{ route('portal.beneficiary.applications') }}" class="min-h-11 rounded-full border border-border px-5 text-sm leading-[2.75rem]">
+            Sponsorship application
+        </a>
+        <a href="{{ route('portal.beneficiary.notifications') }}" class="min-h-11 rounded-full border border-border px-5 text-sm leading-[2.75rem]">
+            @if (($unreadCount ?? 0) > 0)
+                Notifications ({{ $unreadCount }})
+            @else
+                Notifications
+            @endif
+        </a>
+    </div>
+
+    @if (($notifications ?? collect())->isNotEmpty())
+        <x-dashboard.card title="Recent notifications">
+            <ul class="space-y-3 text-sm">
+                @foreach ($notifications as $notification)
+                    <li class="flex items-start justify-between gap-3 border-b border-border/60 pb-3 last:border-0 last:pb-0">
+                        <div>
+                            <p>{{ $notification->data['message'] ?? $notification->type }}</p>
+                            <p class="mt-1 text-xs text-muted-foreground">{{ $notification->created_at->diffForHumans() }}</p>
+                        </div>
+                        @if (is_null($notification->read_at))
+                            <span class="text-xs font-medium text-primary">New</span>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </x-dashboard.card>
+    @endif
+
     @if ($child)
         <div class="grid gap-6 xl:grid-cols-2">
             <x-dashboard.card title="Sponsorship status">
                 <dl class="grid gap-3 text-sm">
                     <div><dt class="text-muted-foreground">Status</dt><dd class="font-medium capitalize">{{ $child->status }}</dd></div>
-                    <div><dt class="text-muted-foreground">School</dt><dd class="font-medium">{{ $child->school ?: '—' }}</dd></div>
-                    <div><dt class="text-muted-foreground">Grade</dt><dd class="font-medium">{{ $child->grade ?: '—' }}</dd></div>
+                    <div><dt class="text-muted-foreground">School</dt><dd class="font-medium">{{ $child->school ?: '-' }}</dd></div>
+                    <div><dt class="text-muted-foreground">Grade</dt><dd class="font-medium">{{ $child->grade ?: '-' }}</dd></div>
                     <div><dt class="text-muted-foreground">Sponsor</dt><dd class="font-medium">{{ $sponsorship?->sponsor?->name ?: 'Awaiting match' }}</dd></div>
                 </dl>
             </x-dashboard.card>
@@ -73,7 +104,7 @@
                 @forelse ($child->educationSupports as $support)
                     <div class="rounded-xl border border-border p-4">
                         <p class="font-medium">{{ $support->school_name }} · {{ $support->term_label ?: 'Ongoing' }}</p>
-                        <p class="mt-1 text-muted-foreground">Fees: {{ $support->school_fees_status }} · Welfare: {{ $support->welfare_status ?: '—' }}</p>
+                        <p class="mt-1 text-muted-foreground">Fees: {{ $support->school_fees_status }} · Welfare: {{ $support->welfare_status ?: '-' }}</p>
                     </div>
                 @empty
                     <p class="text-muted-foreground">No education support records yet.</p>
@@ -84,8 +115,12 @@
             </div>
         </x-dashboard.card>
     @else
-        <x-ui.card title="Profile pending">
-            <p class="text-sm text-muted-foreground">A case worker will link your beneficiary record soon.</p>
-        </x-ui.card>
+        <x-dashboard.card title="Profile pending">
+            <p class="text-sm text-muted-foreground">
+                No linked case yet.
+                <a href="{{ route('portal.beneficiary.applications') }}" class="text-primary underline">Submit a sponsorship application</a>
+                so staff can begin intake review.
+            </p>
+        </x-dashboard.card>
     @endif
 </x-layouts.dashboard>

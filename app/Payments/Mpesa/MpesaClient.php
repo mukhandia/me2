@@ -107,7 +107,7 @@ class MpesaClient
         $url = trim($url);
         $hint = 'Set MPESA_CALLBACK_URL to a public HTTPS URL Safaricom can reach '
             .'(e.g. https://xxxx.ngrok-free.app/payments/mpesa/callback). '
-            .'Local APP_URL/localhost cannot be used as CallBackURL — use ngrok or Cloudflare Tunnel.';
+            .'Local APP_URL/localhost cannot be used as CallBackURL; use ngrok or Cloudflare Tunnel.';
 
         if ($url === '' || ! filter_var($url, FILTER_VALIDATE_URL)) {
             throw new RuntimeException('M-Pesa CallBackURL is missing or malformed. '.$hint);

@@ -1,5 +1,5 @@
 <x-layouts.site
-    title="Sponsorship Opportunities — ME2 Foundation"
+    title="Sponsorship Opportunities | ME2 Foundation"
     description="Meet approved learners awaiting sponsorship support through the ME2 Education Pillar."
 >
     <x-site.page-hero

@@ -12,20 +12,24 @@ class ChildUpdatePolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->isAdmin() || $user->isSponsor();
+        return $user->isProgrammeStaff() || $user->isSponsor() || $user->isBeneficiary();
     }
 
     public function view(User $user, ChildUpdate $childUpdate): bool
     {
-        if ($user->isAdmin()) {
+        if ($user->isProgrammeStaff()) {
             return true;
         }
 
-        if (! $user->isSponsor()) {
+        if (! $childUpdate->isPublished()) {
             return false;
         }
 
-        if (! $childUpdate->isPublished()) {
+        if ($user->isBeneficiary()) {
+            return $user->beneficiaryChild?->id === $childUpdate->child_id;
+        }
+
+        if (! $user->isSponsor()) {
             return false;
         }
 
@@ -34,16 +38,16 @@ class ChildUpdatePolicy
 
     public function create(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->isProgrammeStaff();
     }
 
     public function update(User $user, ChildUpdate $childUpdate): bool
     {
-        return $user->isAdmin();
+        return $user->isProgrammeStaff();
     }
 
     public function delete(User $user, ChildUpdate $childUpdate): bool
     {
-        return $user->isAdmin();
+        return $user->isProgrammeStaff();
     }
 }

@@ -12,12 +12,12 @@ class ChildPhotoPolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->isAdmin() || $user->isSponsor();
+        return $user->isProgrammeStaff() || $user->isSponsor();
     }
 
     public function view(User $user, ChildPhoto $childPhoto): bool
     {
-        if ($user->isAdmin()) {
+        if ($user->isProgrammeStaff()) {
             return true;
         }
 
@@ -34,17 +34,17 @@ class ChildPhotoPolicy
 
     public function create(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->isProgrammeStaff();
     }
 
     public function update(User $user, ChildPhoto $childPhoto): bool
     {
-        return $user->isAdmin();
+        return $user->isProgrammeStaff();
     }
 
     public function delete(User $user, ChildPhoto $childPhoto): bool
     {
-        return $user->isAdmin();
+        return $user->isProgrammeStaff();
     }
 
     public function download(User $user, ChildPhoto $childPhoto): bool

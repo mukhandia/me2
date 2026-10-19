@@ -48,6 +48,131 @@ class IntakeWorkflow
     }
 
     /**
+     * Beneficiary/guardian self-service intake application.
+     * Creates or updates a linked child and places them in the staff intake queue
+     * without approving or matching - staff must review.
+     *
+     * @param  array{
+     *     first_name?: string,
+     *     last_name?: string,
+     *     guardian_name?: string|null,
+     *     school?: string|null,
+     *     grade?: string|null,
+     *     location?: string|null,
+     *     community_name?: string|null,
+     *     narrative: string,
+     *     needs: string,
+     * }  $attributes
+     */
+    public function applyFromBeneficiary(User $beneficiary, array $attributes): Child
+    {
+        return DB::transaction(function () use ($beneficiary, $attributes) {
+            $child = $beneficiary->beneficiaryChild;
+            $narrative = trim((string) $attributes['narrative']);
+            $needs = trim((string) $attributes['needs']);
+
+            if ($child === null) {
+                [$first, $last] = $this->splitName(
+                    $attributes['first_name'] ?? null,
+                    $attributes['last_name'] ?? null,
+                    $beneficiary->name,
+                );
+
+                $child = $this->scout([
+                    'user_id' => $beneficiary->id,
+                    'first_name' => $first,
+                    'last_name' => $last,
+                    'guardian_name' => $attributes['guardian_name'] ?? $beneficiary->name,
+                    'school' => $attributes['school'] ?? null,
+                    'grade' => $attributes['grade'] ?? null,
+                    'location' => $attributes['location'] ?? null,
+                    'community_name' => $attributes['community_name'] ?? null,
+                    'bio' => $narrative,
+                    'scout_notes' => 'Beneficiary portal application: '.$narrative,
+                    'needs_assessment' => $needs,
+                    'intake_notes' => $narrative,
+                ], $beneficiary);
+
+                if ($needs !== '') {
+                    $child = $this->transition($child, ChildStatus::NeedsAssessment, $beneficiary, [
+                        'needs_assessment' => $needs,
+                        'intake_notes' => $narrative,
+                    ]);
+                }
+
+                $this->auditLogger->record(
+                    $beneficiary,
+                    "Beneficiary submitted intake application for child #{$child->id}",
+                    auditable: $child,
+                );
+
+                return $child->fresh();
+            }
+
+            $status = ChildStatus::from($child->status)->normalize();
+
+            if (in_array($status, [ChildStatus::Approved, ChildStatus::Matched], true)) {
+                throw ValidationException::withMessages([
+                    'narrative' => 'Your case is already in the sponsorship programme. Contact your case worker for support changes.',
+                ]);
+            }
+
+            if ($status === ChildStatus::Rejected) {
+                $child = $this->transition($child, ChildStatus::Scouted, $beneficiary, [
+                    'scout_notes' => 'Re-application from beneficiary portal: '.$narrative,
+                    'intake_notes' => $narrative,
+                    'rejection_reason' => null,
+                ]);
+                $status = ChildStatus::Scouted;
+            }
+
+            $child->update(array_filter([
+                'school' => $attributes['school'] ?? $child->school,
+                'grade' => $attributes['grade'] ?? $child->grade,
+                'guardian_name' => $attributes['guardian_name'] ?? $child->guardian_name,
+                'location' => $attributes['location'] ?? $child->location,
+                'community_name' => $attributes['community_name'] ?? $child->community_name,
+                'bio' => $narrative,
+                'scout_notes' => trim(($child->scout_notes ? $child->scout_notes."\n" : '').'Beneficiary application: '.$narrative),
+                'needs_assessment' => $needs !== '' ? $needs : $child->needs_assessment,
+                'intake_notes' => $narrative,
+            ], fn ($value) => $value !== null && $value !== ''));
+
+            if ($status === ChildStatus::Scouted && $needs !== '') {
+                $child = $this->transition($child->fresh(), ChildStatus::NeedsAssessment, $beneficiary, [
+                    'needs_assessment' => $needs,
+                    'intake_notes' => $narrative,
+                ]);
+            }
+
+            $this->auditLogger->record(
+                $beneficiary,
+                "Beneficiary updated intake application for child #{$child->id}",
+                auditable: $child,
+            );
+
+            return $child->fresh();
+        });
+    }
+
+    /**
+     * @return array{0: string, 1: string}
+     */
+    private function splitName(?string $first, ?string $last, string $fallbackName): array
+    {
+        if (filled($first) && filled($last)) {
+            return [trim($first), trim($last)];
+        }
+
+        $parts = preg_split('/\s+/', trim($fallbackName), 2) ?: [];
+
+        return [
+            $first ?: ($parts[0] ?? 'Learner'),
+            $last ?: ($parts[1] ?? 'Applicant'),
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $extra
      */
     public function transition(Child $child, ChildStatus $next, ?User $actor = null, array $extra = []): Child

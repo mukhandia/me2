@@ -49,6 +49,11 @@ class UserFactory extends Factory
         return $this->role(UserRole::Admin);
     }
 
+    public function caseWorker(): static
+    {
+        return $this->role(UserRole::CaseWorker);
+    }
+
     public function sponsor(): static
     {
         return $this->role(UserRole::Sponsor);

@@ -9,9 +9,8 @@ $explore = [
 
 $programs = [
     ['to' => route('pillars.education'), 'label' => 'Education'],
-    ['to' => route('sponsorship'), 'label' => '— Child Sponsorship Programme'],
-    ['to' => route('pillars.entrepreneurship'), 'label' => 'Entrepreneurship & Economic Empowerment'],
-    ['to' => route('pillars.church-communication'), 'label' => 'Church Communication & Digital Transformation'],
+    ['to' => route('pillars.entrepreneurship'), 'label' => 'Entrepreneurship'],
+    ['to' => route('comic.home'), 'label' => 'CoMiC'],
     ['to' => route('news'), 'label' => 'News & Media'],
 ];
 

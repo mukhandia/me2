@@ -1,5 +1,5 @@
 <x-layouts.site
-    title="Set password — ME2 Foundation"
+    title="Set password | ME2 Foundation"
     description="Choose a password for your ME2 account."
     robots="noindex"
 >

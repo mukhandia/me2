@@ -39,6 +39,19 @@ class User extends Authenticatable implements CanResetPasswordContract
         return $this->role === UserRole::Admin;
     }
 
+    public function isCaseWorker(): bool
+    {
+        return $this->role === UserRole::CaseWorker;
+    }
+
+    /**
+     * Admin or case worker: programme staff who manage intake/education.
+     */
+    public function isProgrammeStaff(): bool
+    {
+        return $this->isAdmin() || $this->isCaseWorker();
+    }
+
     public function isSponsor(): bool
     {
         return $this->role === UserRole::Sponsor;

@@ -68,7 +68,7 @@ class RoleHomeController extends Controller
             'roleLabel' => $user->role->portalLabel(),
             'headline' => 'Church partner home',
             'summary' => $church
-                ? "{$church->name} — communication resources and partnership updates will live here."
+                ? "{$church->name}: communication resources and partnership updates will live here."
                 : 'Church partnership tools will appear here.',
             'groups' => $this->navGroups('home', 'Church', [
                 ['label' => 'Home', 'href' => route('portal.church'), 'icon' => 'layout-dashboard', 'key' => 'home'],
@@ -86,7 +86,7 @@ class RoleHomeController extends Controller
             'roleLabel' => $user->role->portalLabel(),
             'headline' => 'Partner organization home',
             'summary' => $partner
-                ? "{$partner->name} — collaboration status and shared reports will plug into this space."
+                ? "{$partner->name}: collaboration status and shared reports will plug into this space."
                 : 'Partner collaboration tools will appear here.',
             'groups' => $this->navGroups('home', 'Partner', [
                 ['label' => 'Home', 'href' => route('portal.partner'), 'icon' => 'layout-dashboard', 'key' => 'home'],

@@ -10,7 +10,7 @@ class SponsorChildAccess
 {
     public function canView(User $user, Child $child): bool
     {
-        if ($user->isAdmin()) {
+        if ($user->isProgrammeStaff()) {
             return true;
         }
 

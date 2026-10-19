@@ -71,7 +71,7 @@ Workflow: `.github/workflows/ci-cd.yml`
 | `main` | `production` | Full Pest suite → build → rsync → migrate + cache (no seed) |
 | PRs to either | — | Tests + asset build only (no deploy) |
 
-Build/test/composer/npm run on GitHub. The server only runs: `migrate --force`, cache rebuild, optional `storage:link`, and **staging-only** seed when you re-run the workflow with **Run database seeders**.
+Build/test/composer/npm run on GitHub. The server only runs: `migrate --force`, cache rebuild, optional `storage:link`, and **staging seed on every staging deploy** (opt out via workflow_dispatch “Skip database seeders”). Production never seeds.
 
 Nothing is hardcoded for hosts, users, or paths — each GitHub Environment holds its own secrets.
 

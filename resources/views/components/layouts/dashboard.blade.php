@@ -1,6 +1,6 @@
 @props([
     'title' => 'ME2 Foundation',
-    'description' => 'ME2 Foundation — a faith-inspired development foundation transforming communities and empowering futures.',
+    'description' => 'ME2 Foundation: a faith-inspired development foundation transforming communities and empowering futures.',
     'role' => 'Sponsor',
     'userName' => 'User',
     'groups' => [],

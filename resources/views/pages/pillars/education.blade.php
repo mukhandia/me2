@@ -19,7 +19,7 @@ $audiences = ['Learners', 'Parents and Guardians', 'Schools and Educational Inst
 @endphp
 
 <x-layouts.site
-    title="Education — Preparing Learners for Life, Leadership and Purpose"
+    title="Education: Preparing Learners for Life, Leadership and Purpose"
     description="The ME2 Foundation Education Pillar combines academic support with mentorship, leadership development, life skills, digital literacy, values formation, and career guidance."
 >
     <div class="border-b border-border bg-background">
@@ -59,7 +59,7 @@ $audiences = ['Learners', 'Parents and Guardians', 'Schools and Educational Inst
             <p class="eyebrow text-primary">The Learner Support Journey</p>
             <x-site.heading as="h2" size="md" class="mt-5">We walk alongside every learner</x-site.heading>
             <p class="mt-6 text-[1.0625rem] leading-[1.85] text-muted-foreground">
-                Our support begins long before a school fee is paid and continues well beyond the classroom — from
+                Our support begins long before a school fee is paid and continues well beyond the classroom, from
                 identifying learners in their communities to preparing them for life, leadership, purpose and future
                 opportunity.
             </p>
@@ -138,7 +138,7 @@ $audiences = ['Learners', 'Parents and Guardians', 'Schools and Educational Inst
                 </x-site.prose>
             </div>
             <aside class="lg:col-span-5">
-                <div class="sticky top-28 space-y-6">
+                <div class="sticky top-20 space-y-6">
                     <x-site.panel class="bg-ink text-ink-foreground">
                         <p class="eyebrow text-accent">Apex Scholars Program</p>
                         <p class="mt-5 font-display text-2xl leading-snug sm:text-3xl">

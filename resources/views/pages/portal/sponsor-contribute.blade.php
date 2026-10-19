@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="Contribute — ME2 Foundation"
+    title="Contribute | ME2 Foundation"
     description="Make a sponsorship contribution."
     role="Sponsor"
     :user-name="$user->name"

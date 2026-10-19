@@ -1,7 +1,7 @@
 <x-layouts.dashboard
-    title="Intake — ME2 Foundation"
+    title="Intake | ME2 Foundation"
     description="Community scouting through intake approval."
-    role="Administrator"
+    role="{{ $user->role?->portalLabel() ?? 'Staff' }}"
     :user-name="$user->name"
     :groups="$groups"
 >
