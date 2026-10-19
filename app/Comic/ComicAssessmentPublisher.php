@@ -7,6 +7,11 @@ use App\Models\ComicAssessment;
 
 class ComicAssessmentPublisher
 {
+    public function __construct(
+        private ComicInterventionPlanner $interventions,
+        private ComicJourneySync $journeys,
+    ) {}
+
     /**
      * @param  array<string, mixed>  $report
      */
@@ -53,5 +58,12 @@ class ComicAssessmentPublisher
         }
 
         $assessment->scores()->createMany($rows);
+
+        $this->interventions->plan($assessment);
+        $assessment->loadMissing('church');
+
+        if ($assessment->church !== null) {
+            $this->journeys->sync($assessment->church);
+        }
     }
 }
