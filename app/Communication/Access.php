@@ -379,7 +379,8 @@ class Access
             Permissions::PROJECTS_VIEW => [ComicPermission::PROJECTS_VIEW, ComicPermission::PROJECTS_PARTICIPATE, ComicPermission::PROJECTS_MANAGE],
             Permissions::PROJECTS_CREATE, Permissions::PROJECTS_UPDATE, Permissions::PROJECTS_DELETE => [ComicPermission::PROJECTS_MANAGE],
             Permissions::CONTENT_VIEW => [ComicPermission::CONTENT_VIEW, ComicPermission::CONTENT_MANAGE],
-            Permissions::CONTENT_DRAFT, Permissions::CONTENT_REVIEW, Permissions::CONTENT_APPROVE, Permissions::CONTENT_PUBLISH, Permissions::CONTENT_ANALYTICS, Permissions::CONTENT_ARCHIVE => [ComicPermission::CONTENT_MANAGE],
+            Permissions::CONTENT_DRAFT => [ComicPermission::CONTENT_DRAFT, ComicPermission::CONTENT_MANAGE],
+            Permissions::CONTENT_REVIEW, Permissions::CONTENT_APPROVE, Permissions::CONTENT_PUBLISH, Permissions::CONTENT_ANALYTICS, Permissions::CONTENT_ARCHIVE => [ComicPermission::CONTENT_MANAGE],
             Permissions::CRISIS_VIEW => [ComicPermission::CRISIS_VIEW, ComicPermission::CRISIS_MANAGE],
             Permissions::CRISIS_MANAGE, Permissions::CRISIS_INCIDENTS_LOG, Permissions::CRISIS_REVIEW => [ComicPermission::CRISIS_MANAGE],
             Permissions::TEAM_MANAGE => [ComicPermission::TEAM_MANAGE],
@@ -392,11 +393,7 @@ class Access
             }
         }
 
-        if ($role === ComicRole::ChurchAdministrator) {
-            return in_array($permission, Permissions::all(), true);
-        }
-
-        return $role === ComicRole::CommunicationTeamMember && $permission === Permissions::CONTENT_DRAFT;
+        return false;
     }
 
     private static function explicitlyHeld(User $user, string $permission): bool

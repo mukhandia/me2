@@ -26,8 +26,8 @@ Guests implicitly hold the Public Visitor permissions (`public.view`, `registrat
 | Super Administrator | `super_administrator` | Every CoMiC permission (`*`). |
 | CoMiC Administrator | `comic_administrator` | Programmes, churches, assessments, resources, reports, and role assignment. Not the ME2 `admin` portal. |
 | Regional Coordinator | `regional_coordinator` | Churches and activities in the assigned region. |
-| Church Administrator | `church_administrator` | That church's CoMiC profile and communication team. |
-| Communication Team Member | `communication_team_member` | Assigned training, resources, and projects. |
+| Church Administrator | `church_administrator` | That church's CoMiC profile, communication projects, and content. Crisis records stay with CoMiC administrators and the designated crisis team. |
+| Communication Team Member | `communication_team_member` | Drafts church content and uses assigned training, resources, and projects. |
 | Trainer | `trainer` | Assigned courses and participants. |
 | Mentor/Consultant | `mentor_consultant` | Assigned support engagements. |
 | Participant | `participant` | Courses, resources, assignments, and certificates. |
@@ -59,7 +59,7 @@ Learning: `training.view`, `training.manage`, `training.access`, `courses.view`,
 
 Resources, mentorship, and geography: `resources.view`, `resources.manage`, `toolkit.view`, `toolkit.manage`, `mentorship.view`, `mentorship.manage`, `engagements.manage`, `hubs.view`, `hubs.manage`, `geography.view`, `geography.manage`
 
-Projects and content: `projects.view`, `projects.manage`, `projects.participate`, `content.view`, `content.manage`, `crisis.view`, `crisis.manage`
+Projects and content: `projects.view`, `projects.manage`, `projects.participate`, `content.view`, `content.draft`, `content.manage`, `crisis.view`, `crisis.manage`
 
 Dashboards and reports: `dashboards.church`, `dashboards.comic`, `reports.view`, `reports.export`, `reports.church`, `reports.regional`, `reports.denominational`, `reports.programme`, `reports.national`
 

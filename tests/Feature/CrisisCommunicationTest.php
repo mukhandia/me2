@@ -9,15 +9,17 @@ use App\Models\Crisis\CrisisIncidentLog;
 use App\Models\Crisis\CrisisPlan;
 use App\Models\Crisis\CrisisReview;
 use App\Models\User;
+use Database\Seeders\ComicAccessSeeder;
+use Database\Seeders\CommunicationAccessSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\CommunicationWorld;
 
 uses(RefreshDatabase::class);
 
-test('a church administrator can prepare the crisis workspace', function () {
+test('an authorized crisis user can prepare the crisis workspace', function () {
     [, $church] = CommunicationWorld::church();
     $administrator = User::factory()->church()->create();
-    CommunicationWorld::grant($administrator, $church, Permissions::churchAdministrator());
+    CommunicationWorld::grant($administrator, $church, Permissions::crisis());
 
     $this->actingAs($administrator)
         ->get(route('crisis.index'))
@@ -306,4 +308,34 @@ test('another church cannot see crisis contacts or incidents', function () {
 test('guests cannot open the crisis module', function () {
     $this->get(route('crisis.index'))->assertNotFound();
     $this->get(route('crisis.incidents.index'))->assertNotFound();
+});
+
+test('the general church administrator is denied crisis and the crisis team is allowed', function () {
+    [$owner] = CommunicationWorld::church('Grace Chapel Nairobi');
+    $owner->update(['email' => 'church@me2foundation.org']);
+
+    $this->seed(CommunicationAccessSeeder::class);
+    $this->seed(ComicAccessSeeder::class);
+
+    $churchAccount = User::query()->where('email', 'church@me2foundation.org')->firstOrFail();
+    $comicChurchAdmin = User::query()->where('email', 'church.admin@comic.me2.test')->firstOrFail();
+    $crisisTeam = User::query()->where('email', 'crisis.team@me2foundation.org')->firstOrFail();
+
+    $grant = CommunicationAccessGrant::query()->where('user_id', $churchAccount->id)->firstOrFail();
+
+    expect($grant->permissions)->not->toContain(Permissions::CRISIS_VIEW)
+        ->and($grant->permissions)->not->toContain(Permissions::CRISIS_MANAGE);
+
+    $this->actingAs($churchAccount)
+        ->get(route('crisis.index'))
+        ->assertForbidden();
+
+    $this->actingAs($comicChurchAdmin)
+        ->get(route('crisis.index'))
+        ->assertForbidden();
+
+    $this->actingAs($crisisTeam)
+        ->get(route('crisis.index'))
+        ->assertOk()
+        ->assertSee('Crisis communication');
 });

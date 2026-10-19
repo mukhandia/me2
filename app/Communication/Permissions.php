@@ -58,13 +58,16 @@ final class Permissions
     }
 
     /**
-     * Church administrator: drafts, reviews, approves, publishes, and manages crisis response.
+     * Church administrator workspace: projects and content. Crisis is a separate grant.
      *
      * @return list<string>
      */
     public static function churchAdministrator(): array
     {
-        return self::all();
+        return array_values(array_filter(
+            self::all(),
+            fn (string $permission): bool => ! self::isCrisis($permission),
+        ));
     }
 
     /**

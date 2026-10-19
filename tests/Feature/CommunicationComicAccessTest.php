@@ -14,7 +14,7 @@ use Tests\Support\CommunicationWorld;
 
 uses(RefreshDatabase::class);
 
-test('comic church administrator manages projects content and crisis for that church only', function () {
+test('comic church administrator manages projects and content and is denied crisis', function () {
     [, $church] = CommunicationWorld::church('Grace Chapel');
     [, $other] = CommunicationWorld::church('Hope Chapel');
     $administrator = User::factory()->church()->create();
@@ -83,8 +83,7 @@ test('comic church administrator manages projects content and crisis for that ch
 
     $this->actingAs($administrator)
         ->get(route('crisis.index'))
-        ->assertOk()
-        ->assertSee('Crisis communication');
+        ->assertForbidden();
 
     $foreign = CrisisIncident::factory()->create([
         'church_id' => $other->id,
@@ -93,7 +92,7 @@ test('comic church administrator manages projects content and crisis for that ch
 
     $this->actingAs($administrator)
         ->get(route('crisis.incidents.show', $foreign))
-        ->assertNotFound();
+        ->assertForbidden();
 });
 
 test('a communication team member can draft content but cannot approve it or open crisis records', function () {

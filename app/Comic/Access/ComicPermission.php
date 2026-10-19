@@ -88,6 +88,8 @@ final class ComicPermission
 
     public const CONTENT_VIEW = 'content.view';
 
+    public const CONTENT_DRAFT = 'content.draft';
+
     public const CONTENT_MANAGE = 'content.manage';
 
     public const CRISIS_VIEW = 'crisis.view';
