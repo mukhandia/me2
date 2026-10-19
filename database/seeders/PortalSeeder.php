@@ -382,7 +382,6 @@ class PortalSeeder extends Seeder
             ],
         ]);
 
-        Donation::query()->where('user_id', $sponsor->id)->delete();
         foreach ([
             ['Monthly sponsorship', 5500, 1],
             ['Education fund', 12000, 2],
@@ -393,34 +392,38 @@ class PortalSeeder extends Seeder
             ['Monthly sponsorship', 5500, 7],
             ['General Foundation Fund', 4500, 8],
         ] as [$fund, $amount, $month]) {
-            Donation::query()->create([
-                'user_id' => $sponsor->id,
-                'amount' => $amount,
+            Donation::query()->updateOrCreate(
+                ['receipt_number' => 'ME2-SEED-'.$month.strtoupper(substr(md5((string) $month), 0, 4))],
+                [
+                    'user_id' => $sponsor->id,
+                    'amount' => $amount,
+                    'currency' => 'KES',
+                    'fund' => $fund,
+                    'donated_at' => now()->startOfYear()->addMonths($month - 1)->addDays(5),
+                    'notes' => 'Seeded demo gift',
+                    'status' => 'completed',
+                    'frequency' => 'one-time',
+                    'payment_driver' => 'fake',
+                    'paid_at' => now()->startOfYear()->addMonths($month - 1)->addDays(5),
+                ],
+            );
+        }
+
+        Donation::query()->updateOrCreate(
+            ['receipt_number' => 'ME2-SEED-SEC1'],
+            [
+                'user_id' => $secondSponsor->id,
+                'amount' => 7000,
                 'currency' => 'KES',
-                'fund' => $fund,
-                'donated_at' => now()->startOfYear()->addMonths($month - 1)->addDays(5),
-                'notes' => 'Seeded demo gift',
+                'fund' => 'General Foundation Fund',
+                'donated_at' => now()->subDays(12),
+                'notes' => 'One-time gift',
                 'status' => 'completed',
                 'frequency' => 'one-time',
                 'payment_driver' => 'fake',
-                'receipt_number' => 'ME2-SEED-'.$month.strtoupper(substr(md5((string) $month), 0, 4)),
-                'paid_at' => now()->startOfYear()->addMonths($month - 1)->addDays(5),
-            ]);
-        }
-
-        Donation::query()->create([
-            'user_id' => $secondSponsor->id,
-            'amount' => 7000,
-            'currency' => 'KES',
-            'fund' => 'General Foundation Fund',
-            'donated_at' => now()->subDays(12),
-            'notes' => 'One-time gift',
-            'status' => 'completed',
-            'frequency' => 'one-time',
-            'payment_driver' => 'fake',
-            'receipt_number' => 'ME2-SEED-SEC1',
-            'paid_at' => now()->subDays(12),
-        ]);
+                'paid_at' => now()->subDays(12),
+            ],
+        );
 
         EducationSupport::query()->updateOrCreate(
             ['child_id' => $matchedChild->id, 'term_label' => '2026-T1'],
@@ -625,11 +628,15 @@ class PortalSeeder extends Seeder
             );
         }
 
-        AuditLog::query()->create([
-            'user_id' => $admin->id,
-            'actor_name' => $admin->name,
-            'action' => 'Seeded portal demo data',
-            'result' => 'success',
-        ]);
+        AuditLog::query()->firstOrCreate(
+            [
+                'user_id' => $admin->id,
+                'action' => 'Seeded portal demo data',
+                'result' => 'success',
+            ],
+            [
+                'actor_name' => $admin->name,
+            ],
+        );
     }
 }
