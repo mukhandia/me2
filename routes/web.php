@@ -40,6 +40,7 @@ Route::get('/pillars', [SiteController::class, 'pillarsIndex'])->name('pillars.i
 Route::get('/pillars/education', [SiteController::class, 'pillarsEducation'])->name('pillars.education');
 Route::get('/pillars/entrepreneurship', [SiteController::class, 'pillarsEntrepreneurship'])->name('pillars.entrepreneurship');
 Route::get('/pillars/church-communication', [SiteController::class, 'pillarsChurchCommunication'])->name('pillars.church-communication');
+Route::get('/comic', [SiteController::class, 'comicHome'])->name('comic.home');
 Route::get('/sponsorship', [SiteController::class, 'sponsorship'])->name('sponsorship');
 Route::get('/sponsorship/children', [BeneficiaryProfileController::class, 'index'])->name('sponsorship.children');
 Route::get('/sponsorship/children/{slug}', [BeneficiaryProfileController::class, 'show'])->name('sponsorship.children.show');
