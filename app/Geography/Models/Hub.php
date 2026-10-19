@@ -4,6 +4,7 @@ namespace App\Geography\Models;
 
 use App\Models\Church;
 use App\Models\User;
+use App\Resources\Models\LibraryResource;
 use Database\Factories\Geography\HubFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -88,6 +89,11 @@ class Hub extends Model
     public function trainers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'hub_trainer')->withTimestamps();
+    }
+
+    public function libraryResources(): BelongsToMany
+    {
+        return $this->belongsToMany(LibraryResource::class, 'hub_library_resource')->withTimestamps();
     }
 
     public function programmes(): HasMany

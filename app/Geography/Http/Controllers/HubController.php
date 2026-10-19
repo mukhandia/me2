@@ -2,6 +2,7 @@
 
 namespace App\Geography\Http\Controllers;
 
+use App\Comic\Access\ComicScope;
 use App\Geography\Authorization\StructureAccess;
 use App\Geography\Http\Requests\StoreHubCalendarEntryRequest;
 use App\Geography\Http\Requests\StoreHubChurchRequest;
@@ -20,6 +21,7 @@ use App\Geography\Support\StructureNav;
 use App\Http\Controllers\Controller;
 use App\Models\Church;
 use App\Models\User;
+use App\Resources\Models\LibraryResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -36,7 +38,9 @@ class HubController extends Controller
             ->withCount(['churches', 'trainers', 'programmes'])
             ->orderBy('name');
 
-        if (! $access->viewAnyHub($user)) {
+        if ($access->viewAnyHub($user)) {
+            app(ComicScope::class)->apply($hubs, $user);
+        } else {
             $churchId = $user->churchProfile?->id;
 
             $hubs->where(function ($query) use ($user, $churchId): void {
@@ -96,6 +100,7 @@ class HubController extends Controller
             'calendarEntries.programme',
             'events',
             'reports.author',
+            'libraryResources.category',
         ]);
 
         $canManage = $access->manage($user);
@@ -110,6 +115,7 @@ class HubController extends Controller
             'trainers' => $canManage ? User::query()->orderBy('name')->get(['id', 'name', 'email']) : collect(),
             'countries' => $canManage ? Country::query()->with('regions')->orderBy('name')->get() : collect(),
             'coordinators' => $canManage ? User::query()->orderBy('name')->get(['id', 'name', 'email']) : collect(),
+            'libraryChoices' => $canManage ? LibraryResource::query()->orderBy('title')->get() : collect(),
         ]);
     }
 

@@ -21,6 +21,8 @@ class DatabaseSeeder extends Seeder
             PortalSeeder::class,
             GeographySeeder::class,
             ComicAccessSeeder::class,
+            ResourceLibrarySeeder::class,
+            ToolkitSeeder::class,
         ]);
     }
 }

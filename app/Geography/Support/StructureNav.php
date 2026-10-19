@@ -19,6 +19,24 @@ class StructureNav
                 'icon' => 'building-2',
                 'key' => 'hubs',
             ],
+            [
+                'label' => 'Resource library',
+                'href' => route('resources.index'),
+                'icon' => 'book-open',
+                'key' => 'resources',
+            ],
+            [
+                'label' => 'Toolkit',
+                'href' => route('toolkit.index'),
+                'icon' => 'clipboard-list',
+                'key' => 'toolkit',
+            ],
+            [
+                'label' => 'Mentorship',
+                'href' => route('mentorship.index'),
+                'icon' => 'users',
+                'key' => 'mentorship',
+            ],
         ];
 
         if (app(StructureAccess::class)->manage($user)) {

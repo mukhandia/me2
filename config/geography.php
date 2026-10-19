@@ -29,6 +29,7 @@ return [
     'permissions' => [
         'manage' => 'geography.manage',
         'view_hubs' => 'hubs.view',
+        'manage_hubs' => 'hubs.manage',
     ],
 
 ];

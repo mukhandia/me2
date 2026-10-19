@@ -207,7 +207,30 @@
     </div>
 
     <x-ui.card title="Resources">
-        <p class="text-sm text-muted-foreground">Library resources linked to this hub appear in the resource centre.</p>
+        <ul class="space-y-2 text-sm">
+            @forelse ($hub->libraryResources as $resource)
+                <li>
+                    <a href="{{ route('resources.show', $resource) }}" class="font-medium hover:text-primary">{{ $resource->title }}</a>
+                    <span class="text-muted-foreground">· {{ $resource->category?->name }}</span>
+                </li>
+            @empty
+                <li class="text-muted-foreground">No library resources are linked to this hub yet.</li>
+            @endforelse
+        </ul>
+        @if ($canManage)
+            <form method="POST" action="{{ route('hubs.library.store', $hub) }}" class="mt-4 flex flex-wrap items-end gap-3">
+                @csrf
+                <div class="min-w-[16rem] flex-1">
+                    <x-ui.select label="Library resource" name="library_resource_id">
+                        <option value="">Select a resource</option>
+                        @foreach ($libraryChoices as $choice)
+                            <option value="{{ $choice->id }}">{{ $choice->title }}</option>
+                        @endforeach
+                    </x-ui.select>
+                </div>
+                <x-ui.button type="submit">Link resource</x-ui.button>
+            </form>
+        @endif
     </x-ui.card>
 
     <x-ui.card title="Communication projects">

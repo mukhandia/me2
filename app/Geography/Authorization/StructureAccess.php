@@ -2,29 +2,42 @@
 
 namespace App\Geography\Authorization;
 
+use App\Comic\Access\ComicPermission;
+use App\Comic\Access\ComicScope;
 use App\Geography\Models\Hub;
 use App\Models\User;
 
 /**
- * Authorizes geography and hub screens with the application role system.
- * Admin passes every permission. Other roles pass when their permissions
- * include geography.manage or hubs.view.
+ * Geography and hub screens use the CoMiC permission names.
+ * Admin passes every named permission. Regional scope comes from ComicScope.
  */
 class StructureAccess
 {
     public function manage(User $user): bool
     {
-        return $user->isAdmin() || $user->allows(config('geography.permissions.manage'));
+        return $user->can(ComicPermission::GEOGRAPHY_MANAGE);
+    }
+
+    public function manageHubs(User $user): bool
+    {
+        return $this->manage($user) || $user->can(ComicPermission::HUBS_MANAGE);
     }
 
     public function viewAnyHub(User $user): bool
     {
-        return $this->manage($user) || $user->allows(config('geography.permissions.view_hubs'));
+        return $this->manageHubs($user) || $user->can(ComicPermission::HUBS_VIEW);
     }
 
     public function viewHub(User $user, Hub $hub): bool
     {
-        if ($this->viewAnyHub($user)) {
+        $scope = app(ComicScope::class);
+
+        if ($scope->seesAll($user)) {
+            return true;
+        }
+
+        if (($this->manageHubs($user) || $user->can(ComicPermission::HUBS_VIEW))
+            && $scope->allowsRegion($user, (int) $hub->region_id)) {
             return true;
         }
 
