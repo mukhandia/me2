@@ -60,28 +60,6 @@ class RoleHomeController extends Controller
         ]);
     }
 
-    public function church(): View
-    {
-        $user = $this->authenticatedUser();
-        $church = $user->churchProfile;
-
-        return view('pages.portal.role-home', [
-            'user' => $user,
-            'roleLabel' => $user->role->portalLabel(),
-            'headline' => 'Church partner home',
-            'summary' => $church
-                ? "{$church->name}: complete the CoMiC Communication Status Assessment, then plan campaigns, content, and crisis communication from this workspace."
-                : 'Start the CoMiC Communication Status Assessment for this church account. Campaign, content, and crisis tools appear when this account is authorized.',
-            'groups' => array_merge(
-                ComicNavigation::church('home'),
-                array_values(array_filter(
-                    Navigation::groups($user, 'home'),
-                    fn (array $group): bool => $group['items'] !== [],
-                )),
-            ),
-        ]);
-    }
-
     public function partner(): View
     {
         $user = $this->authenticatedUser();
