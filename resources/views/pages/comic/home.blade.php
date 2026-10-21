@@ -330,6 +330,9 @@ $interventionAreas = [
                 </div>
             @endforeach
         </div>
+        <div class="mt-8">
+            <x-comic.practice-cycle />
+        </div>
     </x-site.section>
 
     {{-- Key intervention areas --}}

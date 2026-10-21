@@ -3,7 +3,10 @@
 namespace App\Comic\Dashboards;
 
 use App\Comic\Access\ComicRoleAssignment;
+use App\Comic\ComicJourneySync;
+use App\Comic\ComicMaturityIndex;
 use App\Enums\ComicAssessmentStatus;
+use App\Enums\ComicInfrastructureStatus;
 use App\Enums\ComicRecommendationKind;
 use App\Geography\Models\HubCalendarEntry;
 use App\Geography\Models\HubEvent;
@@ -11,8 +14,12 @@ use App\Models\Church;
 use App\Models\ComicAssessment;
 use App\Models\ComicAssessmentScore;
 use App\Models\ComicCategory;
+use App\Models\ComicInfraArea;
+use App\Models\ComicInfraRating;
+use App\Models\ComicJourney;
 use App\Models\ComicLevel;
 use App\Models\ComicRecommendationRule;
+use App\Models\ComicTeamMember;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -37,7 +44,8 @@ class ChurchDashboard
             $this->projects($church),
             $this->content($church),
             $this->teamCapacity($church),
-            $this->infrastructure($assessment),
+            $this->infrastructure($church),
+            $this->maturity($church),
             $this->upcomingActivities($church),
             $this->recommendedActions($assessment),
             $this->communicationPerformance($assessment),
@@ -85,6 +93,10 @@ class ChurchDashboard
 
     private function developmentLevel(Church $church, ?ComicAssessment $assessment): Widget
     {
+        if (Schema::hasTable('comic_journeys') && ComicJourney::query()->where('church_id', $church->id)->exists()) {
+            app(ComicJourneySync::class)->sync($church);
+        }
+
         $journey = $this->journeyFromModule($church);
 
         if ($journey !== null) {
@@ -213,34 +225,100 @@ class ChurchDashboard
 
     private function teamCapacity(Church $church): Widget
     {
+        if (Schema::hasTable('comic_team_members')) {
+            $members = ComicTeamMember::query()->with('role')->where('church_id', $church->id)->where('is_active', true)->get();
+
+            if ($members->isEmpty()) {
+                return new Widget('team_capacity', __('Team capacity'), 'empty', detail: __('No communication team members are registered for this church.'));
+            }
+
+            $roles = $members->pluck('role.name')->filter()->unique()->count();
+
+            return new Widget(
+                'team_capacity',
+                __('Team capacity'),
+                'ready',
+                (string) $members->count(),
+                $roles === 1 ? __('1 role filled') : __(':count roles filled', ['count' => $roles]),
+            );
+        }
+
         if (! Schema::hasTable('comic_role_assignments')) {
-            return new Widget('team_capacity', 'Team capacity', 'unavailable', detail: 'Role assignments are not available yet.');
+            return new Widget('team_capacity', __('Team capacity'), 'unavailable', detail: __('Role assignments are not available yet.'));
         }
 
         $count = ComicRoleAssignment::query()->where('church_id', $church->id)->count();
 
         if ($count === 0) {
-            return new Widget('team_capacity', 'Team capacity', 'empty', detail: 'No communication team roles are assigned to this church.');
+            return new Widget('team_capacity', __('Team capacity'), 'empty', detail: __('No communication team roles are assigned to this church.'));
         }
 
-        return new Widget('team_capacity', 'Team capacity', 'ready', (string) $count, $count === 1 ? 'Assigned role' : 'Assigned roles');
+        return new Widget('team_capacity', __('Team capacity'), 'ready', (string) $count, $count === 1 ? __('Assigned role') : __('Assigned roles'));
     }
 
-    private function infrastructure(?ComicAssessment $assessment): Widget
+    private function infrastructure(Church $church): Widget
     {
-        $score = $this->technologyScore($assessment);
-
-        if ($score === null) {
-            return new Widget('infrastructure', 'Infrastructure status', 'empty', detail: 'No technology readiness score yet.');
+        if (! Schema::hasTable('comic_infra_areas')) {
+            return new Widget('infrastructure', __('Infrastructure status'), 'unavailable', detail: __('Infrastructure areas are not available yet.'));
         }
+
+        $areas = ComicInfraArea::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+        $ratings = ComicInfraRating::query()->where('church_id', $church->id)->get()->keyBy('comic_infra_area_id');
+
+        if ($ratings->isEmpty()) {
+            return new Widget('infrastructure', __('Infrastructure status'), 'empty', detail: __('No infrastructure areas have been rated yet.'));
+        }
+
+        $counts = [];
+
+        foreach (ComicInfrastructureStatus::cases() as $status) {
+            $counts[$status->value] = $ratings->filter(fn (ComicInfraRating $rating) => $rating->status === $status)->count();
+        }
+
+        $series = $areas->map(function (ComicInfraArea $area) use ($ratings) {
+            $rating = $ratings->get($area->id);
+
+            return [
+                'label' => $area->name,
+                'value' => $rating ? $rating->status->score() : 0,
+            ];
+        })->all();
 
         return new Widget(
             'infrastructure',
-            'Infrastructure status',
+            __('Infrastructure status'),
             'ready',
-            number_format($score, 1).' / 5',
-            'Technology readiness',
-            $this->percent($score),
+            $ratings->count().' / '.$areas->count(),
+            __(':existing existing, :partial partially developed, :missing not available, :improve require improvement', [
+                'existing' => $counts[ComicInfrastructureStatus::Existing->value] ?? 0,
+                'partial' => $counts[ComicInfrastructureStatus::PartiallyDeveloped->value] ?? 0,
+                'missing' => $counts[ComicInfrastructureStatus::NotAvailable->value] ?? 0,
+                'improve' => $counts[ComicInfrastructureStatus::RequiresImprovement->value] ?? 0,
+            ]),
+            $areas->isEmpty() ? 0 : (int) round(($ratings->count() / $areas->count()) * 100),
+            $series,
+        );
+    }
+
+    private function maturity(Church $church): Widget
+    {
+        if (! Schema::hasTable('comic_maturity_stages')) {
+            return new Widget('maturity_index', __('CoMiC Maturity Index'), 'unavailable', detail: __('The maturity index is not available yet.'));
+        }
+
+        $result = app(ComicMaturityIndex::class)->forChurch($church);
+
+        if ($result['score'] === null || $result['stage'] === null) {
+            return new Widget('maturity_index', __('CoMiC Maturity Index'), 'empty', detail: __('Not enough maturity data yet.'));
+        }
+
+        return new Widget(
+            'maturity_index',
+            __('CoMiC Maturity Index'),
+            'ready',
+            $result['stage'],
+            number_format((float) $result['score'], 1).' / 5',
+            (int) round(((float) $result['score'] / 5) * 100),
         );
     }
 

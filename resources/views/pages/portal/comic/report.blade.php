@@ -46,6 +46,7 @@
     </x-ui.page-header>
 
     <x-comic.report-body :report="$report" :church-name="$church->name ?? 'Church'" />
+    <x-comic.maturity-index :maturity="$maturity ?? null" />
 
     @if ($canShare)
         <x-ui.card title="Share with authorized leaders">

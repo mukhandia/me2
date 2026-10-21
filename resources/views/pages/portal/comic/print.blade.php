@@ -24,6 +24,7 @@
             <p class="mt-2 text-sm">{{ $church->name ?? 'Church' }} · {{ optional($assessment->completed_at)->format('d M Y') }}</p>
         </header>
         <x-comic.report-body :report="$report" :church-name="$church->name ?? 'Church'" />
+        <x-comic.maturity-index :maturity="$maturity ?? null" />
     </main>
 </body>
 </html>

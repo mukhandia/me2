@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Portal\Admin;
 use App\Comic\Access\ComicPermission;
 use App\Comic\Access\ComicScope;
 use App\Comic\ComicJourneySync;
+use App\Comic\ComicPracticeCycle;
 use App\Comic\ComicProgrammeAccess;
 use App\Enums\ComicJourneyPhase;
 use App\Http\Controllers\Controller;
 use App\Models\Church;
 use App\Models\ComicJourney;
+use App\Models\ComicProgrammeStage;
 use App\Support\Comic\ComicNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,12 +49,16 @@ class ComicJourneyController extends Controller
         $user = $this->authenticatedUser();
         abort_unless($this->access->viewJourney($user, $church), 403);
 
+        $journey = $this->journeys->sync($church);
+
         return view('pages.portal.comic.journey', [
             'user' => $user,
             'groups' => ComicNavigation::admin('comic-journey'),
             'church' => $church,
-            'journey' => $this->journeys->sync($church),
+            'journey' => $journey,
             'phases' => ComicJourneyPhase::cases(),
+            'stages' => ComicProgrammeStage::query()->orderBy('phase_number')->get(),
+            'cycle' => ComicPracticeCycle::current($journey->phaseEnum(), $this->journeys->reassessed($church)),
             'canOverride' => $this->access->overrideJourney($user, $church),
             'overrideRoute' => route('portal.admin.comic.journey.override', $church),
         ]);

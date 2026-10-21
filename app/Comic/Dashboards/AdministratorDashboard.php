@@ -3,6 +3,7 @@
 namespace App\Comic\Dashboards;
 
 use App\Comic\Access\ComicScope;
+use App\Comic\ComicMaturityIndex;
 use App\Enums\ComicAssessmentStatus;
 use App\Geography\Models\ChurchPlacement;
 use App\Geography\Models\Region;
@@ -45,7 +46,53 @@ class AdministratorDashboard
             $this->resourceLibrary($churchIds),
             $this->projects($churchIds),
             $this->content($churchIds),
+            $this->maturity($churchIds),
         ];
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function maturity(?array $churchIds): Widget
+    {
+        if (! Schema::hasTable('comic_maturity_stages')) {
+            return new Widget('maturity_index', __('CoMiC Maturity Index'), 'unavailable', detail: __('The maturity index is not available yet.'));
+        }
+
+        $ids = $churchIds === null
+            ? Church::query()->pluck('id')->map(fn ($id) => (int) $id)->all()
+            : $churchIds;
+
+        $index = app(ComicMaturityIndex::class);
+        $scores = [];
+        $stages = [];
+
+        foreach (Church::query()->whereIn('id', $ids === [] ? [0] : $ids)->get() as $church) {
+            $result = $index->forChurch($church);
+
+            if ($result['score'] === null || $result['stage'] === null) {
+                continue;
+            }
+
+            $scores[] = (float) $result['score'];
+            $stages[$result['stage']] = ($stages[$result['stage']] ?? 0) + 1;
+        }
+
+        if ($scores === []) {
+            return new Widget('maturity_index', __('CoMiC Maturity Index'), 'empty', detail: __('Not enough maturity data in scope yet.'));
+        }
+
+        $series = collect($stages)->map(fn ($count, $stage) => ['label' => $stage, 'value' => $count])->values()->all();
+
+        return new Widget(
+            'maturity_index',
+            __('CoMiC Maturity Index'),
+            'ready',
+            number_format(array_sum($scores) / count($scores), 1).' / 5',
+            count($scores).' '.__('churches scored'),
+            (int) round((array_sum($scores) / count($scores) / 5) * 100),
+            $series,
+        );
     }
 
     /**

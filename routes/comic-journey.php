@@ -35,14 +35,14 @@ Route::middleware('web')->group(function () {
         ->name('portal.admin.comic.journey.')
         ->group(function () {
             Route::get('/', [AdminJourneyController::class, 'index'])->name('index');
-            Route::get('/{church}', [AdminJourneyController::class, 'show'])->name('show');
+            Route::get('/{church}', [AdminJourneyController::class, 'show'])->whereNumber('church')->name('show');
         });
 
     Route::middleware(['auth.private', 'comic.permission:journey.manage'])
         ->prefix('portal/admin/comic-journey')
         ->name('portal.admin.comic.journey.')
         ->group(function () {
-            Route::put('/{church}', [AdminJourneyController::class, 'override'])->name('override');
+            Route::put('/{church}', [AdminJourneyController::class, 'override'])->whereNumber('church')->name('override');
         });
 
     Route::middleware(['auth.private', EnsureComicChurchProgramme::class])

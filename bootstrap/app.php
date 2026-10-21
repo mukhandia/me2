@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('web')->group(base_path('routes/structure.php'));
             require base_path('routes/comic-assessment.php');
             require base_path('routes/comic-journey.php');
+            require base_path('routes/comic-capacity.php');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

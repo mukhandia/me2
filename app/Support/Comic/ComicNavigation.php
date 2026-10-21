@@ -38,6 +38,24 @@ class ComicNavigation
                     'icon' => 'compass',
                     'active' => $active === 'journey',
                 ],
+                [
+                    'label' => 'Infrastructure',
+                    'href' => route('portal.church.infrastructure'),
+                    'icon' => 'laptop',
+                    'active' => $active === 'infrastructure',
+                ],
+                [
+                    'label' => 'Team',
+                    'href' => route('portal.church.team.index'),
+                    'icon' => 'users',
+                    'active' => $active === 'team',
+                ],
+                [
+                    'label' => 'Technology readiness',
+                    'href' => route('portal.church.technology'),
+                    'icon' => 'laptop',
+                    'active' => $active === 'technology',
+                ],
             ],
         ]];
     }

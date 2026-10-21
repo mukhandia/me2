@@ -46,6 +46,46 @@ class ComicProgrammeAccess
         return $user->isChurch() || $user->can(ComicPermission::CHURCH_PROFILE_MANAGE);
     }
 
+    public function configureCatalogue(User $user): bool
+    {
+        return $user->can(ComicPermission::ASSESSMENTS_MANAGE);
+    }
+
+    public function configureStages(User $user): bool
+    {
+        return $user->can(ComicPermission::JOURNEY_MANAGE);
+    }
+
+    public function viewInfrastructure(User $user, Church $church): bool
+    {
+        return $this->viewChurch($user, $church, ComicPermission::ASSESSMENTS_VIEW, ComicPermission::ASSESSMENTS_MANAGE);
+    }
+
+    public function editInfrastructure(User $user, Church $church): bool
+    {
+        return $this->editChurch($user, $church, ComicPermission::ASSESSMENTS_MANAGE);
+    }
+
+    public function viewTeam(User $user, Church $church): bool
+    {
+        return $this->viewChurch($user, $church, ComicPermission::CHURCHES_VIEW, ComicPermission::TEAM_MANAGE);
+    }
+
+    public function manageTeam(User $user, Church $church): bool
+    {
+        return $this->editChurch($user, $church, ComicPermission::TEAM_MANAGE);
+    }
+
+    public function viewTechnology(User $user, Church $church): bool
+    {
+        return $this->viewChurch($user, $church, ComicPermission::ASSESSMENTS_VIEW, ComicPermission::ASSESSMENTS_MANAGE);
+    }
+
+    public function editTechnology(User $user, Church $church): bool
+    {
+        return $this->editChurch($user, $church, ComicPermission::ASSESSMENTS_MANAGE);
+    }
+
     private function viewChurch(User $user, Church $church, string $view, string $manage): bool
     {
         if (! $user->can($view) && ! $user->can($manage) && ! $user->isChurch()) {

@@ -35,6 +35,14 @@
     <p class="muted">{{ $church->name ?? 'Church' }} · {{ optional($assessment->completed_at)->format('d M Y') }}</p>
     <p class="muted">This report is for the church and the leaders it authorizes. It is not a public document.</p>
 
+    @if (isset($maturity['score']) && $maturity['score'] !== null)
+        <h2>{{ __('CoMiC Maturity Index') }}</h2>
+        <p class="score">{{ $maturity['stage'] }} · {{ number_format((float) $maturity['score'], 2) }}</p>
+        @if (! empty($maturity['description']))
+            <p class="muted">{{ $maturity['description'] }}</p>
+        @endif
+    @endif
+
     <h2>Overall CoMiC score</h2>
     <p class="score">{{ $report['overall'] === null ? '—' : number_format((float) $report['overall'], 2) }}</p>
     <div class="bar"><span style="width: {{ $percent($report['overall'] ?? null) }}%"></span></div>

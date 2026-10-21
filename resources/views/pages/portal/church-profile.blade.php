@@ -131,4 +131,6 @@
             @endforeach
         </ul>
     </x-dashboard.card>
+
+    <x-comic.infrastructure-grid :church="$church" />
 </x-layouts.dashboard>

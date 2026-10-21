@@ -56,5 +56,6 @@
                 </x-dashboard.card>
             @endforeach
         </div>
+        <x-comic.infrastructure-grid :church="$selected" />
     @endif
 </x-layouts.dashboard>

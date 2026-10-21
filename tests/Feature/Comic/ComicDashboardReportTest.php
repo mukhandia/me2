@@ -33,7 +33,7 @@ test('the church dashboard renders empty and unavailable widgets without module 
         ->assertSee('No development level until an assessment is completed.')
         ->assertSee('No interventions are recorded for this church.')
         ->assertSee('No training records for this church.')
-        ->assertSee('No technology readiness score yet.')
+        ->assertSee('No infrastructure areas have been rated yet.')
         ->assertSee('No communication category scores yet.');
 
     $this->actingAs($administrator)
@@ -74,7 +74,7 @@ test('the church dashboard shows assessment score, level, and journey when data 
         ->assertSee('3.2 / 5')
         ->assertSee('Functional')
         ->assertSee('Capacity Building')
-        ->assertSee('Technology readiness')
+        ->assertSee('No infrastructure areas have been rated yet.')
         ->assertSee('Communication understanding')
         ->assertDontSee($administrator->email);
 });
