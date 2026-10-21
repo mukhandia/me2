@@ -35,6 +35,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'ai_task',
     'human_approved_at',
     'schedule_reminded_at',
+    'sermon_pack_id',
 ])]
 #[UsePolicy(ContentItemPolicy::class)]
 class ContentItem extends Model
@@ -90,5 +91,10 @@ class ContentItem extends Model
     public function metrics(): HasMany
     {
         return $this->hasMany(ContentMetric::class)->latest('recorded_on');
+    }
+
+    public function sermonPack(): BelongsTo
+    {
+        return $this->belongsTo(SermonPack::class);
     }
 }

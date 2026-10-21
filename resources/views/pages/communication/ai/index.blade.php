@@ -4,6 +4,13 @@
         :description="__('Every result is labelled AI-generated and saved as a draft. A person reviews and approves it before anything is published, including theological, pastoral, public, and crisis communication.')"
     />
 
+    <x-ui.card>
+        <p class="text-sm">{{ __('AI assists communication. It is not a theological authority. A person reviews and approves every draft before it is published.') }}</p>
+        <div class="mt-4">
+            <x-ui.button href="{{ route('communication.ai.sermons.create') }}">{{ __('Prepare a sermon pack') }}</x-ui.button>
+        </div>
+    </x-ui.card>
+
     <x-ui.card :title="__('Ask for a draft')">
         <form method="POST" action="{{ route('communication.ai.store') }}" class="grid gap-4">
             @csrf

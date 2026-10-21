@@ -58,6 +58,15 @@ return [
             'report' => false,
         ],
 
+        'sermons' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/sermons'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         'backups' => [
             'driver' => 'local',
             'root' => storage_path('app/backups'),

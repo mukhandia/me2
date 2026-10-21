@@ -95,6 +95,15 @@ class Navigation
             ];
         }
 
+        if (Access::canAny($user, Permissions::CONTENT_VIEW)) {
+            $items[] = [
+                'label' => __('Audience analysis'),
+                'href' => route('communication.audience.index'),
+                'icon' => 'users',
+                'key' => 'audience',
+            ];
+        }
+
         if (Access::canAny($user, Permissions::TEAM_MANAGE)) {
             $items[] = [
                 'label' => 'Team access',
