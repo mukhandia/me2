@@ -7,6 +7,7 @@ use App\Geography\Models\County;
 use App\Geography\Models\Denomination;
 use App\Geography\Models\Region;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 
 /**
  * Configurable geography lists for dependent selects.
@@ -44,6 +45,14 @@ class RegistrationGeography
 
         if ($country) {
             $input['country'] = $country->name;
+            $input['country_id'] = $country->id;
+        } else {
+            $country = Country::query()->active()->where('name', (string) ($input['country'] ?? ''))->first();
+
+            if ($country) {
+                $input['country'] = $country->name;
+                $input['country_id'] = $country->id;
+            }
         }
 
         $region = $this->region($input['region_id'] ?? null, $country);
@@ -54,6 +63,17 @@ class RegistrationGeography
 
             if (! $country) {
                 $input['country'] = $region->country?->name ?? $input['country'] ?? null;
+                $country = $region->country;
+            }
+        } elseif ($country) {
+            $region = Region::query()->active()
+                ->where('country_id', $country->id)
+                ->where('name', (string) ($input['region'] ?? ''))
+                ->first();
+
+            if ($region) {
+                $input['region'] = $region->name;
+                $input['region_id'] = $region->id;
             }
         }
 
@@ -61,15 +81,76 @@ class RegistrationGeography
 
         if ($county) {
             $input['county'] = $county->name;
+            $input['county_id'] = $county->id;
+        } elseif ($country && $region) {
+            $county = County::query()->active()
+                ->where('country_id', $country->id)
+                ->where('region_id', $region->id)
+                ->where('name', (string) ($input['county'] ?? ''))
+                ->first();
+
+            if ($county) {
+                $input['county'] = $county->name;
+                $input['county_id'] = $county->id;
+            }
         }
 
         $denomination = $this->denomination($input['denomination_id'] ?? null);
 
         if ($denomination) {
             $input['denomination'] = $denomination->name;
+            $input['denomination_id'] = $denomination->id;
+        } else {
+            $denomination = Denomination::query()->active()->where('name', (string) ($input['denomination'] ?? ''))->first();
+
+            if ($denomination) {
+                $input['denomination'] = $denomination->name;
+                $input['denomination_id'] = $denomination->id;
+            }
         }
 
         return $input;
+    }
+
+    /**
+     * Catalogue-backed rules when geography rows exist. Empty catalogues keep the original string fields.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public function registrationRules(array $input): array
+    {
+        if (! Country::query()->active()->exists()) {
+            return [
+                'denomination' => ['required', 'string', 'max:120'],
+                'country' => ['required', 'string', 'max:80'],
+                'county' => ['required', 'string', 'max:80'],
+                'region' => ['required', 'string', 'max:80'],
+                'country_id' => ['nullable', 'integer'],
+                'county_id' => ['nullable', 'integer'],
+                'region_id' => ['nullable', 'integer'],
+                'denomination_id' => ['nullable', 'integer'],
+            ];
+        }
+
+        $countryId = Country::query()->active()->where('name', (string) ($input['country'] ?? ''))->value('id');
+        $regionId = $countryId
+            ? Region::query()->active()->where('country_id', $countryId)->where('name', (string) ($input['region'] ?? ''))->value('id')
+            : null;
+        $denominationRule = Denomination::query()->active()->exists()
+            ? ['required', 'string', 'max:120', Rule::exists('denominations', 'name')->where(fn ($query) => $query->where('is_active', true))]
+            : ['required', 'string', 'max:120'];
+
+        return [
+            'denomination' => $denominationRule,
+            'country' => ['required', 'string', 'max:80', Rule::exists('countries', 'name')->where(fn ($query) => $query->where('is_active', true))],
+            'region' => ['required', 'string', 'max:80', Rule::exists('regions', 'name')->where(fn ($query) => $query->where('is_active', true)->where('country_id', $countryId ?? 0))],
+            'county' => ['required', 'string', 'max:80', Rule::exists('counties', 'name')->where(fn ($query) => $query->where('is_active', true)->where('country_id', $countryId ?? 0)->where('region_id', $regionId ?? 0))],
+            'country_id' => ['nullable', 'integer', Rule::exists('countries', 'id')->where(fn ($query) => $query->where('is_active', true))],
+            'region_id' => ['nullable', 'integer', Rule::exists('regions', 'id')->where(fn ($query) => $query->where('is_active', true)->where('country_id', $countryId ?? 0))],
+            'county_id' => ['nullable', 'integer', Rule::exists('counties', 'id')->where(fn ($query) => $query->where('is_active', true)->where('country_id', $countryId ?? 0)->where('region_id', $regionId ?? 0))],
+            'denomination_id' => ['nullable', 'integer', Rule::exists('denominations', 'id')->where(fn ($query) => $query->where('is_active', true))],
+        ];
     }
 
     public function regionIdFor(?string $countryName, ?string $regionName): ?int

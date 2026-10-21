@@ -24,9 +24,6 @@
             @foreach ($denominations as $denomination)
                 <option value="{{ $denomination->name }}" @selected($denominationValue === $denomination->name)>{{ $denomination->name }}</option>
             @endforeach
-            @if ($denominationValue && $denominations->where('name', $denominationValue)->isEmpty())
-                <option value="{{ $denominationValue }}" selected>{{ $denominationValue }}</option>
-            @endif
         </x-ui.select>
     @else
         <x-ui.input :label="__('Denomination / church family')" name="denomination" :value="$denominationValue" required maxlength="120" :placeholder="__('e.g. Pentecostal')" />
@@ -39,27 +36,18 @@
         @foreach ($countries as $country)
             <option value="{{ $country->name }}" data-id="{{ $country->id }}" @selected($countryValue === $country->name)>{{ $country->name }}</option>
         @endforeach
-        @if ($countryValue && $countries->where('name', $countryValue)->isEmpty())
-            <option value="{{ $countryValue }}" selected>{{ $countryValue }}</option>
-        @endif
     </x-ui.select>
     <x-ui.select :label="__('Region')" name="region" data-geo="region" :required="$regionRequired">
         <option value="">{{ __('Select a region') }}</option>
         @foreach ($regions as $region)
             <option value="{{ $region->name }}" data-id="{{ $region->id }}" data-country="{{ $region->country_id }}" @selected($regionValue === $region->name)>{{ $region->name }}</option>
         @endforeach
-        @if ($regionValue && $regions->where('name', $regionValue)->isEmpty())
-            <option value="{{ $regionValue }}" selected>{{ $regionValue }}</option>
-        @endif
     </x-ui.select>
     <x-ui.select :label="__('County')" name="county" data-geo="county" :required="$countyRequired">
         <option value="">{{ __('Select a county') }}</option>
         @foreach ($counties as $county)
             <option value="{{ $county->name }}" data-country="{{ $county->country_id }}" data-region="{{ $county->region_id }}" @selected($countyValue === $county->name)>{{ $county->name }}</option>
         @endforeach
-        @if ($countyValue && $counties->where('name', $countyValue)->isEmpty())
-            <option value="{{ $countyValue }}" selected>{{ $countyValue }}</option>
-        @endif
     </x-ui.select>
 @else
     <x-ui.input :label="__('Country')" name="country" :value="$countryValue ?: __('Kenya')" :required="$countryRequired" maxlength="80" />
