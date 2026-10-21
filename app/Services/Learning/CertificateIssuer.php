@@ -4,6 +4,7 @@ namespace App\Services\Learning;
 
 use App\Models\Learning\Certificate;
 use App\Models\Learning\Enrollment;
+use App\Notifications\Comic\ComicNotifier;
 use App\Support\Learning\LearningCentre;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
@@ -45,7 +46,20 @@ class CertificateIssuer
 
         $this->storePdf($certificate);
 
-        return $certificate->refresh();
+        $certificate = $certificate->refresh();
+
+        app(ComicNotifier::class)->certification(
+            $enrollment->user,
+            __('Certificate issued'),
+            __('Your certificate for :course is ready.', ['course' => $certificate->course_title]),
+            route('learning.certificates.show', $certificate),
+            [
+                'course' => $certificate->course_title,
+                'certificate_number' => $certificate->certificate_number,
+            ],
+        );
+
+        return $certificate;
     }
 
     public function storePdf(Certificate $certificate): Certificate

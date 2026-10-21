@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Learning\Course;
 use App\Models\Learning\Enrollment;
 use App\Models\User;
+use App\Notifications\Comic\ComicNotifier;
 use App\Support\Learning\LearningAccess;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -50,9 +51,19 @@ class EnrollmentController extends Controller
             ],
         );
 
+        if ($enrollment->wasRecentlyCreated) {
+            app(ComicNotifier::class)->trainingRegistration(
+                $user,
+                __('Training registration'),
+                __('You are registered for :course.', ['course' => $course->title]),
+                route('learning.learn', $enrollment),
+                ['course' => $course->title],
+            );
+        }
+
         $message = $enrollment->wasRecentlyCreated
-            ? 'You are registered for '.$course->title.'.'
-            : 'You are already registered for this course.';
+            ? __('You are registered for :course.', ['course' => $course->title])
+            : __('You are already registered for this course.');
 
         return redirect()
             ->route('learning.learn', $enrollment)

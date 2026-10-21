@@ -4,6 +4,7 @@
     @auth
         <a class="text-muted-foreground hover:text-primary" href="{{ route('learning.my') }}">My learning</a>
         <a class="text-muted-foreground hover:text-primary" href="{{ route('learning.certificates.index') }}">Certificates</a>
+        <a class="text-muted-foreground hover:text-primary" href="{{ route('comic.notifications.index') }}">{{ __('Notifications') }}</a>
         @if (\App\Support\Learning\LearningAccess::canManage(auth()->user()))
             <a class="text-muted-foreground hover:text-primary" href="{{ route('learning.admin.courses.index') }}">Manage courses</a>
             <a class="text-muted-foreground hover:text-primary" href="{{ route('learning.admin.trainers.index') }}">Trainers</a>

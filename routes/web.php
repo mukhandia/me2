@@ -15,8 +15,8 @@ use App\Http\Controllers\Portal\AdminNewsPostController;
 use App\Http\Controllers\Portal\AdminReportController;
 use App\Http\Controllers\Portal\AdminVolunteerController;
 use App\Http\Controllers\Portal\BeneficiaryPortalController;
-use App\Http\Controllers\Portal\ChurchPortalController;
 use App\Http\Controllers\Portal\ChildPhotoDownloadController;
+use App\Http\Controllers\Portal\ChurchPortalController;
 use App\Http\Controllers\Portal\DocumentDownloadController;
 use App\Http\Controllers\Portal\DonorDashboardController;
 use App\Http\Controllers\Portal\Intake\IntakeController;
@@ -220,3 +220,4 @@ Route::middleware(['auth.private', 'role:sponsor'])->group(function () {
 
 require __DIR__.'/comic.php';
 require __DIR__.'/learning.php';
+require __DIR__.'/notifications.php';

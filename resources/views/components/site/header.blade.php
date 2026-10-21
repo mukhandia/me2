@@ -76,6 +76,7 @@ $nav = [
                 @endforeach
             </nav>
 
+            <x-notifications.bell />
             <a
                 href="{{ route('give') }}"
                 class="hidden min-h-9 items-center rounded-full bg-accent px-5 text-sm font-medium text-accent-foreground shadow-soft transition-transform hover:-translate-y-0.5 sm:inline-flex"

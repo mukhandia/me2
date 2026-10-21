@@ -117,6 +117,7 @@
                         </div>
                     </div>
                     <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+                        <x-notifications.bell />
                         <span class="flex min-w-0 items-center gap-2 sm:gap-3">
                             <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 font-display text-sm text-primary sm:size-11 sm:text-base">
                                 {{ mb_substr($userName, 0, 1) }}
