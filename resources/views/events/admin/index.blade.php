@@ -10,7 +10,7 @@
         <ul class="mt-8 space-y-4">
             @foreach ($events as $event)
                 <li class="rounded-2xl border border-border p-5">
-                    <p class="text-sm text-primary">{{ $event->type->label() }} · {{ $event->status->label() }}</p>
+                    <p class="text-sm text-primary">{{ $event->layer->label() }} · {{ $event->type->label() }} · {{ $event->status->label() }}</p>
                     <h2 class="text-xl font-semibold">{{ $event->title }}</h2>
                     <p class="mt-1 text-sm text-muted-foreground">{{ $event->starts_at?->format('d M Y H:i') }}</p>
                     <div class="mt-3 flex gap-4 text-sm">

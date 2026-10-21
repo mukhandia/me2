@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Mentorship\Matching\ExpertMatcher;
 use App\Mentorship\Models\ExpertExpertise;
 use App\Mentorship\Models\ExpertProfile;
+use App\Mentorship\Models\MentorshipSession;
 use App\Mentorship\Models\SupportRequest;
 use App\Mentorship\Support\SupportRoles;
 use App\Models\User;
@@ -115,7 +116,38 @@ class MentorshipController extends Controller
             'groups' => StructureNav::groups($user, 'mentorship'),
             'supportRequest' => $supportRequest,
             'canAssign' => $this->canAssign($user),
+            'canSchedule' => $this->canSchedule($user, $supportRequest),
+            'sessions' => $supportRequest->sessions()->get(),
         ]);
+    }
+
+    public function storeSession(Request $request, SupportRequest $supportRequest): RedirectResponse
+    {
+        $user = $this->authenticatedUser();
+
+        if (! $this->canSchedule($user, $supportRequest)) {
+            abort(404);
+        }
+
+        $data = $request->validate([
+            'title' => ['nullable', 'string', 'max:180'],
+            'starts_at' => ['required', 'date'],
+            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
+            'location' => ['nullable', 'string', 'max:180'],
+            'notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        MentorshipSession::query()->create([
+            'support_request_id' => $supportRequest->id,
+            'title' => $data['title'] ?? null,
+            'starts_at' => $data['starts_at'],
+            'ends_at' => $data['ends_at'] ?? null,
+            'location' => $data['location'] ?? $supportRequest->location,
+            'notes' => $data['notes'] ?? null,
+            'created_by' => $user->id,
+        ]);
+
+        return back()->with('status', __('Mentorship session saved.'));
     }
 
     public function assign(Request $request, SupportRequest $supportRequest, ExpertMatcher $matcher): RedirectResponse
@@ -229,5 +261,17 @@ class MentorshipController extends Controller
     private function canView(User $user, SupportRequest $supportRequest): bool
     {
         return $this->canAssign($user) || $supportRequest->church_id === $user->churchProfile?->id;
+    }
+
+    private function canSchedule(User $user, SupportRequest $supportRequest): bool
+    {
+        if ($this->canView($user, $supportRequest)) {
+            return true;
+        }
+
+        $supportRequest->loadMissing('assignee');
+
+        return (int) $supportRequest->user_id === (int) $user->id
+            || (int) ($supportRequest->assignee?->user_id ?? 0) === (int) $user->id;
     }
 }

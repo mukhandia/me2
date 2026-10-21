@@ -52,6 +52,11 @@ class SupportRequest extends Model
         return $this->hasMany(SupportMatchSuggestion::class)->orderBy('rank');
     }
 
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(MentorshipSession::class)->orderBy('starts_at');
+    }
+
     public function areaLabel(): string
     {
         return config('mentorship.areas.'.$this->area, $this->area);

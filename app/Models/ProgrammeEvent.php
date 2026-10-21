@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Events\CalendarLayer;
 use App\Enums\Events\ProgrammeEventStatus;
 use App\Enums\Events\ProgrammeEventType;
 use App\Geography\Models\Hub;
@@ -30,10 +31,18 @@ use Illuminate\Support\Str;
     'hub_calendar_entry_id',
     'status',
     'created_by',
+    'layer',
+    'church_id',
+    'is_public',
 ])]
 class ProgrammeEvent extends Model
 {
     protected $table = 'programme_events';
+
+    protected $attributes = [
+        'layer' => 'comic',
+        'is_public' => true,
+    ];
 
     /**
      * @return array<string, string>
@@ -43,6 +52,8 @@ class ProgrammeEvent extends Model
         return [
             'type' => ProgrammeEventType::class,
             'status' => ProgrammeEventStatus::class,
+            'layer' => CalendarLayer::class,
+            'is_public' => 'boolean',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
         ];
@@ -51,6 +62,11 @@ class ProgrammeEvent extends Model
     public function hub(): BelongsTo
     {
         return $this->belongsTo(Hub::class);
+    }
+
+    public function church(): BelongsTo
+    {
+        return $this->belongsTo(Church::class);
     }
 
     public function course(): BelongsTo

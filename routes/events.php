@@ -5,10 +5,17 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('events')->name('events.')->group(function () {
     Route::get('/', [ProgrammeEventController::class, 'index'])->name('index');
+    Route::get('/calendar.ics', [ProgrammeEventController::class, 'export'])->name('export');
     Route::get('/hub-events/{hubEvent}', [ProgrammeEventController::class, 'showHubEvent'])->name('hub-event');
     Route::get('/hub-calendar/{entry}', [ProgrammeEventController::class, 'showHubCalendar'])->name('hub-calendar');
 
     Route::middleware('auth.private')->group(function () {
+        Route::get('/mentorship/{session}', [ProgrammeEventController::class, 'showSession'])->name('mentorship');
+        Route::get('/church/create', [ProgrammeEventController::class, 'createChurch'])->name('church.create');
+        Route::post('/church', [ProgrammeEventController::class, 'storeChurch'])->name('church.store');
+        Route::get('/church/{event}/edit', [ProgrammeEventController::class, 'editChurch'])->name('church.edit');
+        Route::put('/church/{event}', [ProgrammeEventController::class, 'updateChurch'])->name('church.update');
+
         Route::post('/hub-events/{hubEvent}/register', [ProgrammeEventController::class, 'registerHubEvent'])->name('hub-event.register');
         Route::post('/hub-calendar/{entry}/register', [ProgrammeEventController::class, 'registerHubCalendar'])->name('hub-calendar.register');
 

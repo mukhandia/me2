@@ -16,6 +16,21 @@
                     @endforeach
                 </select>
             </label>
+            <label class="text-sm font-medium">{{ __('Layer') }}
+                <select name="layer" class="mt-2 min-h-11 w-full rounded-xl border border-border px-4">
+                    @foreach ($layers as $layer)
+                        <option value="{{ $layer->value }}" @selected(old('layer', $event->layer?->value) === $layer->value)>{{ $layer->label() }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label class="text-sm font-medium">{{ __('Church') }}
+                <select name="church_id" class="mt-2 min-h-11 w-full rounded-xl border border-border px-4">
+                    <option value="">{{ __('None') }}</option>
+                    @foreach ($churches as $church)
+                        <option value="{{ $church->id }}" @selected((string) old('church_id', $event->church_id) === (string) $church->id)>{{ $church->name }}</option>
+                    @endforeach
+                </select>
+            </label>
             <label class="text-sm font-medium">{{ __('Status') }}
                 <select name="status" class="mt-2 min-h-11 w-full rounded-xl border border-border px-4">
                     @foreach ($statuses as $status)
