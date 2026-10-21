@@ -28,7 +28,7 @@ test('comic home includes required CoMiC sections and primary actions', function
         ->assertSee('Access Resources', false)
         ->assertSee(route('resources.index', absolute: false), false)
         ->assertSee('Partner with CoMiC', false)
-        ->assertSee(route('partner', absolute: false), false)
+        ->assertSee(route('comic.partner', absolute: false), false)
         ->assertSee('Request Support', false)
         ->assertSee(route('mentorship.index', absolute: false), false)
         ->assertSee('Become a Mentor', false)

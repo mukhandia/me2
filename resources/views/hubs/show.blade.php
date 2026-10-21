@@ -206,7 +206,7 @@
         </x-ui.card>
     </div>
 
-    <x-ui.card title="Resources">
+    <x-ui.card :title="__('Library resources')">
         <ul class="space-y-2 text-sm">
             @forelse ($hub->libraryResources as $resource)
                 <li>

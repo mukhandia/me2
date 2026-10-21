@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             NotificationTemplateSeeder::class,
             LearningCentreSeeder::class,
             FoundationLearningSeeder::class,
+            AccelerationSeeder::class,
         ]);
     }
 }

@@ -70,6 +70,14 @@ final class ComicPermission
 
     public const MENTORSHIP_MANAGE = 'mentorship.manage';
 
+    public const NETWORK_MANAGE = 'network.manage';
+
+    public const PARTNERSHIPS_MANAGE = 'partnerships.manage';
+
+    public const CASE_STUDIES_MANAGE = 'case_studies.manage';
+
+    public const ACCELERATION_MANAGE = 'acceleration.manage';
+
     public const ENGAGEMENTS_MANAGE = 'engagements.manage';
 
     public const HUBS_VIEW = 'hubs.view';

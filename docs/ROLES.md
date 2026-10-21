@@ -57,7 +57,7 @@ Assessments and journey: `assessments.view`, `assessments.manage`, `assessments.
 
 Learning: `training.view`, `training.manage`, `training.access`, `courses.view`, `courses.manage`, `certifications.view`, `certifications.issue`, `assignments.view`, `participants.manage`
 
-Resources, mentorship, and geography: `resources.view`, `resources.manage`, `toolkit.view`, `toolkit.manage`, `mentorship.view`, `mentorship.manage`, `engagements.manage`, `hubs.view`, `hubs.manage`, `geography.view`, `geography.manage`
+Resources, mentorship, and geography: `resources.view`, `resources.manage`, `toolkit.view`, `toolkit.manage`, `mentorship.view`, `mentorship.manage`, `network.manage`, `partnerships.manage`, `case_studies.manage`, `acceleration.manage`, `engagements.manage`, `hubs.view`, `hubs.manage`, `geography.view`, `geography.manage`
 
 Projects and content: `projects.view`, `projects.manage`, `projects.participate`, `content.view`, `content.draft`, `content.manage`, `ai.use`, `crisis.view`, `crisis.manage`
 

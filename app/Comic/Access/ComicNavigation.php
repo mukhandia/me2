@@ -65,6 +65,42 @@ class ComicNavigation
             ];
         }
 
+        if ($user->can(ComicPermission::NETWORK_MANAGE)) {
+            $items[] = [
+                'label' => __('Network applications'),
+                'icon' => 'users',
+                'href' => route('comic.network.index'),
+                'active' => $active === 'network',
+            ];
+        }
+
+        if ($user->can(ComicPermission::PARTNERSHIPS_MANAGE)) {
+            $items[] = [
+                'label' => __('Partnerships'),
+                'icon' => 'handshake',
+                'href' => route('comic.partnerships.index'),
+                'active' => $active === 'partnerships',
+            ];
+        }
+
+        if ($user->can(ComicPermission::CASE_STUDIES_MANAGE)) {
+            $items[] = [
+                'label' => __('Case studies'),
+                'icon' => 'file-text',
+                'href' => route('comic.case-studies.manage'),
+                'active' => $active === 'case-studies',
+            ];
+        }
+
+        if ($user->can(ComicPermission::ACCELERATION_MANAGE)) {
+            $items[] = [
+                'label' => __('Acceleration'),
+                'icon' => 'sparkles',
+                'href' => route('comic.acceleration.manage'),
+                'active' => $active === 'acceleration',
+            ];
+        }
+
         if ($user->can(ComicPermission::ROLES_ASSIGN)) {
             $items[] = [
                 'label' => 'Roles',

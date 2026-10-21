@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Geography\Support\ChurchPlacementSync;
+use App\Geography\Support\RegistrationGeography;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterChurchRequest;
 use App\Services\Auth\ChurchAccountService;
@@ -12,10 +14,11 @@ use Illuminate\View\View;
 
 class ChurchRegistrationController extends Controller
 {
-    public function create(): View
+    public function create(RegistrationGeography $geography): View
     {
         return view('pages.portal.register-church', [
             'channelLabels' => RegisterChurchRequest::communicationChannelLabels(),
+            ...$geography->lists(),
         ]);
     }
 
@@ -23,11 +26,16 @@ class ChurchRegistrationController extends Controller
         RegisterChurchRequest $request,
         ChurchAccountService $accounts,
         RecordsAuditLog $auditLog,
+        ChurchPlacementSync $placements,
     ): RedirectResponse {
         $user = $accounts->register([
             ...$request->churchAttributes(),
             'password' => $request->validated('password'),
         ]);
+
+        if ($user->churchProfile) {
+            $placements->sync($user->churchProfile);
+        }
 
         $auditLog->record($user, 'Registered church CoMiC profile');
 

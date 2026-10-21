@@ -1,0 +1,68 @@
+<?php
+
+return [
+    [
+        'name' => 'Artificial intelligence',
+        'slug' => 'artificial-intelligence',
+        'summary' => 'Use AI as an assistant for church communication, with a person still responsible for theology, accuracy, and consent.',
+        'technologies' => [
+            ['Content development', 'Draft outlines, captions, and first versions that a communication lead reviews before anything is published.'],
+            ['Caption generation', 'Create captions for sermons and short videos, then check names, scripture references, and tone.'],
+            ['Translation', 'Prepare a first translation into another language and have a fluent reviewer approve it.'],
+            ['Transcription', 'Turn sermon audio into a transcript that can be edited into notes, articles, or social posts.'],
+            ['Sermon summarization', 'Produce a short summary and discussion questions from a reviewed transcript.'],
+            ['Content repurposing', 'Turn one sermon or announcement into a post, a story, and a newsletter paragraph.'],
+            ['Social media planning', 'Suggest a weekly posting rhythm from the church calendar. A person still approves the plan.'],
+            ['Research assistance', 'Gather background on a community issue, then verify every claim before it is used publicly.'],
+            ['Communication analytics', 'Explain what reach and engagement numbers may mean, without treating the model as the measurement tool.'],
+            ['Design assistance', 'Propose simple layouts and image ideas that match the church voice.'],
+            ['Video production assistance', 'Suggest shot lists, titles, and edit points for a volunteer video team.'],
+        ],
+    ],
+    [
+        'name' => 'Digital media platforms',
+        'slug' => 'digital-media',
+        'summary' => 'Choose platforms the church can actually maintain, and say what each one is for.',
+        'technologies' => [
+            ['Facebook', 'Use a page for public notices, service times, and community invitations. Reply as the church, not as a private profile.'],
+            ['YouTube', 'Keep sermons and teaching in one channel with clear titles, dates, and descriptions.'],
+            ['Instagram', 'Share short visual stories of ministry. Avoid posting people without permission.'],
+            ['TikTok', 'Use only if a named volunteer can post consistently and the church has agreed the tone.'],
+            ['WhatsApp', 'Separate announcement groups from private pastoral conversations, and say who may add members.'],
+            ['Websites', 'Publish service information, beliefs, and a contact path that someone actually checks.'],
+            ['Podcasts', 'Start only when recording and publishing can continue after the first month.'],
+            ['Email newsletters', 'Send a regular update to people who asked to receive it, with a way to unsubscribe.'],
+            ['Other emerging platforms', 'Add a platform here when the church has an owner, a purpose, and a review rhythm.'],
+        ],
+    ],
+    [
+        'name' => 'Data analytics',
+        'slug' => 'data-analytics',
+        'summary' => 'Measure communication so the church can see what to repeat and what to stop.',
+        'technologies' => [
+            ['Reach', 'Record how many people had a chance to see a message, by platform.'],
+            ['Engagement', 'Note replies, shares, and attendance that followed a message.'],
+            ['Audience growth', 'Track followers, subscribers, and newsletter list size month by month.'],
+            ['Content performance', 'Compare which sermons, announcements, and campaigns were actually used.'],
+            ['Platform performance', 'See which channel carries the church message and which is idle.'],
+            ['Audience demographics', 'Use only demographic data the platform provides lawfully, and do not collect extra personal data for curiosity.'],
+            ['Website traffic', 'Watch which pages visitors open, especially service times and contact.'],
+            ['Campaign performance', 'Compare a campaign goal with the result: attendance, giving, volunteers, or replies.'],
+        ],
+    ],
+    [
+        'name' => 'Automation',
+        'slug' => 'automation',
+        'summary' => 'Automate reminders and distribution. Keep pastoral decisions and public statements with a person.',
+        'technologies' => [
+            ['Content scheduling', 'Queue approved posts so they go out when the team is not online.'],
+            ['Automated reminders', 'Remind volunteers of roster duties and training sessions they already accepted.'],
+            ['Email distribution', 'Send an approved newsletter to the subscribed list.'],
+            ['Registration workflows', 'Confirm training or event registration and store the list for the host.'],
+            ['Follow-up systems', 'Send a planned follow-up after an event, written in advance by the team.'],
+            ['Reporting', 'Assemble the same monthly numbers without retyping them.'],
+            ['Notifications', 'Alert the communication lead when a post is waiting for approval.'],
+            ['Digital archives', 'File sermons, artwork, and policies where the next volunteer can find them.'],
+        ],
+    ],
+];

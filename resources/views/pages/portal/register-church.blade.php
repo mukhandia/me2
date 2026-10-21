@@ -49,10 +49,13 @@
                             <div class="sm:col-span-2">
                                 <x-ui.input label="Church name" name="name" :value="old('name')" required maxlength="160" />
                             </div>
-                            <x-ui.input label="Denomination / church family" name="denomination" :value="old('denomination')" required maxlength="120" />
-                            <x-ui.input label="Country" name="country" :value="old('country', 'Kenya')" required maxlength="80" />
-                            <x-ui.input label="County" name="county" :value="old('county')" required maxlength="80" />
-                            <x-ui.input label="Region" name="region" :value="old('region')" required maxlength="80" />
+                            <x-geography.dependent-selects
+                                :countries="$countries"
+                                :regions="$regions"
+                                :counties="$counties"
+                                :denominations="$denominations"
+                                county-required
+                            />
                             <x-ui.input label="Town" name="town" :value="old('town')" required maxlength="80" />
                             <div class="sm:col-span-2">
                                 <x-ui.input label="Physical location" name="location" :value="old('location')" required maxlength="255" hint="Street, landmark, or full physical address" />
