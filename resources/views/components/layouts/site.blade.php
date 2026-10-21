@@ -32,6 +32,7 @@
 <body>
     <div class="flex min-h-dvh flex-col bg-background">
         <x-site.header />
+        <x-site.floating-language-switcher />
         <main id="main" class="flex-1">
             {{ $slot }}
         </main>
