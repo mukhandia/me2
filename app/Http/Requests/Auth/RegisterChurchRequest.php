@@ -32,10 +32,7 @@ class RegisterChurchRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:160'],
-            'denomination' => ['required', 'string', 'max:120'],
-            'country' => ['required', 'string', 'max:80'],
-            'county' => ['required', 'string', 'max:80'],
-            'region' => ['required', 'string', 'max:80'],
+            ...app(RegistrationGeography::class)->registrationRules($this->all()),
             'town' => ['required', 'string', 'max:80'],
             'location' => ['required', 'string', 'max:255'],
             'website' => ['nullable', 'url', 'max:255'],
@@ -51,10 +48,6 @@ class RegisterChurchRequest extends FormRequest
             'communication_team_size' => ['required', 'integer', 'min:0', 'max:500'],
             'communication_channels' => ['required', 'array'],
             'communication_channels.*' => ['boolean'],
-            'country_id' => ['nullable', 'integer'],
-            'county_id' => ['nullable', 'integer'],
-            'region_id' => ['nullable', 'integer'],
-            'denomination_id' => ['nullable', 'integer'],
             'password' => ['required', 'confirmed', Password::defaults()],
             ...$this->consentRules(),
         ];
@@ -68,6 +61,10 @@ class RegisterChurchRequest extends FormRequest
         return [
             'email.unique' => 'An account with this email already exists. Please sign in instead.',
             'location.required' => 'Please provide the church physical location.',
+            'country.exists' => __('Choose a country from the list.'),
+            'region.exists' => __('Choose a region in the selected country.'),
+            'county.exists' => __('Choose a county in the selected region.'),
+            'denomination.exists' => __('Choose a denomination from the list.'),
             ...$this->consentMessages(),
         ];
     }

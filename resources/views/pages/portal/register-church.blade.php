@@ -48,6 +48,9 @@
                             <div class="sm:col-span-2">
                                 <x-ui.input :label="__('Church name')" name="name" :value="old('name')" required maxlength="160" :placeholder="__('e.g. Grace Community Church')" />
                             </div>
+                            @if ($countries->isNotEmpty())
+                                <p class="text-sm text-muted-foreground sm:col-span-2">{{ __('Choose the country, region, and county from the geography list.') }}</p>
+                            @endif
                             <x-geography.dependent-selects
                                 :countries="$countries"
                                 :regions="$regions"

@@ -54,7 +54,7 @@ class ComicCallsToAction
 
     private static function assessmentHref(): string
     {
-        return route('portal.church.assessments.index');
+        return route('comic.assess');
     }
 
     private static function partnershipHref(): string
