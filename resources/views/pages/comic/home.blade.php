@@ -312,6 +312,16 @@ $interventionAreas = [
                                 <p class="mt-2 text-[0.95rem] leading-relaxed text-muted-foreground">{{ $item['body'] }}</p>
                             </div>
                         @endforeach
+                        @if (str_contains($level['heading'], 'FOUNDATION') && ($foundationCourses ?? collect())->isNotEmpty())
+                            <div>
+                                <h4 class="text-[0.95rem] font-medium text-foreground">{{ __('Foundation learning') }}:</h4>
+                                <ul class="mt-2 space-y-1 text-[0.95rem]">
+                                    @foreach ($foundationCourses as $course)
+                                        <li><a class="text-primary underline" href="{{ route('learning.courses.show', $course) }}">{{ $course->title }}</a></li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                     </div>
                 </x-site.panel>
             @endforeach

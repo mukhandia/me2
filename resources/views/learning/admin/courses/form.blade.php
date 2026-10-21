@@ -163,7 +163,7 @@
                                 <option value="{{ $type->value }}">{{ $type->label() }}</option>
                             @endforeach
                         </select>
-                        <input name="video_url" placeholder="Video URL" class="{{ $input }}">
+                        <input name="video_url" placeholder="{{ __('Video URL, leave blank for a placeholder') }}" class="{{ $input }}">
                         <textarea name="body" rows="3" placeholder="Lesson notes" class="{{ $input }} py-3"></textarea>
                         <input type="hidden" name="is_required" value="0">
                         <label class="text-sm"><input type="checkbox" name="is_required" value="1" checked> Required</label>

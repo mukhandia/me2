@@ -56,8 +56,10 @@
                         </div>
                     @elseif ($lesson->video_url)
                         <video class="mt-6 w-full rounded-xl" controls src="{{ $lesson->video_url }}">
-                            <a href="{{ $lesson->video_url }}">Watch the lesson video</a>
+                            <a href="{{ $lesson->video_url }}">{{ __('Watch the lesson video') }}</a>
                         </video>
+                    @elseif ($lesson->type === \App\Enums\Learning\LessonType::Video)
+                        <p class="mt-6 rounded-xl border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">{{ __('Video placeholder. An administrator can add a video URL for this lesson.') }}</p>
                     @endif
 
                     @if ($lesson->body)
@@ -73,6 +75,7 @@
                         </ul>
                     @endif
 
+                    <p class="mt-6"><a class="text-primary" href="{{ route('feedback.courses.create', $enrollment->course) }}">{{ __('Give feedback on this course') }}</a></p>
                     <form class="mt-8" method="POST" action="{{ route('learning.lessons.complete', [$enrollment, $lesson]) }}">
                         @csrf
                         <x-site.action-button>Mark lesson complete</x-site.action-button>

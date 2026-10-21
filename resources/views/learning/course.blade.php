@@ -26,7 +26,13 @@
                 <h2 class="text-xl font-semibold">Lessons</h2>
                 <ul class="mt-4 space-y-2 text-sm">
                     @forelse ($course->lessons as $lesson)
-                        <li>{{ $lesson->title }} · {{ $lesson->type->label() }} @if ($lesson->is_required) · Required @endif</li>
+                        <li>
+                            {{ $lesson->title }} · {{ $lesson->type->label() }}
+                            @if ($lesson->is_required) · {{ __('Required') }} @endif
+                            @if ($lesson->type === \App\Enums\Learning\LessonType::Video && blank($lesson->video_url))
+                                · {{ __('Video placeholder') }}
+                            @endif
+                        </li>
                     @empty
                         <li>Lessons will be published shortly.</li>
                     @endforelse

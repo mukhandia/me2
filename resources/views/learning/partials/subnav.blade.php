@@ -1,5 +1,6 @@
 <nav class="mb-8 flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Learning centre">
     <a class="font-medium text-primary" href="{{ route('learning.catalogue') }}">Catalogue</a>
+    <a class="text-muted-foreground hover:text-primary" href="{{ route('events.index') }}">{{ __('Calendar') }}</a>
     <a class="text-muted-foreground hover:text-primary" href="{{ route('learning.verify') }}">Verify certificate</a>
     @auth
         <a class="text-muted-foreground hover:text-primary" href="{{ route('learning.my') }}">My learning</a>
