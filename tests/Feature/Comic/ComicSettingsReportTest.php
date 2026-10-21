@@ -5,17 +5,25 @@ use App\Comic\Access\ComicRole;
 use App\Comic\Access\ComicScopeLink;
 use App\Comic\Reporting\ComicReport;
 use App\Comic\Reporting\ReportLevel;
+use App\Enums\ComicInfrastructureStatus;
+use App\Enums\UserRole;
 use App\Geography\Models\Hub;
 use App\Geography\Models\Region;
 use App\Models\Church;
+use App\Models\ComicAssessment;
+use App\Models\ComicInfraArea;
+use App\Models\ComicInfraRating;
+use App\Models\ComicSkillArea;
+use App\Models\ComicSkillRating;
+use App\Models\ComicTeamMember;
+use App\Models\ComicTeamRole;
+use App\Models\ComicTechAssessment;
 use App\Models\Learning\Course;
 use App\Models\User;
 use Database\Seeders\ComicAccessSeeder;
 use Database\Seeders\GeographySeeder;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use ZipArchive;
 
 uses(RefreshDatabase::class);
@@ -49,7 +57,8 @@ test('an administrator can edit role permissions content and report settings', f
         ->assertSee('CoMiC Settings')
         ->assertSee('Programme stages')
         ->assertSee('Notification templates')
-        ->assertSee('Not available yet');
+        ->assertSee(route('portal.admin.comic.journey.stages.index'), false)
+        ->assertSee(route('comic.notifications.templates'), false);
 
     $this->actingAs($participant)->get(route('comic.settings'))->assertNotFound();
 
@@ -76,7 +85,7 @@ test('an administrator can edit role permissions content and report settings', f
         ])
         ->assertRedirect(route('comic.settings.roles'));
 
-    $editor = User::factory()->role(\App\Enums\UserRole::PartnerOrganization)->create();
+    $editor = User::factory()->role(UserRole::PartnerOrganization)->create();
     $this->actingAs($administrator)
         ->post(route('comic.roles.store'), [
             'user_id' => $editor->id,
@@ -191,25 +200,59 @@ test('programme reports group learning programmes separately and excel is a real
         ->and($sheet)->not->toContain('Alpha Chapel');
 });
 
-test('the administrator dashboard aggregates a maturity index when that table exists', function () {
+test('the administrator dashboard aggregates technology capacity maturity teams and infrastructure', function () {
     $church = comicChurch('Mature Chapel');
     $administrator = comicRoleUser(ComicRole::ComicAdministrator);
+    $area = ComicInfraArea::query()->where('is_active', true)->firstOrFail();
+    $role = ComicTeamRole::query()->where('is_active', true)->firstOrFail();
 
-    Schema::create('comic_maturity_indices', function (Blueprint $table) {
-        $table->id();
-        $table->unsignedBigInteger('church_id');
-        $table->string('stage');
-    });
-
-    DB::table('comic_maturity_indices')->insert([
+    ComicTechAssessment::query()->create([
         'church_id' => $church->id,
-        'stage' => 'Strategic',
+        'status' => 'completed',
+        'overall_score' => 4.6,
+        'completed_at' => now(),
+    ]);
+
+    ComicAssessment::query()->create([
+        'church_id' => $church->id,
+        'user_id' => $administrator->id,
+        'status' => 'completed',
+        'overall_score' => 3.2,
+        'completed_at' => now(),
+        'report' => ['overall' => 3.2, 'levels' => [], 'max_scale' => 5],
+    ]);
+
+    ComicInfraRating::query()->create([
+        'church_id' => $church->id,
+        'comic_infra_area_id' => $area->id,
+        'status' => ComicInfrastructureStatus::Existing,
+    ]);
+
+    $member = ComicTeamMember::query()->create([
+        'church_id' => $church->id,
+        'comic_team_role_id' => $role->id,
+        'name' => 'Amina Otieno',
+        'is_active' => true,
+    ]);
+    $skill = ComicSkillArea::query()->where('is_active', true)->firstOrFail();
+    ComicSkillRating::query()->create([
+        'comic_team_member_id' => $member->id,
+        'comic_skill_area_id' => $skill->id,
+        'score' => 5,
     ]);
 
     $this->actingAs($administrator)
         ->get(route('comic.admin.dashboard'))
         ->assertOk()
+        ->assertSee('Technology adoption')
+        ->assertSee('4.6 / 5')
+        ->assertSee('Communication capacity trends')
+        ->assertSee('3.2 / 5')
         ->assertSee('Maturity distribution')
-        ->assertSee('Strategic')
+        ->assertSee('Multiplying')
+        ->assertSee('Infrastructure grid')
+        ->assertSee('Existing')
+        ->assertSee('Communication teams')
+        ->assertDontSee('Amina Otieno')
         ->assertDontSee($administrator->email);
 });

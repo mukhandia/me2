@@ -7,6 +7,7 @@ use App\Comic\Access\ComicPermission;
 use App\Comic\Access\ComicRole;
 use App\Comic\Content\ComicCopy;
 use App\Comic\Reporting\ReportLevel;
+use App\Comic\Reporting\ReportSettings;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -201,7 +202,7 @@ class ComicSettingsController extends Controller
     {
         $user = $this->authenticatedUser();
         $levels = array_map(function (ReportLevel $level) {
-            $settings = \App\Comic\Reporting\ReportSettings::for($level);
+            $settings = ReportSettings::for($level);
 
             return [
                 'value' => $level->value,
@@ -258,6 +259,7 @@ class ComicSettingsController extends Controller
                     'comic.programme-stages.index',
                     'portal.admin.comic.stages.index',
                     'portal.admin.comic.programme-stages.index',
+                    'portal.admin.comic.journey.stages.index',
                 ]),
                 'detail' => __('Programme stages are configured in their own module.'),
             ],
@@ -267,6 +269,7 @@ class ComicSettingsController extends Controller
                     'comic.notification-templates.index',
                     'portal.admin.comic.notifications.index',
                     'portal.admin.notification-templates.index',
+                    'comic.notifications.templates',
                 ]),
                 'detail' => __('Notification templates are configured in their own module.'),
             ],

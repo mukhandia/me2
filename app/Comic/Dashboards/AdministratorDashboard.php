@@ -5,12 +5,16 @@ namespace App\Comic\Dashboards;
 use App\Comic\Access\ComicScope;
 use App\Comic\ComicMaturityIndex;
 use App\Enums\ComicAssessmentStatus;
+use App\Enums\ComicInfrastructureStatus;
+use App\Enums\ComicTechAssessmentStatus;
 use App\Geography\Models\ChurchPlacement;
 use App\Geography\Models\Region;
 use App\Models\Church;
 use App\Models\ComicAssessment;
 use App\Models\ComicAssessmentScore;
 use App\Models\ComicCategory;
+use App\Models\ComicInfraRating;
+use App\Models\ComicTechAssessment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -61,13 +65,45 @@ class AdministratorDashboard
             return new Widget('maturity_index', __('CoMiC Maturity Index'), 'unavailable', detail: __('The maturity index is not available yet.'));
         }
 
+        $scored = $this->scoredMaturity($churchIds);
+
+        if ($scored === []) {
+            return new Widget('maturity_index', __('CoMiC Maturity Index'), 'empty', detail: __('Not enough maturity data in scope yet.'));
+        }
+
+        $scores = array_column($scored, 'score');
+        $stages = [];
+
+        foreach ($scored as $row) {
+            $stages[$row['stage']] = ($stages[$row['stage']] ?? 0) + 1;
+        }
+
+        $series = collect($stages)->map(fn ($count, $stage) => ['label' => $stage, 'value' => $count])->values()->all();
+        $average = array_sum($scores) / count($scores);
+
+        return new Widget(
+            'maturity_index',
+            __('CoMiC Maturity Index'),
+            'ready',
+            number_format($average, 1).' / 5',
+            count($scores).' '.__('churches scored'),
+            (int) round(($average / 5) * 100),
+            $series,
+        );
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     * @return list<array{stage: string, score: float}>
+     */
+    private function scoredMaturity(?array $churchIds): array
+    {
         $ids = $churchIds === null
             ? Church::query()->pluck('id')->map(fn ($id) => (int) $id)->all()
             : $churchIds;
 
         $index = app(ComicMaturityIndex::class);
-        $scores = [];
-        $stages = [];
+        $rows = [];
 
         foreach (Church::query()->whereIn('id', $ids === [] ? [0] : $ids)->get() as $church) {
             $result = $index->forChurch($church);
@@ -76,25 +112,13 @@ class AdministratorDashboard
                 continue;
             }
 
-            $scores[] = (float) $result['score'];
-            $stages[$result['stage']] = ($stages[$result['stage']] ?? 0) + 1;
+            $rows[] = [
+                'stage' => (string) $result['stage'],
+                'score' => (float) $result['score'],
+            ];
         }
 
-        if ($scores === []) {
-            return new Widget('maturity_index', __('CoMiC Maturity Index'), 'empty', detail: __('Not enough maturity data in scope yet.'));
-        }
-
-        $series = collect($stages)->map(fn ($count, $stage) => ['label' => $stage, 'value' => $count])->values()->all();
-
-        return new Widget(
-            'maturity_index',
-            __('CoMiC Maturity Index'),
-            'ready',
-            number_format(array_sum($scores) / count($scores), 1).' / 5',
-            count($scores).' '.__('churches scored'),
-            (int) round((array_sum($scores) / count($scores) / 5) * 100),
-            $series,
-        );
+        return $rows;
     }
 
     /**
@@ -365,15 +389,41 @@ class AdministratorDashboard
      */
     private function technologyAdoption(?array $churchIds): Widget
     {
+        if (Schema::hasTable('comic_tech_assessments')) {
+            $query = ComicTechAssessment::query()
+                ->where('status', ComicTechAssessmentStatus::Completed)
+                ->whereNotNull('overall_score');
+
+            if ($churchIds !== null) {
+                $query->whereIn('church_id', $churchIds === [] ? [0] : $churchIds);
+            }
+
+            $rows = $query->get(['church_id', 'overall_score']);
+
+            if ($rows->isNotEmpty()) {
+                $score = (float) $rows->avg('overall_score');
+                $churches = $rows->pluck('church_id')->unique()->count();
+
+                return new Widget(
+                    'technology_adoption',
+                    __('Technology adoption'),
+                    'ready',
+                    number_format($score, 1).' / 5',
+                    $churches.' '.__('churches with a technology assessment'),
+                    (int) round(($score / 5) * 100),
+                );
+            }
+        }
+
         if (! Schema::hasTable('comic_assessment_scores') || ! Schema::hasTable('comic_categories')) {
-            return new Widget('technology_adoption', 'Technology adoption', 'unavailable', detail: 'Assessment scores are not available yet.');
+            return new Widget('technology_adoption', __('Technology adoption'), 'unavailable', detail: __('Assessment scores are not available yet.'));
         }
 
         $slugs = ComicCategory::query()->where('is_technology_readiness', true)->pluck('slug');
         $assessmentIds = $this->assessments($churchIds)->where('status', ComicAssessmentStatus::Completed->value)->pluck('id');
 
         if ($slugs->isEmpty() || $assessmentIds->isEmpty()) {
-            return new Widget('technology_adoption', 'Technology adoption', 'empty', detail: 'No technology readiness scores yet.');
+            return new Widget('technology_adoption', __('Technology adoption'), 'empty', detail: __('No technology readiness scores yet.'));
         }
 
         $average = ComicAssessmentScore::query()
@@ -382,12 +432,12 @@ class AdministratorDashboard
             ->avg('score');
 
         if ($average === null) {
-            return new Widget('technology_adoption', 'Technology adoption', 'empty', detail: 'No technology readiness scores yet.');
+            return new Widget('technology_adoption', __('Technology adoption'), 'empty', detail: __('No technology readiness scores yet.'));
         }
 
         $score = (float) $average;
 
-        return new Widget('technology_adoption', 'Technology adoption', 'ready', number_format($score, 1).' / 5', 'Technology readiness', (int) round(($score / 5) * 100));
+        return new Widget('technology_adoption', __('Technology adoption'), 'ready', number_format($score, 1).' / 5', __('Technology readiness'), (int) round(($score / 5) * 100));
     }
 
     /**
@@ -425,16 +475,43 @@ class AdministratorDashboard
      */
     private function maturityDistribution(?array $churchIds): Widget
     {
+        if (Schema::hasTable('comic_maturity_stages')) {
+            $scored = $this->scoredMaturity($churchIds);
+
+            if ($scored === []) {
+                return new Widget('maturity_distribution', __('Maturity distribution'), 'empty', detail: __('No maturity scores in scope.'));
+            }
+
+            $series = collect($scored)
+                ->groupBy('stage')
+                ->map(fn ($group, string $stage) => [
+                    'label' => $stage,
+                    'value' => $group->count(),
+                ])
+                ->values()
+                ->all();
+
+            return new Widget(
+                'maturity_distribution',
+                __('Maturity distribution'),
+                'ready',
+                (string) count($scored),
+                __('Churches by maturity stage'),
+                null,
+                $series,
+            );
+        }
+
         $table = $this->firstTable(['comic_maturity_indices', 'comic_maturity_scores', 'church_maturity_indices']);
 
         if ($table === null || ! Schema::hasColumn($table, 'church_id')) {
-            return new Widget('maturity_distribution', 'Maturity distribution', 'unavailable', detail: 'The maturity index is not available yet.');
+            return new Widget('maturity_distribution', __('Maturity distribution'), 'unavailable', detail: __('The maturity index is not available yet.'));
         }
 
         $stageColumn = $this->firstColumn($table, ['stage', 'maturity_stage', 'band', 'level']);
 
         if ($stageColumn === null) {
-            return new Widget('maturity_distribution', 'Maturity distribution', 'unavailable', detail: 'The maturity index is not available yet.');
+            return new Widget('maturity_distribution', __('Maturity distribution'), 'unavailable', detail: __('The maturity index is not available yet.'));
         }
 
         $query = DB::table($table);
@@ -446,15 +523,15 @@ class AdministratorDashboard
         $rows = $query->get(['church_id', $stageColumn]);
 
         if ($rows->isEmpty()) {
-            return new Widget('maturity_distribution', 'Maturity distribution', 'empty', detail: 'No maturity scores in scope.');
+            return new Widget('maturity_distribution', __('Maturity distribution'), 'empty', detail: __('No maturity scores in scope.'));
         }
 
         $series = $rows->groupBy($stageColumn)->map(fn ($group, string $stage) => [
-            'label' => $stage !== '' ? $stage : 'Unscored',
+            'label' => $stage !== '' ? $stage : __('Unscored'),
             'value' => $group->pluck('church_id')->unique()->count(),
         ])->values()->all();
 
-        return new Widget('maturity_distribution', 'Maturity distribution', 'ready', (string) $rows->pluck('church_id')->unique()->count(), 'Churches by maturity stage', null, $series);
+        return new Widget('maturity_distribution', __('Maturity distribution'), 'ready', (string) $rows->pluck('church_id')->unique()->count(), __('Churches by maturity stage'), null, $series);
     }
 
     /**
@@ -465,10 +542,14 @@ class AdministratorDashboard
         $table = $this->firstTable(['comic_team_members', 'communication_team_members', 'church_team_members']);
 
         if ($table === null || ! Schema::hasColumn($table, 'church_id')) {
-            return new Widget('team_register', 'Communication teams', 'unavailable', detail: 'The team register is not available yet.');
+            return new Widget('team_register', __('Communication teams'), 'unavailable', detail: __('The team register is not available yet.'));
         }
 
         $query = DB::table($table);
+
+        if (Schema::hasColumn($table, 'is_active')) {
+            $query->where('is_active', true);
+        }
 
         if ($churchIds !== null) {
             $query->whereIn('church_id', $churchIds === [] ? [0] : $churchIds);
@@ -478,10 +559,10 @@ class AdministratorDashboard
         $people = (clone $query)->count();
 
         if ($people === 0) {
-            return new Widget('team_register', 'Communication teams', 'empty', detail: 'No communication team members in scope.');
+            return new Widget('team_register', __('Communication teams'), 'empty', detail: __('No communication team members in scope.'));
         }
 
-        return new Widget('team_register', 'Communication teams', 'ready', (string) $churchCount, $people.' team members in scope');
+        return new Widget('team_register', __('Communication teams'), 'ready', (string) $churchCount, $people.' '.__('team members in scope'));
     }
 
     /**
@@ -489,10 +570,44 @@ class AdministratorDashboard
      */
     private function infrastructureGrid(?array $churchIds): Widget
     {
+        if (Schema::hasTable('comic_infra_ratings')) {
+            $query = ComicInfraRating::query();
+
+            if ($churchIds !== null) {
+                $query->whereIn('church_id', $churchIds === [] ? [0] : $churchIds);
+            }
+
+            $ratings = $query->get(['church_id', 'status']);
+
+            if ($ratings->isEmpty()) {
+                return new Widget('infrastructure_grid', __('Infrastructure grid'), 'empty', detail: __('No infrastructure records in scope.'));
+            }
+
+            $existing = $ratings->filter(fn (ComicInfraRating $rating) => $rating->status === ComicInfrastructureStatus::Existing)->count();
+            $series = collect(ComicInfrastructureStatus::cases())
+                ->map(fn (ComicInfrastructureStatus $status) => [
+                    'label' => __($status->label()),
+                    'value' => $ratings->filter(fn (ComicInfraRating $rating) => $rating->status === $status)->count(),
+                ])
+                ->filter(fn (array $row) => $row['value'] > 0)
+                ->values()
+                ->all();
+
+            return new Widget(
+                'infrastructure_grid',
+                __('Infrastructure grid'),
+                'ready',
+                (string) $ratings->pluck('church_id')->unique()->count(),
+                __(':count areas rated, :existing existing', ['count' => $ratings->count(), 'existing' => $existing]),
+                null,
+                $series,
+            );
+        }
+
         $table = $this->firstTable(['comic_infrastructure_items', 'comic_infrastructure_responses', 'church_infrastructure_items']);
 
         if ($table === null || ! Schema::hasColumn($table, 'church_id')) {
-            return new Widget('infrastructure_grid', 'Infrastructure grid', 'unavailable', detail: 'The infrastructure grid is not available yet.');
+            return new Widget('infrastructure_grid', __('Infrastructure grid'), 'unavailable', detail: __('The infrastructure grid is not available yet.'));
         }
 
         $scoped = function () use ($table, $churchIds) {
@@ -508,7 +623,7 @@ class AdministratorDashboard
         $rows = $scoped()->count();
 
         if ($rows === 0) {
-            return new Widget('infrastructure_grid', 'Infrastructure grid', 'empty', detail: 'No infrastructure records in scope.');
+            return new Widget('infrastructure_grid', __('Infrastructure grid'), 'empty', detail: __('No infrastructure records in scope.'));
         }
 
         $ready = Schema::hasColumn($table, 'status')
@@ -517,10 +632,10 @@ class AdministratorDashboard
 
         return new Widget(
             'infrastructure_grid',
-            'Infrastructure grid',
+            __('Infrastructure grid'),
             'ready',
             (string) $rows,
-            $ready === null ? 'Infrastructure records in scope' : $ready.' recorded as in place',
+            $ready === null ? __('Infrastructure records in scope') : $ready.' '.__('recorded as in place'),
         );
     }
 
