@@ -41,11 +41,11 @@ $interests = StoreContactMessageRequest::INTERESTS;
                         @csrf
                         <div class="sm:col-span-1">
                             <label for="name" class="text-sm font-medium">Full name</label>
-                            <input id="name" name="name" type="text" required maxlength="120" autocomplete="name" value="{{ old('name') }}" class="mt-2 min-h-12 w-full rounded-xl border border-border bg-surface px-5 text-[0.95rem] focus:border-primary focus:outline-none">
+                            <input id="name" name="name" type="text" required maxlength="120" autocomplete="name" value="{{ old('name') }}" placeholder="e.g. Jane Mwangi" class="mt-2 min-h-12 w-full rounded-xl border border-border bg-surface px-5 text-[0.95rem] placeholder:text-muted-foreground focus:border-primary focus:outline-none">
                         </div>
                         <div class="sm:col-span-1">
                             <label for="email" class="text-sm font-medium">Email address</label>
-                            <input id="email" name="email" type="email" required maxlength="255" autocomplete="email" value="{{ old('email') }}" class="mt-2 min-h-12 w-full rounded-xl border border-border bg-surface px-5 text-[0.95rem] focus:border-primary focus:outline-none">
+                            <input id="email" name="email" type="email" required maxlength="255" autocomplete="email" value="{{ old('email') }}" placeholder="e.g. you@example.com" class="mt-2 min-h-12 w-full rounded-xl border border-border bg-surface px-5 text-[0.95rem] placeholder:text-muted-foreground focus:border-primary focus:outline-none">
                         </div>
                         <div class="sm:col-span-2">
                             <label for="interest" class="text-sm font-medium">I am interested in</label>
@@ -57,7 +57,7 @@ $interests = StoreContactMessageRequest::INTERESTS;
                         </div>
                         <div class="sm:col-span-2">
                             <label for="message" class="text-sm font-medium">Message</label>
-                            <textarea id="message" name="message" rows="6" required maxlength="2000" class="mt-2 w-full rounded-xl border border-border bg-surface px-5 py-4 text-[0.95rem] focus:border-primary focus:outline-none">{{ old('message') }}</textarea>
+                            <textarea id="message" name="message" rows="6" required maxlength="2000" placeholder="Tell us how we can help — e.g. I would like to volunteer, partner, or sponsor a child…" class="mt-2 w-full rounded-xl border border-border bg-surface px-5 py-4 text-[0.95rem] placeholder:text-muted-foreground focus:border-primary focus:outline-none">{{ old('message') }}</textarea>
                         </div>
                         <div class="sm:col-span-2">
                             <x-site.action-button variant="primary">Send message</x-site.action-button>
