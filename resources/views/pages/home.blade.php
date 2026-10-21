@@ -64,7 +64,7 @@ $participation = [
     title="ME2 Foundation: Transforming Communities. Empowering Futures."
     description="ME2 Foundation is a faith-inspired development foundation working through education, entrepreneurship, and church communication to build a legacy of hope, opportunity and service."
 >
-    <section class="relative isolate overflow-hidden bg-ink" aria-labelledby="home-hero-heading">
+    <section class="relative isolate overflow-hidden bg-ink" aria-label="Our pillars of transformation">
         <img
             src="{{ asset('images/hero.jpg') }}"
             alt="Schoolchildren walking together outside their school in the morning light"
@@ -76,19 +76,7 @@ $participation = [
         <div class="pointer-events-none absolute -left-24 top-8 size-72 rounded-full bg-accent/30 blur-3xl" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -right-16 bottom-0 size-80 rounded-full bg-secondary/35 blur-3xl" aria-hidden="true"></div>
         <x-site.container class="relative py-16 sm:py-20 lg:py-24">
-            <div class="mx-auto max-w-3xl text-center">
-                <p class="rise text-[0.75rem] font-medium tracking-[0.18em] text-accent uppercase">ME2 Foundation</p>
-                <x-site.heading id="home-hero-heading" as="h1" size="xl" class="rise mt-4 text-ink-foreground">
-                    Transforming Communities. Empowering Futures.
-                </x-site.heading>
-                <p class="rise mt-5 font-display text-2xl italic text-accent sm:text-3xl">
-                    Building a Legacy of Hope, Opportunity and Service
-                </p>
-            </div>
-
-            <div class="mt-12">
-                <x-site.pillar-cards :pillars="$pillars" />
-            </div>
+            <x-site.pillar-cards :pillars="$pillars" />
         </x-site.container>
     </section>
 
@@ -101,37 +89,6 @@ $participation = [
                 <strong class="font-medium text-foreground">Faith, Skill and Strategy</strong> are the foundation of
                 meaningful transformation, we are building a legacy of hope, opportunity, and service.
             </p>
-        </div>
-    </x-site.section>
-
-    <x-site.section tone="paper">
-        <div class="max-w-3xl">
-            <x-site.eyebrow>Explore Our Three Pillars</x-site.eyebrow>
-            <x-site.heading as="h2" size="lg" class="mt-6">Our Pillars of Transformation</x-site.heading>
-        </div>
-        <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach ($pillars as $pillar)
-                <a
-                    href="{{ $pillar['to'] }}"
-                    class="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                    <div class="relative aspect-[16/9] overflow-hidden">
-                        <img src="{{ $pillar['image'] }}" alt="{{ $pillar['alt'] }}" loading="lazy" class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]">
-                        <span class="absolute bottom-3 left-3 grid size-11 place-items-center rounded-xl bg-accent text-accent-foreground shadow-soft">
-                            <x-icon :name="$pillar['icon']" class="size-5" />
-                        </span>
-                    </div>
-                    <div class="flex flex-1 flex-col p-7">
-                        <h3 class="font-display text-2xl leading-snug">{{ $pillar['eyebrow'] }}</h3>
-                        <p class="mt-3 text-[0.95rem] font-medium leading-snug text-primary">{{ $pillar['title'] }}</p>
-                        <p class="mt-4 line-clamp-4 text-[0.95rem] leading-relaxed text-muted-foreground">{{ $pillar['body'] }}</p>
-                        <span class="mt-auto inline-flex items-center gap-2 pt-6 text-[0.95rem] font-medium text-primary">
-                            Learn More
-                            <x-icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-1" />
-                        </span>
-                    </div>
-                </a>
-            @endforeach
         </div>
     </x-site.section>
 
