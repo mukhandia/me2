@@ -10,6 +10,10 @@
         :description="__('Assessment score, development level, team capacity, and the modules that are ready for this church.')"
     />
 
+    @if ($user->isChurch())
+        <p class="text-sm"><a class="text-primary underline" href="{{ route('portal.church') }}">{{ __('Open the Church Dashboard hub') }}</a></p>
+    @endif
+
     @if ($churches->count() > 1)
         <x-ui.card :title="__('Choose a church')">
             <ul class="flex flex-wrap gap-2">

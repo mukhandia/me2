@@ -50,19 +50,12 @@
                     <p class="text-sm text-primary">{{ $lesson->type->label() }}</p>
                     <h2 class="mt-2 text-2xl font-semibold">{{ $lesson->title }}</h2>
 
-                    @if ($lowDataMode ?? false)
-                        <p class="mt-6 text-sm text-muted-foreground" data-heavy>
-                            {{ __('security.video_hidden') }}
-                            @if ($lesson->video_url)
-                                <a class="text-primary underline" href="{{ $lesson->video_url }}">{{ __('security.open_video') }}</a>
-                            @endif
-                        </p>
-                    @elseif ($embed = $lesson->videoEmbedUrl())
-                        <div class="mt-6 aspect-video" data-heavy>
+                    @if ($embed = $lesson->videoEmbedUrl())
+                        <div class="mt-6 aspect-video">
                             <iframe class="h-full w-full rounded-xl" src="{{ $embed }}" title="{{ $lesson->title }}" allowfullscreen loading="lazy"></iframe>
                         </div>
                     @elseif ($lesson->video_url)
-                        <video class="mt-6 w-full rounded-xl" controls src="{{ $lesson->video_url }}" data-heavy>
+                        <video class="mt-6 w-full rounded-xl" controls src="{{ $lesson->video_url }}">
                             <a href="{{ $lesson->video_url }}">{{ __('Watch the lesson video') }}</a>
                         </video>
                     @elseif ($lesson->type === \App\Enums\Learning\LessonType::Video)

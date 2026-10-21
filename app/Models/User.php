@@ -36,7 +36,6 @@ class User extends Authenticatable implements CanResetPasswordContract
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
-            'low_data_mode' => 'boolean',
         ];
     }
 

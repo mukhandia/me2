@@ -49,7 +49,6 @@ class DataSubjectEraser
                 'two_factor_recovery_codes' => null,
                 'two_factor_confirmed_at' => null,
                 'remember_token' => null,
-                'locale' => null,
             ])->save();
         });
     }

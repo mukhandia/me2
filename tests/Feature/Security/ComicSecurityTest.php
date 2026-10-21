@@ -303,9 +303,10 @@ test('file downloads reject unsafe paths and check permission', function () {
         ->assertHeader('x-content-type-options', 'nosniff');
 });
 
-test('low data mode and language follow the session and the user', function () {
+test('public pages serve English markup with responsive images', function () {
     $this->get(route('comic.home'))
         ->assertOk()
+        ->assertSee('lang="en"', false)
         ->assertSee('width=device-width', false)
         ->assertSee('loading="lazy"', false)
         ->assertSee('srcset=', false);
@@ -317,27 +318,8 @@ test('low data mode and language follow the session and the user', function () {
 
     $this->get(route('learning.verify'))
         ->assertOk()
+        ->assertSee('lang="en"', false)
         ->assertSee('min-h-12 w-full', false);
-
-    $this->post(route('preferences.low-data'), ['enabled' => '1'])
-        ->assertRedirect();
-
-    $this->get(route('comic.home'))
-        ->assertOk()
-        ->assertSee('class="low-data"', false);
-
-    $user = User::factory()->create();
-    $this->actingAs($user)
-        ->post(route('preferences.locale'), ['locale' => 'sw'])
-        ->assertRedirect();
-
-    expect($user->fresh()->locale)->toBe('sw');
-
-    $this->actingAs($user)
-        ->get(route('learning.verify'))
-        ->assertOk()
-        ->assertSee('lang="sw"', false)
-        ->assertSee('Thibitisha cheti', false);
 });
 
 test('database backups are scheduled onto a private disk', function () {

@@ -33,7 +33,7 @@ $socials = [
                         width="420"
                         height="112"
                         loading="lazy"
-                        data-essential="true"
+
                         class="h-28 w-auto max-w-[420px] shrink-0 rounded-xl bg-white object-contain px-4 py-2"
                     >
                 </div>

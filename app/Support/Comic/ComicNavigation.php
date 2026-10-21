@@ -9,16 +9,28 @@ class ComicNavigation
     /**
      * @return list<array{label: string, items: list<array{label: string, href: string, icon: string, active: bool}>}>
      */
+    /**
+     * Canonical navigation for the unified Church Dashboard hub
+     * (`portal.church`): portal home/profile plus every CoMiC church
+     * section that lives under the `portal/church` prefix. All church
+     * controllers should use this instead of building their own nav.
+     */
     public static function church(string $active): array
     {
         return [[
-            'label' => __('Church'),
+            'label' => __('Church Dashboard'),
             'items' => [
                 [
                     'label' => __('Home'),
                     'href' => route('portal.church'),
                     'icon' => 'layout-dashboard',
                     'active' => $active === 'home',
+                ],
+                [
+                    'label' => __('CoMiC Profile'),
+                    'href' => route('portal.church.profile'),
+                    'icon' => 'building-2',
+                    'active' => $active === 'profile',
                 ],
                 [
                     'label' => __('Assessment'),

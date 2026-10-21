@@ -91,12 +91,11 @@ test('audience suggestions use church aggregates and do not track individuals', 
         ->assertDontSee('SecretChannel')
         ->assertDontSee('Ada Private');
 
-    $this->withSession(['locale' => 'sw'])
-        ->actingAs($administrator)
+    $this->actingAs($administrator)
         ->get(route('communication.audience.index'))
         ->assertOk()
-        ->assertSee('Uchambuzi wa hadhira')
-        ->assertSee('haifuatilii mtu mmoja mmoja');
+        ->assertSee('Audience analysis')
+        ->assertSee('CoMiC does not track individual people.');
 });
 
 test('an optional AI audience suggestion stays a draft and uses only this church', function () {
