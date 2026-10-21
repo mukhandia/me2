@@ -30,6 +30,11 @@
                         {{ $role->label() }}
                     </option>
                 @endforeach
+                @foreach ($customRoles as $custom)
+                    <option value="{{ $custom->role_key }}" @selected(old('role') === $custom->role_key)>
+                        {{ $custom->label }}
+                    </option>
+                @endforeach
             </x-ui.select>
 
             <x-ui.input label="Church id" name="church_id" type="number" min="1" :value="old('church_id')" hint="Limits a church administrator to this church." />

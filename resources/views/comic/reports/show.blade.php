@@ -9,8 +9,9 @@
 
     <div class="flex flex-wrap gap-3">
         @if ($user->can(\App\Comic\Access\ComicPermission::REPORTS_EXPORT))
-            <x-ui.button href="{{ route('comic.reports.csv', $level->value) }}" variant="outline" size="sm">Download Excel / CSV</x-ui.button>
-            <x-ui.button href="{{ route('comic.reports.pdf', $level->value) }}" variant="outline" size="sm">Download PDF</x-ui.button>
+            <x-ui.button href="{{ route('comic.reports.xlsx', $level->value) }}" variant="outline" size="sm">{{ __('Download Excel') }}</x-ui.button>
+            <x-ui.button href="{{ route('comic.reports.csv', $level->value) }}" variant="outline" size="sm">{{ __('Download CSV') }}</x-ui.button>
+            <x-ui.button href="{{ route('comic.reports.pdf', $level->value) }}" variant="outline" size="sm">{{ __('Download PDF') }}</x-ui.button>
         @endif
     </div>
 

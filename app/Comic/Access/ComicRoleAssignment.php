@@ -33,7 +33,7 @@ class ComicRoleAssignment extends Model
     protected function casts(): array
     {
         return [
-            'role' => ComicRole::class,
+            'role' => AsComicRole::class,
         ];
     }
 

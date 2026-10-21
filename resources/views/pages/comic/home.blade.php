@@ -1,11 +1,7 @@
 @php
-$primaryActions = [
-    ['label' => 'Assess Your Church', 'href' => route('contact'), 'icon' => 'clipboard-list'],
-    ['label' => 'Register Your Church', 'href' => route('register.church'), 'icon' => 'building-2'],
-    ['label' => 'Join a Training', 'href' => route('contact'), 'icon' => 'graduation-cap'],
-    ['label' => 'Access Resources', 'href' => route('contact'), 'icon' => 'book-open'],
-    ['label' => 'Partner with CoMiC', 'href' => route('partner'), 'icon' => 'handshake'],
-];
+$primaryActions = \App\Comic\Content\ComicCallsToAction::primary();
+$supportingActions = \App\Comic\Content\ComicCallsToAction::supporting();
+$allActions = \App\Comic\Content\ComicCallsToAction::all();
 
 $coreProblems = [
     ['icon' => 'message-square', 'text' => 'Fragmented and inconsistent messaging'],
@@ -98,7 +94,7 @@ $interventionAreas = [
                     Communications Mission for Churches
                 </p>
                 <p class="rise mx-auto mt-8 max-w-2xl text-[1.125rem] font-medium leading-[1.7] text-ink-foreground">
-                    CoMiC equips churches to move from to a structured fragmented communication, clear, and credible Gospel witness.
+                    {{ \App\Comic\Content\ComicCopy::text('hero_identity') }}
                 </p>
                 <div class="rise mt-10 flex flex-wrap justify-center gap-3">
                     @foreach ($primaryActions as $action)
@@ -142,7 +138,7 @@ $interventionAreas = [
                             <x-icon name="radio" class="size-5" />
                         </span>
                         <p class="text-[1.0625rem] leading-[1.85] text-muted-foreground">
-                            CoMiC (Communications Mission for Churches) is a structured church-strengthening initiative designed to improve how churches in Kenya communicate the Gospel and their ministry in a rapidly changing media and digital environment.
+                            {{ \App\Comic\Content\ComicCopy::text('introduction') }}
                         </p>
                     </div>
                 </article>
@@ -153,7 +149,7 @@ $interventionAreas = [
                             <x-icon name="message-square" class="size-5" />
                         </span>
                         <p class="text-[1.0625rem] leading-[1.85] text-muted-foreground">
-                            It responds to a growing disconnect between strong theological conviction and weak communication systems. While churches remain active in ministry, many lack clarity, structure, skills, and tools required for consistent and effective communication.
+                            {{ \App\Comic\Content\ComicCopy::text('disconnect') }}
                         </p>
                     </div>
                 </article>
@@ -162,7 +158,7 @@ $interventionAreas = [
                     <div class="absolute inset-y-0 left-0 w-1.5 bg-accent" aria-hidden="true"></div>
                     <p class="eyebrow text-accent">Conviction</p>
                     <p class="mt-4 font-display text-2xl leading-snug sm:text-[1.85rem]">
-                        CoMiC is built on the conviction that clear communication strengthens ministry impact and enables the Church’s witness to be more faithfully heard and understood.
+                        {{ \App\Comic\Content\ComicCopy::text('conviction') }}
                     </p>
                 </article>
             </div>
@@ -181,7 +177,7 @@ $interventionAreas = [
                     <x-site.heading as="h2" size="md" class="mt-5">Vision</x-site.heading>
                     <div class="mt-4 h-px w-14 bg-accent" aria-hidden="true"></div>
                     <p class="mt-5 font-display text-2xl leading-snug text-foreground sm:text-[1.85rem] sm:leading-[1.35]">
-                        A Church in Kenya that communicates the Gospel and its ministry with clarity, credibility, and contemporary relevance across all platforms and generations.
+                        {{ \App\Comic\Content\ComicCopy::text('vision') }}
                     </p>
                 </div>
             </article>
@@ -195,7 +191,7 @@ $interventionAreas = [
                     <x-site.heading as="h2" size="md" class="mt-5 text-primary-foreground">Mission</x-site.heading>
                     <div class="mt-4 h-px w-14 bg-accent" aria-hidden="true"></div>
                     <p class="mt-5 text-[1.0625rem] leading-[1.85] text-primary-foreground/95 sm:text-lg">
-                        To strengthen church communication through theological grounding, literacy development, systems building, leadership capacity, and the responsible integration of emerging technologies.
+                        {{ \App\Comic\Content\ComicCopy::text('mission') }}
                     </p>
 
                     <ul class="mt-7 grid gap-3 sm:grid-cols-2" role="list">
@@ -221,7 +217,7 @@ $interventionAreas = [
         <div class="mx-auto max-w-3xl text-center">
             <x-site.heading as="h2" size="md">Core Problem Statement</x-site.heading>
             <p class="mt-4 text-[1.0625rem] leading-[1.85] text-muted-foreground">
-                Many churches face a communication deficit characterized by:
+                {{ \App\Comic\Content\ComicCopy::text('core_problem') }}
             </p>
         </div>
 
@@ -253,7 +249,7 @@ $interventionAreas = [
                 </div>
                 <div class="px-6 py-6 lg:col-span-9 lg:px-8">
                     <p class="text-[1.0625rem] leading-[1.85] text-ink-foreground/90 lg:text-lg">
-                        This results in reduced clarity of message, weakened internal alignment, and diminished public witness.
+                        {{ \App\Comic\Content\ComicCopy::text('impact') }}
                     </p>
                 </div>
             </div>
@@ -328,6 +324,29 @@ $interventionAreas = [
         </div>
     </x-site.section>
 
+    <x-site.section size="tight">
+        <div class="max-w-3xl">
+            <x-site.heading as="h2" size="md">{{ __('Support and the CoMiC network') }}</x-site.heading>
+        </div>
+        <div class="mt-8 grid gap-4 sm:grid-cols-3">
+            @foreach ($supportingActions as $action)
+                <a
+                    href="{{ $action['href'] }}"
+                    class="group flex h-full flex-col items-start rounded-2xl border border-border bg-card p-5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                    <span class="grid size-11 place-items-center rounded-xl bg-accent text-accent-foreground">
+                        <x-icon :name="$action['icon']" class="size-5" />
+                    </span>
+                    <span class="mt-4 font-display text-xl leading-snug">{{ $action['label'] }}</span>
+                    <span class="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-medium text-primary">
+                        {{ __('Continue') }}
+                        <x-icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-1" />
+                    </span>
+                </a>
+            @endforeach
+        </div>
+    </x-site.section>
+
     {{-- Implementation journey --}}
     <x-site.section id="implementation-journey" size="tight">
         <div class="max-w-3xl">
@@ -370,7 +389,7 @@ $interventionAreas = [
             </div>
             <x-site.prose class="lg:col-span-7">
                 <p>
-                    Clear communication systems, improved public witness, stronger internal alignment, increased digital engagement, professionalized communication workforce, and ethical adoption of emerging technologies.
+                    {{ \App\Comic\Content\ComicCopy::text('outcomes') }}
                 </p>
             </x-site.prose>
         </div>
@@ -383,11 +402,11 @@ $interventionAreas = [
                 One-Line Identity
             </x-site.heading>
             <p class="mx-auto mt-4 max-w-2xl text-[1.0625rem] leading-[1.85] text-ink-foreground">
-                CoMiC equips churches to move from to a structured fragmented communication, clear, and credible Gospel witness.
+                {{ \App\Comic\Content\ComicCopy::text('hero_identity') }}
             </p>
         </div>
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            @foreach ($primaryActions as $action)
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ($allActions as $action)
                 <a
                     href="{{ $action['href'] }}"
                     class="group flex h-full flex-col items-start rounded-2xl border border-ink-foreground/15 bg-ink-foreground/5 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:bg-ink-foreground/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

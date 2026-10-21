@@ -6,12 +6,15 @@ use App\Comic\Access\ComicNavigation;
 use App\Comic\Access\ComicRole;
 use App\Comic\Access\ComicRoleAssignment;
 use App\Comic\Access\ComicScope;
+use App\Comic\Access\CustomComicRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Comic\AssignComicRoleRequest;
 use App\Models\User;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class RoleAssignmentController extends Controller
@@ -25,6 +28,9 @@ class RoleAssignmentController extends Controller
             'groups' => ComicNavigation::groups($user, 'roles'),
             'assignments' => ComicRoleAssignment::query()->with('user')->orderBy('role')->orderBy('id')->get(),
             'roles' => ComicRole::ordered(),
+            'customRoles' => Schema::hasTable('comic_role_profiles')
+                ? DB::table('comic_role_profiles')->where('is_custom', true)->orderBy('label')->get()
+                : collect(),
             'users' => User::query()->orderBy('name')->get(['id', 'name', 'email']),
             'actorIsSuper' => app(ComicScope::class)->isSuperAdministrator($user),
         ]);
@@ -32,7 +38,8 @@ class RoleAssignmentController extends Controller
 
     public function store(AssignComicRoleRequest $request, AuditLogger $auditLog): RedirectResponse
     {
-        $role = ComicRole::from($request->string('role')->toString());
+        $roleKey = $request->string('role')->toString();
+        $role = ComicRole::tryFrom($roleKey) ?? new CustomComicRole($roleKey);
 
         $assignment = ComicRoleAssignment::query()->updateOrCreate(
             [

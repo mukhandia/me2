@@ -56,6 +56,15 @@ class ComicNavigation
             ];
         }
 
+        if ($user->can(ComicPermission::PLATFORM_MANAGE)) {
+            $items[] = [
+                'label' => __('CoMiC Settings'),
+                'icon' => 'settings',
+                'href' => route('comic.settings'),
+                'active' => $active === 'settings',
+            ];
+        }
+
         if ($user->can(ComicPermission::ROLES_ASSIGN)) {
             $items[] = [
                 'label' => 'Roles',

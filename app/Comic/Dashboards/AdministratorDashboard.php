@@ -11,7 +11,6 @@ use App\Models\Church;
 use App\Models\ComicAssessment;
 use App\Models\ComicAssessmentScore;
 use App\Models\ComicCategory;
-use App\Models\Programme;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -40,6 +39,9 @@ class AdministratorDashboard
             $this->regionalPerformance($churchIds),
             $this->capacityTrends($churchIds),
             $this->technologyAdoption($churchIds),
+            $this->maturityDistribution($churchIds),
+            $this->teamRegister($churchIds),
+            $this->infrastructureGrid($churchIds),
             $this->programmeImpact($churchIds),
             $this->supportEngagements($churchIds),
             $this->toolkitAdoption($churchIds),
@@ -393,25 +395,161 @@ class AdministratorDashboard
      */
     private function programmeImpact(?array $churchIds): Widget
     {
-        if (! Schema::hasTable('programmes')) {
-            return new Widget('programme_impact', 'Programme impact', 'unavailable', detail: 'Programmes are not available yet.');
+        if (! Schema::hasTable('learning_courses')) {
+            return new Widget('programme_impact', 'Programme impact', 'unavailable', detail: 'CoMiC programmes are not available yet.');
         }
 
-        $programmes = Programme::query()->count();
+        $programmes = DB::table('learning_courses')->whereNull('archived_at')->count();
         $churches = $churchIds === null ? Church::query()->count() : count($churchIds);
         $assessed = Schema::hasTable('comic_assessments')
             ? $this->assessments($churchIds)->where('status', ComicAssessmentStatus::Completed->value)->distinct()->count('church_id')
             : 0;
         $percent = $churches === 0 ? 0 : (int) round(($assessed / $churches) * 100);
 
+        if ($programmes === 0 && $assessed === 0) {
+            return new Widget('programme_impact', 'Programme impact', 'empty', detail: 'No CoMiC programmes in scope.');
+        }
+
         return new Widget(
             'programme_impact',
             'Programme impact',
-            $programmes === 0 && $assessed === 0 ? 'empty' : 'ready',
+            'ready',
             $programmes.' programmes',
             $assessed.' of '.$churches.' churches have a completed assessment',
             $percent,
         );
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function maturityDistribution(?array $churchIds): Widget
+    {
+        $table = $this->firstTable(['comic_maturity_indices', 'comic_maturity_scores', 'church_maturity_indices']);
+
+        if ($table === null || ! Schema::hasColumn($table, 'church_id')) {
+            return new Widget('maturity_distribution', 'Maturity distribution', 'unavailable', detail: 'The maturity index is not available yet.');
+        }
+
+        $stageColumn = $this->firstColumn($table, ['stage', 'maturity_stage', 'band', 'level']);
+
+        if ($stageColumn === null) {
+            return new Widget('maturity_distribution', 'Maturity distribution', 'unavailable', detail: 'The maturity index is not available yet.');
+        }
+
+        $query = DB::table($table);
+
+        if ($churchIds !== null) {
+            $query->whereIn('church_id', $churchIds === [] ? [0] : $churchIds);
+        }
+
+        $rows = $query->get(['church_id', $stageColumn]);
+
+        if ($rows->isEmpty()) {
+            return new Widget('maturity_distribution', 'Maturity distribution', 'empty', detail: 'No maturity scores in scope.');
+        }
+
+        $series = $rows->groupBy($stageColumn)->map(fn ($group, string $stage) => [
+            'label' => $stage !== '' ? $stage : 'Unscored',
+            'value' => $group->pluck('church_id')->unique()->count(),
+        ])->values()->all();
+
+        return new Widget('maturity_distribution', 'Maturity distribution', 'ready', (string) $rows->pluck('church_id')->unique()->count(), 'Churches by maturity stage', null, $series);
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function teamRegister(?array $churchIds): Widget
+    {
+        $table = $this->firstTable(['comic_team_members', 'communication_team_members', 'church_team_members']);
+
+        if ($table === null || ! Schema::hasColumn($table, 'church_id')) {
+            return new Widget('team_register', 'Communication teams', 'unavailable', detail: 'The team register is not available yet.');
+        }
+
+        $query = DB::table($table);
+
+        if ($churchIds !== null) {
+            $query->whereIn('church_id', $churchIds === [] ? [0] : $churchIds);
+        }
+
+        $churchCount = (clone $query)->distinct()->count('church_id');
+        $people = (clone $query)->count();
+
+        if ($people === 0) {
+            return new Widget('team_register', 'Communication teams', 'empty', detail: 'No communication team members in scope.');
+        }
+
+        return new Widget('team_register', 'Communication teams', 'ready', (string) $churchCount, $people.' team members in scope');
+    }
+
+    /**
+     * @param  list<int>|null  $churchIds
+     */
+    private function infrastructureGrid(?array $churchIds): Widget
+    {
+        $table = $this->firstTable(['comic_infrastructure_items', 'comic_infrastructure_responses', 'church_infrastructure_items']);
+
+        if ($table === null || ! Schema::hasColumn($table, 'church_id')) {
+            return new Widget('infrastructure_grid', 'Infrastructure grid', 'unavailable', detail: 'The infrastructure grid is not available yet.');
+        }
+
+        $scoped = function () use ($table, $churchIds) {
+            $query = DB::table($table);
+
+            if ($churchIds !== null) {
+                $query->whereIn('church_id', $churchIds === [] ? [0] : $churchIds);
+            }
+
+            return $query;
+        };
+
+        $rows = $scoped()->count();
+
+        if ($rows === 0) {
+            return new Widget('infrastructure_grid', 'Infrastructure grid', 'empty', detail: 'No infrastructure records in scope.');
+        }
+
+        $ready = Schema::hasColumn($table, 'status')
+            ? $scoped()->whereIn('status', ['existing', 'ready', 'established', 'available'])->count()
+            : null;
+
+        return new Widget(
+            'infrastructure_grid',
+            'Infrastructure grid',
+            'ready',
+            (string) $rows,
+            $ready === null ? 'Infrastructure records in scope' : $ready.' recorded as in place',
+        );
+    }
+
+    /**
+     * @param  list<string>  $tables
+     */
+    private function firstTable(array $tables): ?string
+    {
+        foreach ($tables as $table) {
+            if (Schema::hasTable($table)) {
+                return $table;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  list<string>  $columns
+     */
+    private function firstColumn(string $table, array $columns): ?string
+    {
+        foreach ($columns as $column) {
+            if (Schema::hasColumn($table, $column)) {
+                return $column;
+            }
+        }
+
+        return null;
     }
 
     /**

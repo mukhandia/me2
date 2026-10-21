@@ -2,7 +2,7 @@
 
 namespace App\Comic\Access\Concerns;
 
-use App\Comic\Access\ComicRole;
+use App\Comic\Access\ComicAccessRole;
 use App\Comic\Access\ComicRoleAssignment;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Schema;
@@ -25,7 +25,7 @@ trait HasComicAccess
         }
 
         foreach ($this->comicRoleAssignments as $assignment) {
-            if ($assignment->role instanceof ComicRole && $assignment->role->allows($permission)) {
+            if ($assignment->role instanceof ComicAccessRole && $assignment->role->allows($permission)) {
                 return true;
             }
         }

@@ -2,7 +2,7 @@
 
 namespace App\Comic\Access;
 
-enum ComicRole: string
+enum ComicRole: string implements ComicAccessRole
 {
     case SuperAdministrator = 'super_administrator';
     case ComicAdministrator = 'comic_administrator';
@@ -175,12 +175,17 @@ enum ComicRole: string
         };
     }
 
+    /**
+     * @return list<string>
+     */
+    public function granted(): array
+    {
+        return app(ComicPermissionMap::class)->granted($this->value, $this->permissions());
+    }
+
     public function allows(string $permission): bool
     {
-        $permissions = $this->permissions();
-
-        return in_array('*', $permissions, true)
-            || in_array($permission, $permissions, true);
+        return app(ComicPermissionMap::class)->allows($this->value, $permission, $this->permissions());
     }
 
     public function isUnscoped(): bool

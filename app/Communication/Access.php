@@ -2,8 +2,8 @@
 
 namespace App\Communication;
 
+use App\Comic\Access\ComicAccessRole;
 use App\Comic\Access\ComicPermission;
-use App\Comic\Access\ComicRole;
 use App\Comic\Access\ComicRoleAssignment;
 use App\Comic\Access\ComicScope;
 use App\Models\Church;
@@ -315,7 +315,7 @@ class Access
     private static function comicHolds(User $user, string $permission): bool
     {
         return self::assignments($user)
-            ->contains(fn (ComicRoleAssignment $assignment): bool => $assignment->role instanceof ComicRole
+            ->contains(fn (ComicRoleAssignment $assignment): bool => $assignment->role instanceof ComicAccessRole
                 && self::roleSatisfies($assignment->role, $permission));
     }
 
@@ -324,7 +324,7 @@ class Access
         return self::assignments($user)->contains(function (ComicRoleAssignment $assignment) use ($permission): bool {
             $role = $assignment->role;
 
-            return $role instanceof ComicRole
+            return $role instanceof ComicAccessRole
                 && $role->isUnscoped()
                 && self::roleSatisfies($role, $permission);
         });
@@ -369,9 +369,9 @@ class Access
         return $assignments;
     }
 
-    private static function roleSatisfies(ComicRole $role, string $permission): bool
+    private static function roleSatisfies(ComicAccessRole $role, string $permission): bool
     {
-        if (in_array('*', $role->permissions(), true)) {
+        if (in_array('*', $role->granted(), true)) {
             return true;
         }
 
@@ -388,7 +388,7 @@ class Access
         };
 
         foreach ($direct as $name) {
-            if (in_array($name, $role->permissions(), true)) {
+            if (in_array($name, $role->granted(), true)) {
                 return true;
             }
         }

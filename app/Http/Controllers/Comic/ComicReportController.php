@@ -6,6 +6,7 @@ use App\Comic\Access\ComicNavigation;
 use App\Comic\Access\ComicPermission;
 use App\Comic\Reporting\ComicReport;
 use App\Comic\Reporting\ReportLevel;
+use App\Comic\Reporting\ReportSettings;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -63,6 +64,24 @@ class ComicReportController extends Controller
         ]);
     }
 
+    public function xlsx(Request $request, string $level, ComicReport $reports): Response
+    {
+        $user = $this->authenticatedUser();
+        abort_unless($user->can(ComicPermission::REPORTS_EXPORT), 404);
+        $reportLevel = $this->level($user, $level);
+        $report = $reports->build(
+            $user,
+            $reportLevel,
+            $request->filled('church') ? $request->integer('church') : null,
+            $request->filled('region') ? $request->integer('region') : null,
+        );
+
+        return response($reports->toXlsx($report), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="comic-'.$reportLevel->value.'.xlsx"',
+        ]);
+    }
+
     public function pdf(Request $request, string $level, ComicReport $reports): Response
     {
         $user = $this->authenticatedUser();
@@ -86,7 +105,7 @@ class ComicReportController extends Controller
     {
         return array_values(array_filter(
             ReportLevel::cases(),
-            fn (ReportLevel $level) => $user->can($level->permission()),
+            fn (ReportLevel $level) => $user->can($level->permission()) && ReportSettings::enabled($level),
         ));
     }
 
@@ -96,6 +115,7 @@ class ComicReportController extends Controller
         abort_unless($reportLevel instanceof ReportLevel, 404);
         abort_unless($user->can(ComicPermission::REPORTS_VIEW), 404);
         abort_unless($user->can($reportLevel->permission()), 404);
+        abort_unless(ReportSettings::enabled($reportLevel), 404);
 
         return $reportLevel;
     }
