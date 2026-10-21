@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\ChurchRegistrationController;
 use App\Http\Controllers\Auth\PortalLoginController;
 use App\Http\Controllers\Auth\SponsorRegistrationController;
+use App\Http\Controllers\Comic\AssessmentIntroController;
 use App\Http\Controllers\Payments\PaymentWebhookController;
 use App\Http\Controllers\Portal\Admin\AdminAjaxResourceController;
 use App\Http\Controllers\Portal\Admin\AdminOptionsController;
@@ -45,6 +46,7 @@ Route::get('/pillars/education', [SiteController::class, 'pillarsEducation'])->n
 Route::get('/pillars/entrepreneurship', [SiteController::class, 'pillarsEntrepreneurship'])->name('pillars.entrepreneurship');
 Route::get('/pillars/church-communication', [SiteController::class, 'pillarsChurchCommunication'])->name('pillars.church-communication');
 Route::get('/comic', [SiteController::class, 'comicHome'])->name('comic.home');
+Route::get('/comic/assess', [AssessmentIntroController::class, 'show'])->name('comic.assess');
 Route::get('/sponsorship', [SiteController::class, 'sponsorship'])->name('sponsorship');
 Route::get('/sponsorship/children', [BeneficiaryProfileController::class, 'index'])->name('sponsorship.children');
 Route::get('/sponsorship/children/{slug}', [BeneficiaryProfileController::class, 'show'])->name('sponsorship.children.show');

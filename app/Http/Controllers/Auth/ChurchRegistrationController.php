@@ -50,7 +50,7 @@ class ChurchRegistrationController extends Controller
         $churchName = $user->churchProfile?->name ?? 'your church';
 
         return redirect()
-            ->route('portal.church')
+            ->intended(route('portal.church'))
             ->with('status', "Welcome. {$churchName}'s Church CoMiC Profile has been created.");
     }
 }
