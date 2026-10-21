@@ -38,6 +38,7 @@
         <env name="MPESA_ENABLED" value="false"/>
         <env name="AI_DRIVER" value="fake"/>
         <env name="AI_ASSISTANT_ENABLED" value="true"/>
+        <env name="SPEECH_DRIVER" value="fake"/>
         <env name="COMIC_2FA_REQUIRED_ROLES" value=""/>
         <env name="COMIC_2FA_REQUIRED_PORTAL_ROLES" value=""/>
     </php>

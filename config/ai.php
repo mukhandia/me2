@@ -20,4 +20,13 @@ return [
         'timeout' => (int) env('OPENAI_TIMEOUT', 30),
     ],
 
+    'speech' => [
+        'driver' => env('SPEECH_DRIVER', 'null'),
+        'max_kilobytes' => (int) env('SERMON_AUDIO_MAX_KB', 20480),
+        'key' => env('SPEECH_API_KEY', env('OPENAI_API_KEY')),
+        'url' => env('SPEECH_BASE_URL', env('OPENAI_BASE_URL', 'https://api.openai.com/v1')),
+        'model' => env('SPEECH_MODEL', 'whisper-1'),
+        'timeout' => (int) env('SPEECH_TIMEOUT', 60),
+    ],
+
 ];

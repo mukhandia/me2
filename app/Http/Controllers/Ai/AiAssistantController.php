@@ -25,7 +25,7 @@ class AiAssistantController extends Controller
         abort_unless($user->can(ComicPermission::AI_USE), 403);
 
         return view('pages.communication.ai.index', [
-            'tasks' => AiTask::cases(),
+            'tasks' => AiTask::assistantCases(),
             'churches' => $scope->churches($user)->orderBy('name')->get(),
             'user' => $user,
             'groups' => Navigation::groups($user, 'ai'),

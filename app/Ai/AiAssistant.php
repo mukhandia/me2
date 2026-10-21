@@ -14,7 +14,10 @@ class AiAssistant
 {
     public function __construct(private AiManager $manager) {}
 
-    public function draft(User $user, AiTask $task, string $input, ?Church $church, ?string $language = null): ContentItem
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function draft(User $user, AiTask $task, string $input, ?Church $church, ?string $language = null, array $attributes = []): ContentItem
     {
         $provider = $this->manager->provider();
 
@@ -24,20 +27,21 @@ class AiAssistant
 
         $result = $provider->complete($this->prompt($task, $input, $church, $language));
         $label = (string) config('ai.label', 'AI-generated');
-        $body = $label."\n\n".$result->text."\n\n".__('This draft needs a person to review and approve it before it can be published.');
+        $body = $label."\n\n".$result->text."\n\n".__('AI assists communication. It is not a theological authority. A person reviews and approves every draft before it is published.');
 
         $item = ContentItem::query()->create([
             'church_id' => $church?->id,
             'created_by' => $user->id,
             'updated_by' => $user->id,
-            'title' => $task->label(),
-            'channel' => __('Draft'),
+            'title' => $attributes['title'] ?? $task->label(),
+            'channel' => $attributes['channel'] ?? $task->channel(),
             'audience' => $church?->name,
             'summary' => $label,
             'body' => $body,
             'status' => ContentStatus::Draft,
             'ai_generated' => true,
             'ai_task' => $task->value,
+            'sermon_pack_id' => $attributes['sermon_pack_id'] ?? null,
         ]);
 
         AiUsageLog::query()->create([
@@ -58,15 +62,21 @@ class AiAssistant
     {
         $instruction = match ($task) {
             AiTask::DraftContent => 'Write a church communication draft from these notes. Keep the church voice and do not invent facts.',
-            AiTask::SummarizeSermon => 'Summarize this pasted sermon transcript or notes. Keep scripture references that appear in the text, list the main points, and leave application for the preacher to confirm. This is a draft summary of supplied text, not a recording or a theological ruling.',
-            AiTask::SermonToSocial => 'Turn this pasted sermon text into three short social posts. Do not add claims that are not in the source.',
+            AiTask::SummarizeSermon, AiTask::SermonSummary => 'Summarize this sermon transcript. List key points and keep scripture references that appear in the text. You assist communication and are not a theological authority. Leave application for a person to confirm.',
+            AiTask::SermonThemes => 'List the themes that appear in this sermon transcript. Do not add themes that are not supported by the text. You are not a theological authority.',
+            AiTask::SermonQuestions => 'Write small-group discussion questions drawn only from this sermon transcript. Mark them as drafts for a leader to accept or change.',
+            AiTask::SermonWebsite => 'Write a short website summary of this sermon transcript. Keep it brief and do not add claims that are not in the source.',
+            AiTask::SermonToSocial, AiTask::SermonSocial => 'Turn this sermon transcript into several short social posts. Do not add claims that are not in the source.',
+            AiTask::SermonWhatsapp => 'Write one WhatsApp message that shares this sermon with a church community. Use only the transcript.',
+            AiTask::SermonNewsletter => 'Write newsletter content from this sermon transcript. Keep scripture references that appear and do not invent stories.',
+            AiTask::SermonYoutube => 'Write a short YouTube description for this sermon transcript. Do not claim the description is an official church statement.',
             AiTask::ContentCalendar => 'Propose a four-week content calendar from these notes. Include a channel, audience, and message for each item.',
             AiTask::Translate => 'Translate the text into '.($language ?: 'the requested language').'. Preserve names and scripture references.',
             AiTask::ImproveReadability => 'Rewrite the text so a general church audience can read it. Keep the meaning.',
             AiTask::SummarizeReport => 'Summarize this report for church leaders. Use only the supplied text and keep numbers unchanged.',
             AiTask::SuggestStrategy => 'Suggest communication strategies a church team could consider. Present them as options for people to accept or reject.',
             AiTask::AnalyzePerformance => 'Comment on this church\'s own aggregated content results. Do not infer private identities.',
-            AiTask::AnalyzeAudience => 'Describe the audience pattern shown only by this church\'s aggregated channel results. Do not guess demographics that are not in the numbers.',
+            AiTask::AnalyzeAudience => 'Describe patterns in this church\'s aggregated audience groups, content types, channels, and campaigns. Suggest channels and formats. Do not refer to individual people and do not guess demographics that are not in the numbers.',
         };
 
         $context = $task->needsChurchAggregates()
