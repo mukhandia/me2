@@ -54,7 +54,11 @@ test('a guest application stores location and support areas', function () {
     $country = Country::factory()->create(['name' => 'Kenya']);
     $region = Region::factory()->create(['country_id' => $country->id, 'name' => 'Nairobi']);
 
-    $this->post(route('comic.join.store'), networkApplication())
+    $this->post(route('comic.join.store'), [
+        ...networkApplication(),
+        'privacy_consent' => '1',
+        'data_processing_consent' => '1',
+    ])
         ->assertRedirect(route('comic.join'));
 
     $application = ComicApplication::query()->where('email', 'amina.network@example.com')->first();

@@ -3,12 +3,15 @@
 namespace App\Http\Requests\Auth;
 
 use App\Geography\Support\RegistrationGeography;
+use App\Http\Requests\Concerns\RequiresDataConsent;
 use App\Models\Church;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterChurchRequest extends FormRequest
 {
+    use RequiresDataConsent;
+
     /**
      * @return array<string, string>
      */
@@ -53,6 +56,7 @@ class RegisterChurchRequest extends FormRequest
             'region_id' => ['nullable', 'integer'],
             'denomination_id' => ['nullable', 'integer'],
             'password' => ['required', 'confirmed', Password::defaults()],
+            ...$this->consentRules(),
         ];
     }
 
@@ -64,6 +68,7 @@ class RegisterChurchRequest extends FormRequest
         return [
             'email.unique' => 'An account with this email already exists. Please sign in instead.',
             'location.required' => 'Please provide the church physical location.',
+            ...$this->consentMessages(),
         ];
     }
 
@@ -97,6 +102,8 @@ class RegisterChurchRequest extends FormRequest
             'county_id',
             'region_id',
             'denomination_id',
+            'privacy_consent',
+            'data_processing_consent',
         ]);
 
         return $data;

@@ -42,6 +42,8 @@ function churchRegistrationPayload(array $overrides = []): array
         'communication_channels' => $channels,
         'password' => 'password',
         'password_confirmation' => 'password',
+        'privacy_consent' => '1',
+        'data_processing_consent' => '1',
     ], $overrides);
 }
 

@@ -10,6 +10,7 @@ use App\Http\Requests\Comic\StoreComicApplicationRequest;
 use App\Network\NetworkProfession;
 use App\Notifications\Comic\ComicNotifier;
 use App\Notifications\Comic\PermissionRecipients;
+use App\Security\ConsentRecorder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -30,7 +31,7 @@ class PublicAccessController extends Controller
         ]);
     }
 
-    public function store(StoreComicApplicationRequest $request): RedirectResponse
+    public function store(StoreComicApplicationRequest $request, ConsentRecorder $consents): RedirectResponse
     {
         $application = ComicApplication::query()->create([
             'name' => $request->string('name')->toString(),
@@ -48,6 +49,8 @@ class PublicAccessController extends Controller
             'support_areas' => $request->input('support_areas'),
             'status' => 'pending',
         ]);
+
+        $consents->capture($application);
 
         app(ComicNotifier::class)->announce(
             app(PermissionRecipients::class)->for(ComicPermission::NETWORK_MANAGE),

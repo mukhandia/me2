@@ -1,8 +1,8 @@
-<x-layouts.site title="My learning | CoMiC Learning Centre" description="Your CoMiC Learning Centre registrations and progress.">
+<x-layouts.site :title="__('My learning | CoMiC Learning Centre')" :description="__('Your CoMiC Learning Centre registrations and progress.')">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
-        <h1 class="text-3xl font-semibold">My learning</h1>
+        <h1 class="text-3xl font-semibold">{{ __('My learning') }}</h1>
 
         <div class="mt-8 grid gap-4">
             @forelse ($enrollments as $enrollment)

@@ -7,7 +7,7 @@
 ])
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', $currentLocale ?? app()->getLocale()) }}" @class(['low-data' => $lowDataMode ?? false])>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,6 +20,12 @@
     <meta property="og:description" content="{{ $description }}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="/favicon.png" type="image/png">
+    <style>
+        html.low-data img:not([data-essential]),
+        html.low-data video,
+        html.low-data iframe,
+        html.low-data [data-heavy] { display: none !important; }
+    </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
@@ -41,6 +47,9 @@
                     <img
                         src="{{ asset('images/me2-logo.png') }}"
                         alt="ME2 Foundation logo"
+                        width="160"
+                        height="40"
+                        data-essential="true"
                         class="h-10 w-auto max-w-[160px] rounded-lg bg-white object-contain px-2 py-1"
                     >
                     <span class="eyebrow block truncate text-sidebar-foreground/60">{{ $role }}</span>
@@ -79,6 +88,9 @@
             </nav>
 
             <div class="mt-auto shrink-0 space-y-3 border-t border-sidebar-border px-4 py-5 sm:px-5">
+                <x-preferences.bar id="dashboard-locale" />
+                <a href="{{ route('account.security') }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-sidebar-border px-5 text-sm text-sidebar-foreground/80">{{ __('security.security_link') }}</a>
+                <a href="{{ route('account.privacy') }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-sidebar-border px-5 text-sm text-sidebar-foreground/80">{{ __('security.privacy_link') }}</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-sidebar-border px-5 text-sm text-sidebar-foreground/80 transition-colors hover:border-accent hover:text-accent">

@@ -17,6 +17,8 @@ test('sponsor can register view sponsored child and download sponsorship report'
         'password' => 'password',
         'password_confirmation' => 'password',
         'country' => 'Kenya',
+        'privacy_consent' => '1',
+        'data_processing_consent' => '1',
     ])->assertRedirect(route('portal.sponsor'));
 
     $sponsor = User::query()->where('email', 'nova.sponsor@example.com')->first();

@@ -98,6 +98,8 @@ test('guests hold only public visitor permissions', function () {
         'region' => 'Nairobi',
         'availability' => 'available',
         'support_areas' => ['training'],
+        'privacy_consent' => '1',
+        'data_processing_consent' => '1',
     ])->assertRedirect(route('comic.join'));
 
     expect(ComicApplication::query()->where('email', 'amina@example.com')->exists())->toBeTrue();
@@ -121,6 +123,8 @@ test('a duplicate public application is rejected', function () {
         'region' => 'Nairobi',
         'availability' => 'available',
         'support_areas' => ['training'],
+        'privacy_consent' => '1',
+        'data_processing_consent' => '1',
     ])->assertSessionHasErrors('email');
 });
 

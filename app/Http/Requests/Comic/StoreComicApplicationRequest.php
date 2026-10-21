@@ -5,12 +5,15 @@ namespace App\Http\Requests\Comic;
 use App\Comic\Access\ComicApplication;
 use App\Geography\Models\Region;
 use App\Geography\Support\RegistrationGeography;
+use App\Http\Requests\Concerns\RequiresDataConsent;
 use App\Network\NetworkProfession;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreComicApplicationRequest extends FormRequest
 {
+    use RequiresDataConsent;
+
     public function authorize(): bool
     {
         return true;
@@ -38,7 +41,16 @@ class StoreComicApplicationRequest extends FormRequest
             'availability' => ['required', Rule::in(array_keys(config('mentorship.availability')))],
             'support_areas' => ['required', 'array', 'min:1'],
             'support_areas.*' => ['string', Rule::in(array_keys(config('mentorship.areas')))],
+            ...$this->consentRules(),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return $this->consentMessages();
     }
 
     protected function prepareForValidation(): void

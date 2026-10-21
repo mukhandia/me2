@@ -1,4 +1,4 @@
-<x-layouts.site title="{{ $enrollment->course->title }} | Learning" description="Online lesson for {{ $enrollment->course->title }}.">
+<x-layouts.site title="{{ $enrollment->course->title }} | {{ __('Learning') }}" :description="__('Online lesson for :course.', ['course' => $enrollment->course->title])">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
@@ -12,7 +12,7 @@
 
         <div class="mt-8 grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
             <aside>
-                <h2 class="text-sm font-medium uppercase tracking-wide text-muted-foreground">Lessons</h2>
+                <h2 class="text-sm font-medium uppercase tracking-wide text-muted-foreground">{{ __('Lessons') }}</h2>
                 <ul class="mt-3 space-y-2 text-sm">
                     @foreach ($enrollment->course->lessons as $item)
                         <li>
@@ -50,12 +50,19 @@
                     <p class="text-sm text-primary">{{ $lesson->type->label() }}</p>
                     <h2 class="mt-2 text-2xl font-semibold">{{ $lesson->title }}</h2>
 
-                    @if ($embed = $lesson->videoEmbedUrl())
-                        <div class="mt-6 aspect-video">
-                            <iframe class="h-full w-full rounded-xl" src="{{ $embed }}" title="{{ $lesson->title }}" allowfullscreen></iframe>
+                    @if ($lowDataMode ?? false)
+                        <p class="mt-6 text-sm text-muted-foreground" data-heavy>
+                            {{ __('security.video_hidden') }}
+                            @if ($lesson->video_url)
+                                <a class="text-primary underline" href="{{ $lesson->video_url }}">{{ __('security.open_video') }}</a>
+                            @endif
+                        </p>
+                    @elseif ($embed = $lesson->videoEmbedUrl())
+                        <div class="mt-6 aspect-video" data-heavy>
+                            <iframe class="h-full w-full rounded-xl" src="{{ $embed }}" title="{{ $lesson->title }}" allowfullscreen loading="lazy"></iframe>
                         </div>
                     @elseif ($lesson->video_url)
-                        <video class="mt-6 w-full rounded-xl" controls src="{{ $lesson->video_url }}">
+                        <video class="mt-6 w-full rounded-xl" controls src="{{ $lesson->video_url }}" data-heavy>
                             <a href="{{ $lesson->video_url }}">{{ __('Watch the lesson video') }}</a>
                         </video>
                     @elseif ($lesson->type === \App\Enums\Learning\LessonType::Video)
@@ -67,7 +74,7 @@
                     @endif
 
                     @if ($lesson->resources->isNotEmpty())
-                        <h3 class="mt-6 font-medium">PDF resources</h3>
+                        <h3 class="mt-6 font-medium">{{ __('PDF resources') }}</h3>
                         <ul class="mt-2 space-y-2 text-sm">
                             @foreach ($lesson->resources as $resource)
                                 <li><a class="text-primary" href="{{ route('learning.resources.show', [$enrollment, $resource]) }}">{{ $resource->title }}</a></li>

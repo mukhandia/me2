@@ -4,94 +4,98 @@ $supportingActions = \App\Comic\Content\ComicCallsToAction::supporting();
 $allActions = \App\Comic\Content\ComicCallsToAction::all();
 
 $coreProblems = [
-    ['icon' => 'message-square', 'text' => 'Fragmented and inconsistent messaging'],
-    ['icon' => 'radio', 'text' => 'Limited understanding of media and digital culture'],
-    ['icon' => 'settings', 'text' => 'Weak or absent communication systems'],
-    ['icon' => 'users', 'text' => 'Underdeveloped communication capacity'],
-    ['icon' => 'laptop', 'text' => 'Low and uneven adoption of communication technologies'],
-    ['icon' => 'activity', 'text' => 'Reactive rather than intentional public engagement'],
+    ['icon' => 'message-square', 'text' => __('Fragmented and inconsistent messaging')],
+    ['icon' => 'radio', 'text' => __('Limited understanding of media and digital culture')],
+    ['icon' => 'settings', 'text' => __('Weak or absent communication systems')],
+    ['icon' => 'users', 'text' => __('Underdeveloped communication capacity')],
+    ['icon' => 'laptop', 'text' => __('Low and uneven adoption of communication technologies')],
+    ['icon' => 'activity', 'text' => __('Reactive rather than intentional public engagement')],
 ];
 
 $developmentLevels = [
     [
-        'heading' => 'LEVEL 1: FOUNDATION – Theology & Literacy',
+        'heading' => __('LEVEL 1: FOUNDATION – Theology & Literacy'),
         'items' => [
             [
-                'label' => 'Theology',
-                'body' => 'Grounding church communication in biblical truth and the Church’s understanding of witness, proclamation, and mission.',
+                'label' => __('Theology'),
+                'body' => __('Grounding church communication in biblical truth and the Church’s understanding of witness, proclamation, and mission.'),
             ],
             [
-                'label' => 'Literacy',
-                'body' => 'Equipping churches to understand communication environments, including media systems, cultural dynamics, public narratives, and digital communication behavior.',
+                'label' => __('Literacy'),
+                'body' => __('Equipping churches to understand communication environments, including media systems, cultural dynamics, public narratives, and digital communication behavior.'),
             ],
         ],
     ],
     [
-        'heading' => 'LEVEL 2: SYSTEMS – Infrastructure & Capacity',
+        'heading' => __('LEVEL 2: SYSTEMS – Infrastructure & Capacity'),
         'items' => [
             [
-                'label' => 'Infrastructure',
-                'body' => 'Building structured communication systems, platforms, and workflows that enable consistent content creation, management, and distribution.',
+                'label' => __('Infrastructure'),
+                'body' => __('Building structured communication systems, platforms, and workflows that enable consistent content creation, management, and distribution.'),
             ],
             [
-                'label' => 'Capacity',
-                'body' => 'Developing communication leadership within churches through structured training, role definition, and ongoing mentorship.',
+                'label' => __('Capacity'),
+                'body' => __('Developing communication leadership within churches through structured training, role definition, and ongoing mentorship.'),
             ],
         ],
     ],
     [
-        'heading' => 'LEVEL 3: ACCELERATION – Emerging Technologies',
+        'heading' => __('LEVEL 3: ACCELERATION – Emerging Technologies'),
         'items' => [
             [
-                'label' => 'Emerging Technologies (Artificial Intelligence, Digital Media Platforms, Data Analytics, Automation Systems)',
-                'body' => 'Integrating modern technologies to enhance communication effectiveness and reach.',
+                'label' => __('Emerging Technologies (Artificial Intelligence, Digital Media Platforms, Data Analytics, Automation Systems)'),
+                'body' => __('Integrating modern technologies to enhance communication effectiveness and reach.'),
             ],
         ],
     ],
 ];
 
 $journeySteps = [
-    'Phase 1: Communication Status Assessment',
-    'Phase 2: Intervention Design',
-    'Phase 3: Capacity Building',
-    'Phase 4: Infrastructure Development',
-    'Phase 5: Implementation Support',
-    'Phase 6: Continuous Improvement',
+    __('Phase 1: Communication Status Assessment'),
+    __('Phase 2: Intervention Design'),
+    __('Phase 3: Capacity Building'),
+    __('Phase 4: Infrastructure Development'),
+    __('Phase 5: Implementation Support'),
+    __('Phase 6: Continuous Improvement'),
 ];
 
 $interventionAreas = [
-    ['icon' => 'clipboard-list', 'title' => 'Communication audits and diagnostics'],
-    ['icon' => 'radio', 'title' => 'Church communication strategy development'],
-    ['icon' => 'graduation-cap', 'title' => 'Training and certification of communication teams'],
-    ['icon' => 'laptop', 'title' => 'Digital communication systems'],
-    ['icon' => 'message-square', 'title' => 'Narrative shaping and crisis communication support'],
-    ['icon' => 'file-text', 'title' => 'Content production systems'],
-    ['icon' => 'sparkles', 'title' => 'Emerging technologies-enabled tools'],
-    ['icon' => 'users', 'title' => 'Regional learning hubs'],
+    ['icon' => 'clipboard-list', 'title' => __('Communication audits and diagnostics')],
+    ['icon' => 'radio', 'title' => __('Church communication strategy development')],
+    ['icon' => 'graduation-cap', 'title' => __('Training and certification of communication teams')],
+    ['icon' => 'laptop', 'title' => __('Digital communication systems')],
+    ['icon' => 'message-square', 'title' => __('Narrative shaping and crisis communication support')],
+    ['icon' => 'file-text', 'title' => __('Content production systems')],
+    ['icon' => 'sparkles', 'title' => __('Emerging technologies-enabled tools')],
+    ['icon' => 'users', 'title' => __('Regional learning hubs')],
 ];
 @endphp
 
 <x-layouts.site
-    title="CoMiC Home | Communications Mission for Churches"
-    description="CoMiC equips churches to move from to a structured fragmented communication, clear, and credible Gospel witness."
+    :title="__('CoMiC Home | Communications Mission for Churches')"
+    :description="__('CoMiC equips churches to move from to a structured fragmented communication, clear, and credible Gospel witness.')"
 >
     {{-- A. CoMiC introduction --}}
     <section class="relative isolate overflow-hidden bg-ink">
         <img
             src="{{ asset('images/church.jpg') }}"
+            srcset="{{ asset('images/church.jpg') }} 960w, {{ asset('images/church.jpg') }} 1920w"
+            sizes="100vw"
             alt="A church media team preparing cameras and livestream equipment before a service"
             width="1920"
             height="1280"
+            fetchpriority="high"
+            data-heavy
             class="absolute inset-0 size-full object-cover object-center opacity-45"
         >
         <div class="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/70 to-ink/90" aria-hidden="true"></div>
         <x-site.container class="relative py-16 text-center sm:py-20 lg:py-24">
             <div class="mx-auto max-w-3xl">
                 <x-site.heading as="h1" size="xl" class="rise text-ink-foreground drop-shadow-sm">
-                    CoMiC
+                    {{ __('CoMiC') }}
                 </x-site.heading>
                 <p class="rise mt-6 font-display text-2xl italic text-accent sm:text-3xl">
-                    Communications Mission for Churches
+                    {{ __('Communications Mission for Churches') }}
                 </p>
                 <p class="rise mx-auto mt-8 max-w-2xl text-[1.125rem] font-medium leading-[1.7] text-ink-foreground">
                     {{ \App\Comic\Content\ComicCopy::text('hero_identity') }}
@@ -116,15 +120,18 @@ $interventionAreas = [
             <div class="lg:col-span-5">
                 <div class="lg:sticky lg:top-20">
                     <x-site.heading as="h2" size="md">
-                        CoMiC (Communications Mission for Churches)
+                        {{ __('CoMiC (Communications Mission for Churches)') }}
                     </x-site.heading>
                     <div class="mt-6 overflow-hidden rounded-2xl shadow-lift">
                         <img
                             src="{{ asset('images/church.jpg') }}"
+                            srcset="{{ asset('images/church.jpg') }} 800w, {{ asset('images/church.jpg') }} 1600w"
+                            sizes="(min-width: 1024px) 40vw, 100vw"
                             alt="A church media team preparing cameras and livestream equipment before a service"
                             width="1600"
                             height="1200"
                             loading="lazy"
+                            decoding="async"
                             class="aspect-[4/3] w-full object-cover"
                         >
                     </div>
@@ -156,7 +163,7 @@ $interventionAreas = [
 
                 <article class="relative overflow-hidden rounded-2xl border border-border bg-ink p-6 text-ink-foreground shadow-lift sm:p-7">
                     <div class="absolute inset-y-0 left-0 w-1.5 bg-accent" aria-hidden="true"></div>
-                    <p class="eyebrow text-accent">Conviction</p>
+                    <p class="eyebrow text-accent">{{ __('Conviction') }}</p>
                     <p class="mt-4 font-display text-2xl leading-snug sm:text-[1.85rem]">
                         {{ \App\Comic\Content\ComicCopy::text('conviction') }}
                     </p>
@@ -174,7 +181,7 @@ $interventionAreas = [
                     <span class="grid size-12 place-items-center rounded-xl bg-accent text-accent-foreground">
                         <x-icon name="target" class="size-6" />
                     </span>
-                    <x-site.heading as="h2" size="md" class="mt-5">Vision</x-site.heading>
+                    <x-site.heading as="h2" size="md" class="mt-5">{{ __('Vision') }}</x-site.heading>
                     <div class="mt-4 h-px w-14 bg-accent" aria-hidden="true"></div>
                     <p class="mt-5 font-display text-2xl leading-snug text-foreground sm:text-[1.85rem] sm:leading-[1.35]">
                         {{ \App\Comic\Content\ComicCopy::text('vision') }}
@@ -188,7 +195,7 @@ $interventionAreas = [
                     <span class="grid size-12 place-items-center rounded-xl bg-accent text-accent-foreground">
                         <x-icon name="compass" class="size-6" />
                     </span>
-                    <x-site.heading as="h2" size="md" class="mt-5 text-primary-foreground">Mission</x-site.heading>
+                    <x-site.heading as="h2" size="md" class="mt-5 text-primary-foreground">{{ __('Mission') }}</x-site.heading>
                     <div class="mt-4 h-px w-14 bg-accent" aria-hidden="true"></div>
                     <p class="mt-5 text-[1.0625rem] leading-[1.85] text-primary-foreground/95 sm:text-lg">
                         {{ \App\Comic\Content\ComicCopy::text('mission') }}
@@ -196,11 +203,11 @@ $interventionAreas = [
 
                     <ul class="mt-7 grid gap-3 sm:grid-cols-2" role="list">
                         @foreach ([
-                            'theological grounding',
-                            'literacy development',
-                            'systems building',
-                            'leadership capacity',
-                            'responsible integration of emerging technologies',
+                            __('theological grounding'),
+                            __('literacy development'),
+                            __('systems building'),
+                            __('leadership capacity'),
+                            __('responsible integration of emerging technologies'),
                         ] as $pillar)
                             <li class="rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 px-4 py-3 text-[0.9rem] font-medium leading-snug text-primary-foreground">
                                 {{ $pillar }}
@@ -215,7 +222,7 @@ $interventionAreas = [
     {{-- Core problem --}}
     <x-site.section id="core-problem" tone="surface" size="tight">
         <div class="mx-auto max-w-3xl text-center">
-            <x-site.heading as="h2" size="md">Core Problem Statement</x-site.heading>
+            <x-site.heading as="h2" size="md">{{ __('Core Problem Statement') }}</x-site.heading>
             <p class="mt-4 text-[1.0625rem] leading-[1.85] text-muted-foreground">
                 {{ \App\Comic\Content\ComicCopy::text('core_problem') }}
             </p>
@@ -245,7 +252,7 @@ $interventionAreas = [
         <div class="mt-6 overflow-hidden rounded-2xl border border-border bg-ink text-ink-foreground shadow-lift">
             <div class="grid lg:grid-cols-12">
                 <div class="flex items-center justify-center border-b border-ink-foreground/10 bg-ink-foreground/5 px-6 py-6 lg:col-span-3 lg:border-r lg:border-b-0">
-                    <p class="font-display text-3xl italic text-accent sm:text-4xl">Impact</p>
+                    <p class="font-display text-3xl italic text-accent sm:text-4xl">{{ __('Impact') }}</p>
                 </div>
                 <div class="px-6 py-6 lg:col-span-9 lg:px-8">
                     <p class="text-[1.0625rem] leading-[1.85] text-ink-foreground/90 lg:text-lg">
@@ -265,23 +272,23 @@ $interventionAreas = [
 
             <div class="relative grid gap-8 p-7 sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
                 <div class="lg:col-span-4">
-                    <x-site.heading as="h2" size="md">Strategic Objective</x-site.heading>
+                    <x-site.heading as="h2" size="md">{{ __('Strategic Objective') }}</x-site.heading>
                     <div class="mt-5 hidden h-px w-16 bg-accent lg:block" aria-hidden="true"></div>
                 </div>
 
                 <div class="lg:col-span-8">
                     <p class="font-display text-2xl leading-snug text-foreground sm:text-3xl lg:text-[2.15rem] lg:leading-[1.35]">
-                        To enable churches to develop intentional, structured, and contextually responsive communication systems that strengthen both internal ministry coherence and external witness.
+                        {{ __('To enable churches to develop intentional, structured, and contextually responsive communication systems that strengthen both internal ministry coherence and external witness.') }}
                     </p>
 
                     <div class="mt-6 grid gap-4 sm:grid-cols-2">
                         <div class="rounded-2xl border border-border bg-surface/80 p-5">
-                            <p class="text-[0.7rem] font-medium tracking-[0.14em] text-primary uppercase">Internal</p>
-                            <p class="mt-2 text-[0.98rem] font-medium leading-snug text-foreground">internal ministry coherence</p>
+                            <p class="text-[0.7rem] font-medium tracking-[0.14em] text-primary uppercase">{{ __('Internal') }}</p>
+                            <p class="mt-2 text-[0.98rem] font-medium leading-snug text-foreground">{{ __('internal ministry coherence') }}</p>
                         </div>
                         <div class="rounded-2xl border border-border bg-surface/80 p-5">
-                            <p class="text-[0.7rem] font-medium tracking-[0.14em] text-secondary uppercase">External</p>
-                            <p class="mt-2 text-[0.98rem] font-medium leading-snug text-foreground">external witness</p>
+                            <p class="text-[0.7rem] font-medium tracking-[0.14em] text-secondary uppercase">{{ __('External') }}</p>
+                            <p class="mt-2 text-[0.98rem] font-medium leading-snug text-foreground">{{ __('external witness') }}</p>
                         </div>
                     </div>
                 </div>
@@ -293,7 +300,7 @@ $interventionAreas = [
     <x-site.section id="framework" tone="surface" size="tight">
         <div class="max-w-3xl">
             <x-site.heading as="h2" size="md">
-                CoMiC Framework: Pillars as Development Levels
+                {{ __('CoMiC Framework: Pillars as Development Levels') }}
             </x-site.heading>
         </div>
 
@@ -350,7 +357,7 @@ $interventionAreas = [
     {{-- Implementation journey --}}
     <x-site.section id="implementation-journey" size="tight">
         <div class="max-w-3xl">
-            <x-site.heading as="h2" size="md">Implementation Approach</x-site.heading>
+            <x-site.heading as="h2" size="md">{{ __('Implementation Approach') }}</x-site.heading>
         </div>
         <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @foreach ($journeySteps as $step)
@@ -367,7 +374,7 @@ $interventionAreas = [
     {{-- Key intervention areas --}}
     <x-site.section id="intervention-areas" tone="surface" size="tight">
         <div class="max-w-3xl">
-            <x-site.heading as="h2" size="md">Key Intervention Areas</x-site.heading>
+            <x-site.heading as="h2" size="md">{{ __('Key Intervention Areas') }}</x-site.heading>
         </div>
         <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($interventionAreas as $area)
@@ -385,7 +392,7 @@ $interventionAreas = [
     <x-site.section id="expected-outcomes" size="tight">
         <div class="grid gap-6 lg:grid-cols-12 lg:gap-10 lg:items-center">
             <div class="lg:col-span-5">
-                <x-site.heading as="h2" size="md">Expected Outcomes</x-site.heading>
+                <x-site.heading as="h2" size="md">{{ __('Expected Outcomes') }}</x-site.heading>
             </div>
             <x-site.prose class="lg:col-span-7">
                 <p>
@@ -399,7 +406,7 @@ $interventionAreas = [
     <x-site.section id="call-to-action" tone="ink" size="tight" class="!text-ink-foreground">
         <div class="mx-auto max-w-3xl text-center">
             <x-site.heading as="h2" size="lg" class="text-ink-foreground">
-                One-Line Identity
+                {{ __('One-Line Identity') }}
             </x-site.heading>
             <p class="mx-auto mt-4 max-w-2xl text-[1.0625rem] leading-[1.85] text-ink-foreground">
                 {{ \App\Comic\Content\ComicCopy::text('hero_identity') }}
@@ -418,7 +425,7 @@ $interventionAreas = [
                         {{ $action['label'] }}
                     </span>
                     <span class="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-medium text-accent">
-                        Continue
+                        {{ __('Continue') }}
                         <x-icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-1" />
                     </span>
                 </a>

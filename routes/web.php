@@ -225,3 +225,4 @@ require __DIR__.'/learning.php';
 require __DIR__.'/notifications.php';
 require __DIR__.'/events.php';
 require __DIR__.'/feedback.php';
+require __DIR__.'/security.php';

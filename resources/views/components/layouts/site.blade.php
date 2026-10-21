@@ -5,7 +5,7 @@
 ])
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', $currentLocale ?? app()->getLocale()) }}" @class(['low-data' => $lowDataMode ?? false])>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,6 +20,12 @@
         <meta name="robots" content="{{ $robots }}">
     @endif
     <link rel="icon" href="/favicon.png" type="image/png">
+    <style>
+        html.low-data img:not([data-essential]),
+        html.low-data video,
+        html.low-data iframe,
+        html.low-data [data-heavy] { display: none !important; }
+    </style>
     <link rel="apple-touch-icon" href="/favicon.png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

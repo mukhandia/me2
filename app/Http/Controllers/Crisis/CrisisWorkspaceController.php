@@ -15,6 +15,7 @@ use App\Models\Crisis\CrisisGuideline;
 use App\Models\Crisis\CrisisPlan;
 use App\Models\Crisis\CrisisResponseTemplate;
 use App\Models\User;
+use App\Security\SensitiveAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -23,10 +24,15 @@ use Illuminate\View\View;
 
 class CrisisWorkspaceController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, SensitiveAudit $audit): View
     {
         $user = $this->authenticatedUser();
         abort_unless(Access::canAnyCrisis($user), 403);
+
+        $audit->record($user, SensitiveAudit::CRISIS_ACCESSED, 'Opened the crisis communication workspace', null, [
+            'church_id' => $request->filled('church_id') ? $request->integer('church_id') : null,
+            'hub_id' => $request->filled('hub_id') ? $request->integer('hub_id') : null,
+        ]);
 
         $scope = $this->scope($request, $user);
         $plan = CrisisPlan::query()

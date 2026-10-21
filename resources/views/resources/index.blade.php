@@ -1,71 +1,71 @@
-<x-geography.shell title="Resource library" :user="$user" :groups="$groups">
+<x-geography.shell :title="__('Resource library')" :user="$user" :groups="$groups">
     <x-ui.page-header
-        title="Resource library"
-        description="Search CoMiC resources by keyword, category, type, and tag. Downloads follow the access set for each resource."
+        :title="__('Resource library')"
+        :description="__('Search CoMiC resources by keyword, category, type, and tag. Downloads follow the access set for each resource.')"
     />
 
-    <x-ui.card title="Search and filter">
+    <x-ui.card :title="__('Search and filter')">
         <form method="GET" action="{{ route('resources.index') }}" class="grid gap-4 md:grid-cols-4">
-            <x-ui.input label="Search" name="q" :value="$filters['q']" />
-            <x-ui.select label="Category" name="category">
-                <option value="">All categories</option>
+            <x-ui.input :label="__('Search')" name="q" :value="$filters['q']" />
+            <x-ui.select :label="__('Category')" name="category">
+                <option value="">{{ __('All categories') }}</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->id }}" @selected($filters['category'] == $category->id)>{{ $category->name }}</option>
                 @endforeach
             </x-ui.select>
-            <x-ui.select label="Type" name="type">
-                <option value="">All types</option>
+            <x-ui.select :label="__('Type')" name="type">
+                <option value="">{{ __('All types') }}</option>
                 @foreach ($types as $value => $label)
                     <option value="{{ $value }}" @selected($filters['type'] === $value)>{{ $label }}</option>
                 @endforeach
             </x-ui.select>
-            <x-ui.input label="Tag" name="tag" :value="$filters['tag']" />
+            <x-ui.input :label="__('Tag')" name="tag" :value="$filters['tag']" />
             <div class="md:col-span-4">
-                <x-ui.button type="submit">Apply</x-ui.button>
+                <x-ui.button type="submit">{{ __('Apply') }}</x-ui.button>
             </div>
         </form>
     </x-ui.card>
 
     @if ($canManage)
-        <x-ui.card title="Add a category">
+        <x-ui.card :title="__('Add a category')">
             <form method="POST" action="{{ route('resources.categories.store') }}" class="flex flex-wrap items-end gap-3">
                 @csrf
-                <div class="min-w-[16rem] flex-1">
-                    <x-ui.input label="Name" name="name" required />
+                <div class="w-full min-w-0 flex-1 sm:min-w-[16rem]">
+                    <x-ui.input :label="__('Name')" name="name" required />
                 </div>
-                <x-ui.button type="submit">Save category</x-ui.button>
+                <x-ui.button type="submit">{{ __('Save category') }}</x-ui.button>
             </form>
         </x-ui.card>
 
-        <x-ui.card title="Add a resource">
+        <x-ui.card :title="__('Add a resource')">
             <form method="POST" action="{{ route('resources.store') }}" enctype="multipart/form-data" class="grid gap-4 md:grid-cols-2">
                 @csrf
-                <x-ui.input label="Title" name="title" required />
-                <x-ui.select label="Category" name="library_category_id" required>
-                    <option value="">Select a category</option>
+                <x-ui.input :label="__('Title')" name="title" required />
+                <x-ui.select :label="__('Category')" name="library_category_id" required>
+                    <option value="">{{ __('Select a category') }}</option>
                     @foreach ($categories as $category)
                         <option value="{{ $category->id }}">{{ $category->name }}</option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.select label="Type" name="type" required>
+                <x-ui.select :label="__('Type')" name="type" required>
                     @foreach ($types as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.select label="Access" name="access_mode" required>
+                <x-ui.select :label="__('Access')" name="access_mode" required>
                     @foreach (config('resources.access_modes') as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.input label="Tags" name="tags" hint="Comma-separated." />
-                <x-ui.input label="External URL" name="external_url" type="url" />
-                <x-ui.input label="File" name="file" type="file" />
+                <x-ui.input :label="__('Tags')" name="tags" :hint="__('Comma-separated.')" />
+                <x-ui.input :label="__('External URL')" name="external_url" type="url" />
+                <x-ui.input :label="__('File')" name="file" type="file" />
                 <div class="md:col-span-2">
-                    <x-ui.textarea label="Summary" name="summary" />
+                    <x-ui.textarea :label="__('Summary')" name="summary" />
                 </div>
                 <input type="hidden" name="is_published" value="1">
                 <div class="md:col-span-2">
-                    <x-ui.button type="submit">Save resource</x-ui.button>
+                    <x-ui.button type="submit">{{ __('Save resource') }}</x-ui.button>
                 </div>
             </form>
         </x-ui.card>
@@ -94,7 +94,7 @@
                 </div>
             </x-ui.card>
         @empty
-            <x-ui.alert>No resources match this search.</x-ui.alert>
+            <x-ui.alert>{{ __('No resources match this search.') }}</x-ui.alert>
         @endforelse
     </div>
 

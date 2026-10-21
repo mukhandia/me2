@@ -10,9 +10,13 @@
             <div class="relative aspect-[16/9] overflow-hidden">
                 <img
                     src="{{ $pillar['image'] }}"
+                    srcset="{{ $pillar['image'] }} 800w, {{ $pillar['image'] }} 1600w"
+                    sizes="(min-width: 768px) 33vw, 100vw"
                     alt="{{ $pillar['alt'] }}"
                     width="1600"
                     height="900"
+                    loading="lazy"
+                    decoding="async"
                     class="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.04]"
                 >
                 <span class="absolute bottom-3 left-3 grid size-12 place-items-center rounded-full bg-accent text-accent-foreground shadow-soft">

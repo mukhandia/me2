@@ -16,6 +16,7 @@ use App\Resources\Models\LibraryCategory;
 use App\Resources\Models\LibraryResource;
 use App\Resources\Models\LibraryTag;
 use App\Resources\Support\Slugs;
+use App\Security\SecureDownload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -81,7 +82,7 @@ class LibraryController extends Controller
         ]);
     }
 
-    public function download(LibraryResource $resource, LibraryAccess $access): StreamedResponse|RedirectResponse
+    public function download(LibraryResource $resource, LibraryAccess $access, SecureDownload $downloads): StreamedResponse|RedirectResponse
     {
         $user = $this->authenticatedUser();
 
@@ -97,7 +98,13 @@ class LibraryController extends Controller
             abort(404);
         }
 
-        return Storage::disk('local')->download($resource->file_path, $resource->slug);
+        $downloads->assertSafePath($resource->file_path);
+
+        return Storage::disk('local')->download(
+            $resource->file_path,
+            $resource->slug,
+            $downloads->headers(),
+        );
     }
 
     public function store(StoreLibraryResourceRequest $request): RedirectResponse

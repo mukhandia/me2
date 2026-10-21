@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\ApplyComicPreferences;
 use App\Http\Middleware\EnsureAuthenticatedOrNotFound;
+use App\Http\Middleware\EnsureTwoFactorSatisfied;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Models\User;
 use Illuminate\Foundation\Application;
@@ -27,6 +29,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
             'auth.private' => EnsureAuthenticatedOrNotFound::class,
+        ]);
+
+        $middleware->web(append: [
+            ApplyComicPreferences::class,
+            EnsureTwoFactorSatisfied::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [

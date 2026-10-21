@@ -59,6 +59,7 @@
 
             <x-ui.input :label="__('Church or organisation')" name="church_name" :value="old('church_name')" />
             <x-ui.textarea :label="__('Anything else we should know?')" name="message">{{ old('message') }}</x-ui.textarea>
+            <x-security.consent-fields />
             <x-ui.button type="submit">{{ __('Submit application') }}</x-ui.button>
         </form>
     </div>

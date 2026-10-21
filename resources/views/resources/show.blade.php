@@ -2,24 +2,24 @@
     <x-ui.page-header :title="$resource->title" :description="$resource->summary">
         <p class="text-sm text-muted-foreground">
             {{ $resource->category?->name }} · {{ $types[$resource->type] ?? $resource->type }}
-            · {{ $resource->access_mode === 'restricted' ? 'Restricted' : 'Open to signed-in users' }}
+            · {{ $resource->access_mode === 'restricted' ? __('Restricted') : __('Open to signed-in users') }}
         </p>
     </x-ui.page-header>
 
     @if ($resource->body)
-        <x-ui.card title="About this resource">
+        <x-ui.card :title="__('About this resource')">
             <p class="whitespace-pre-line text-sm">{{ $resource->body }}</p>
         </x-ui.card>
     @endif
 
-    <x-ui.card title="Access">
+    <x-ui.card :title="__('Access')">
         <div class="flex flex-wrap gap-2">
             @foreach ($resource->tags as $tag)
                 <x-ui.badge>{{ $tag->name }}</x-ui.badge>
             @endforeach
         </div>
         <div class="mt-4">
-            <x-ui.button :href="route('resources.download', $resource)">Open or download</x-ui.button>
+            <x-ui.button :href="route('resources.download', $resource)">{{ __('Open or download') }}</x-ui.button>
         </div>
         @if ($resource->accessGrants->isNotEmpty())
             <ul class="mt-4 space-y-1 text-sm">
@@ -39,7 +39,7 @@
     </x-ui.card>
 
     @if ($canManage)
-        <x-ui.card title="Edit resource">
+        <x-ui.card :title="__('Edit resource')">
             <form method="POST" action="{{ route('resources.update', $resource) }}" enctype="multipart/form-data" class="grid gap-4 md:grid-cols-2">
                 @csrf
                 @method('PUT')
@@ -72,7 +72,7 @@
             </form>
         </x-ui.card>
 
-        <x-ui.card title="Download and access permissions">
+        <x-ui.card :title="__('Download and access permissions')">
             <form method="POST" action="{{ route('resources.grants.store', $resource) }}" class="grid gap-4 md:grid-cols-2">
                 @csrf
                 <x-ui.select label="Grant type" name="grant_type" required>

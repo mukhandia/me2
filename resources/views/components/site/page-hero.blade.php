@@ -32,13 +32,23 @@
             @if ($image)
                 <div class="lg:col-span-5">
                     <div class="overflow-hidden rounded-2xl shadow-lift">
-                        <img
-                            src="{{ $image }}"
-                            alt="{{ $imageAlt }}"
-                            width="1600"
-                            height="1200"
-                            class="aspect-[4/3] w-full object-cover lg:aspect-[5/4]"
-                        >
+                        @if ($lowDataMode ?? false)
+                            <div class="grid aspect-[4/3] place-items-center bg-surface px-4 text-center text-sm text-muted-foreground lg:aspect-[5/4]" role="img" aria-label="{{ $imageAlt }}">
+                                {{ __('security.image_hidden') }}
+                            </div>
+                        @else
+                            <img
+                                src="{{ $image }}"
+                                srcset="{{ $image }} 800w, {{ $image }} 1600w"
+                                sizes="(min-width: 1024px) 40vw, 100vw"
+                                alt="{{ $imageAlt }}"
+                                width="1600"
+                                height="1200"
+                                loading="lazy"
+                                decoding="async"
+                                class="aspect-[4/3] w-full object-cover lg:aspect-[5/4]"
+                            >
+                        @endif
                     </div>
                 </div>
             @endif
