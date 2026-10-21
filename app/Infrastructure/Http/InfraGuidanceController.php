@@ -81,7 +81,13 @@ class InfraGuidanceController extends Controller
 
         if ($partnershipId !== null) {
             $partnership = PartnershipApplication::query()->findOrFail($partnershipId);
-            abort_unless($partnership->status === PartnershipStatus::Approved, 422);
+
+            if ($partnership->status !== PartnershipStatus::Approved) {
+                throw ValidationException::withMessages([
+                    'partnership_application_id' => __('Choose an approved partnership or an approved expert.'),
+                ]);
+            }
+
             InfraGuidePartner::query()->firstOrCreate(
                 [
                     'infra_guidance_id' => $guidance->id,
@@ -93,7 +99,13 @@ class InfraGuidanceController extends Controller
 
         if ($expertId !== null) {
             $expert = ExpertProfile::query()->findOrFail($expertId);
-            abort_unless($expert->is_approved, 422);
+
+            if (! $expert->is_approved) {
+                throw ValidationException::withMessages([
+                    'expert_profile_id' => __('Choose an approved partnership or an approved expert.'),
+                ]);
+            }
+
             InfraGuidePartner::query()->firstOrCreate(
                 [
                     'infra_guidance_id' => $guidance->id,

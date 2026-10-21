@@ -143,7 +143,7 @@ test('trusted partners stay hidden until an administrator approves them', functi
         ->post(route('portal.admin.comic.programme.guidance.partners.store', $guidance), [
             'partnership_application_id' => $pending->id,
         ])
-        ->assertStatus(422);
+        ->assertSessionHasErrors('partnership_application_id');
 
     $this->actingAs($admin)
         ->post(route('portal.admin.comic.programme.guidance.partners.store', $guidance), [
