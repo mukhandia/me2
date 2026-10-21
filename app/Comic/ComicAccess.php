@@ -6,6 +6,7 @@ use App\Comic\Access\ComicPermission;
 use App\Comic\Access\ComicScope;
 use App\Models\ComicAssessment;
 use App\Models\ComicAssessmentShare;
+use App\Models\ComicPassportShare;
 use App\Models\User;
 
 /**
@@ -102,6 +103,26 @@ class ComicAccess
         }
 
         return $this->viewAnyAssessments($user) && $this->withinScope($user, $assessment);
+    }
+
+    public function viewPassportShare(User $user, ComicPassportShare $share): bool
+    {
+        if ($share->isExpired()) {
+            return false;
+        }
+
+        $share->loadMissing('church');
+
+        if ($share->church === null) {
+            return false;
+        }
+
+        if ((int) $share->user_id === (int) $user->id || (int) $share->church->user_id === (int) $user->id) {
+            return true;
+        }
+
+        return $this->viewAnyAssessments($user)
+            && $this->scope->allowsChurch($user, (int) $share->church_id);
     }
 
     private function withinScope(User $user, ComicAssessment $assessment): bool

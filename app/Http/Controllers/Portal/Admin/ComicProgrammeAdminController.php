@@ -9,6 +9,7 @@ use App\Models\ComicMaturityStage;
 use App\Models\ComicMaturityWeight;
 use App\Models\ComicProgrammeStage;
 use App\Models\ComicSkillArea;
+use App\Models\ComicTeamCapacityWeight;
 use App\Models\ComicTeamRole;
 use App\Models\ComicTechArea;
 use App\Models\ComicTechRule;
@@ -234,6 +235,40 @@ class ComicProgrammeAdminController extends Controller
         }
 
         return back()->with('status', __('Maturity index settings saved.'));
+    }
+
+    public function capacity(): View
+    {
+        $this->ensureCatalogue();
+
+        return view('pages.portal.comic.capacity-weights', [
+            'user' => $this->authenticatedUser(),
+            'groups' => ComicNavigation::admin('comic-programme'),
+            'weights' => ComicTeamCapacityWeight::query()->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    public function updateCapacity(Request $request): RedirectResponse
+    {
+        $this->ensureCatalogue();
+
+        $data = $request->validate([
+            'weights' => ['required', 'array'],
+            'weights.*.weight' => ['required', 'numeric', 'min:0', 'max:100'],
+            'weights.*.label' => ['required', 'string', 'max:80'],
+        ]);
+
+        foreach ($data['weights'] as $id => $weight) {
+            $active = $request->input('weights.'.$id.'.is_active');
+
+            ComicTeamCapacityWeight::query()->whereKey($id)->update([
+                'label' => $weight['label'],
+                'weight' => $weight['weight'],
+                'is_active' => $active === '1' || $active === 1 || (is_array($active) && in_array('1', $active, true)),
+            ]);
+        }
+
+        return back()->with('status', __('Team capacity weights saved.'));
     }
 
     private function ensureCatalogue(): void

@@ -29,6 +29,8 @@ Route::middleware('web')->group(function () {
             Route::delete('/technology/rules/{rule}', [ComicProgrammeAdminController::class, 'destroyTechnologyRule'])->name('technology.rules.destroy');
             Route::get('/maturity', [ComicProgrammeAdminController::class, 'maturity'])->name('maturity.edit');
             Route::put('/maturity', [ComicProgrammeAdminController::class, 'updateMaturity'])->name('maturity.update');
+            Route::get('/capacity', [ComicProgrammeAdminController::class, 'capacity'])->name('capacity.edit');
+            Route::put('/capacity', [ComicProgrammeAdminController::class, 'updateCapacity'])->name('capacity.update');
             Route::get('/churches/{church}/infrastructure', [ComicInfrastructureController::class, 'admin'])->name('churches.infrastructure');
             Route::put('/churches/{church}/infrastructure', [ComicInfrastructureController::class, 'adminUpdate'])->name('churches.infrastructure.update');
             Route::get('/churches/{church}/technology', [ComicTechnologyController::class, 'admin'])->name('churches.technology');
@@ -56,14 +58,10 @@ Route::middleware('web')->group(function () {
         ->prefix('portal/church/team')
         ->name('portal.church.team.')
         ->group(function () {
-            Route::put('/goals/{goal}/review', [ComicTeamController::class, 'reviewGoal'])->name('goals.review');
-            Route::put('/activities/{activity}/review', [ComicTeamController::class, 'reviewActivity'])->name('activities.review');
             Route::get('/', [ComicTeamController::class, 'index'])->name('index');
             Route::post('/', [ComicTeamController::class, 'store'])->name('store');
             Route::get('/{member}', [ComicTeamController::class, 'show'])->name('show');
             Route::put('/{member}/skills', [ComicTeamController::class, 'skills'])->name('skills');
             Route::post('/{member}/cpd', [ComicTeamController::class, 'cpd'])->name('cpd.store');
-            Route::post('/{member}/goals', [ComicTeamController::class, 'goal'])->name('goals.store');
-            Route::post('/{member}/activities', [ComicTeamController::class, 'activity'])->name('activities.store');
         });
 });

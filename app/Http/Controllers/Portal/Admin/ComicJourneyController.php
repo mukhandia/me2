@@ -58,7 +58,8 @@ class ComicJourneyController extends Controller
             'journey' => $journey,
             'phases' => ComicJourneyPhase::cases(),
             'stages' => ComicProgrammeStage::query()->orderBy('phase_number')->get(),
-            'cycle' => ComicPracticeCycle::current($journey->phaseEnum(), $this->journeys->reassessed($church)),
+            'cycle' => ComicPracticeCycle::current($journey->phaseEnum()),
+            'accelerated' => $this->journeys->accelerateAchieved($church),
             'canOverride' => $this->access->overrideJourney($user, $church),
             'overrideRoute' => route('portal.admin.comic.journey.override', $church),
         ]);

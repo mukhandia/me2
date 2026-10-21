@@ -5,14 +5,17 @@ namespace App\Comic;
 use App\Enums\ComicAssessmentStatus;
 use App\Enums\ComicInterventionStatus;
 use App\Enums\ComicJourneyPhase;
+use App\Enums\ComicTechAssessmentStatus;
 use App\Enums\Learning\EnrollmentStatus;
 use App\Models\Church;
 use App\Models\ComicAssessment;
+use App\Models\ComicAssessmentScore;
 use App\Models\ComicInfraArea;
 use App\Models\ComicInfraRating;
 use App\Models\ComicIntervention;
 use App\Models\ComicJourney;
 use App\Models\ComicProgrammeStage;
+use App\Models\ComicTechAssessment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -22,31 +25,68 @@ class ComicJourneySync
     public function automaticPhase(Church $church): ComicJourneyPhase
     {
         if (! $this->assessmentComplete($church)) {
-            return ComicJourneyPhase::Assessment;
+            return ComicJourneyPhase::Assess;
+        }
+
+        if (! $this->diagnoseComplete($church)) {
+            return ComicJourneyPhase::Diagnose;
         }
 
         if (! $this->designComplete($church)) {
-            return ComicJourneyPhase::Intervention;
+            return ComicJourneyPhase::Design;
         }
 
         if (! $this->capacityComplete($church)) {
             return ComicJourneyPhase::Capacity;
         }
 
-        if (! $this->infrastructureComplete($church)) {
-            return ComicJourneyPhase::Infrastructure;
+        if (! $this->implementComplete($church)) {
+            return ComicJourneyPhase::Implement;
         }
 
-        if (! $this->implementationComplete($church)) {
-            return ComicJourneyPhase::Implementation;
+        if (! $this->measureComplete($church)) {
+            return ComicJourneyPhase::Measure;
         }
 
-        return ComicJourneyPhase::Improvement;
+        if (! $this->improveComplete($church)) {
+            return ComicJourneyPhase::Improve;
+        }
+
+        return ComicJourneyPhase::Accelerate;
     }
 
     public function reassessed(Church $church): bool
     {
         return $this->completedAssessments($church) >= 2;
+    }
+
+    /**
+     * Accelerate is the last step. Technology readiness or an AI adoption score
+     * records that the step is underway. It does not skip earlier steps.
+     */
+    public function accelerateAchieved(Church $church): bool
+    {
+        $technology = Schema::hasTable('comic_tech_assessments')
+            && ComicTechAssessment::query()
+                ->where('church_id', $church->id)
+                ->where('status', ComicTechAssessmentStatus::Completed)
+                ->exists();
+
+        if ($technology) {
+            return true;
+        }
+
+        if (! Schema::hasTable('comic_assessment_scores')) {
+            return false;
+        }
+
+        return ComicAssessmentScore::query()
+            ->where('subject_type', 'category')
+            ->where('slug', 'ai-adoption')
+            ->whereHas('assessment', function ($query) use ($church) {
+                $query->where('church_id', $church->id)->where('status', ComicAssessmentStatus::Completed);
+            })
+            ->exists();
     }
 
     public function sync(Church $church): ComicJourney
@@ -81,6 +121,15 @@ class ComicJourneySync
         return $this->completedAssessments($church) >= 1;
     }
 
+    private function diagnoseComplete(Church $church): bool
+    {
+        return ComicAssessment::query()
+            ->where('church_id', $church->id)
+            ->where('status', ComicAssessmentStatus::Completed)
+            ->whereNotNull('report')
+            ->exists();
+    }
+
     private function completedAssessments(Church $church): int
     {
         return ComicAssessment::query()
@@ -109,7 +158,22 @@ class ComicJourneySync
             ->exists();
     }
 
-    private function infrastructureComplete(Church $church): bool
+    private function implementComplete(Church $church): bool
+    {
+        return $this->infrastructureReady($church) || $this->projectOrMentorship($church);
+    }
+
+    private function measureComplete(Church $church): bool
+    {
+        return $this->reassessed($church) || $this->hasContentMetrics($church);
+    }
+
+    private function improveComplete(Church $church): bool
+    {
+        return $this->reassessed($church);
+    }
+
+    private function infrastructureReady(Church $church): bool
     {
         if (! Schema::hasTable('comic_infra_areas') || ! Schema::hasTable('comic_infra_ratings')) {
             return false;
@@ -130,10 +194,10 @@ class ComicJourneySync
 
         $percent = ($improved / $areaIds->count()) * 100;
 
-        return $percent >= ComicProgrammeStage::thresholdFor(ComicJourneyPhase::Infrastructure, 50);
+        return $percent >= ComicProgrammeStage::thresholdFor(ComicJourneyPhase::Implement, 50);
     }
 
-    private function implementationComplete(Church $church): bool
+    private function projectOrMentorship(Church $church): bool
     {
         $project = Schema::hasTable('communication_projects')
             && DB::table('communication_projects')
@@ -151,5 +215,17 @@ class ComicJourneySync
                 ->exists();
 
         return $project || $mentorship;
+    }
+
+    private function hasContentMetrics(Church $church): bool
+    {
+        if (! Schema::hasTable('content_metrics') || ! Schema::hasTable('content_items')) {
+            return false;
+        }
+
+        return DB::table('content_metrics')
+            ->join('content_items', 'content_items.id', '=', 'content_metrics.content_item_id')
+            ->where('content_items.church_id', $church->id)
+            ->exists();
     }
 }

@@ -6,6 +6,7 @@
     :groups="$groups"
 >
     <x-ui.page-header title="{{ __('Communication team') }}" :description="$church->name" />
+    <p class="text-sm text-muted-foreground">{{ __('Team capacity is a church score. Individual goals and activity reviews are not part of this register.') }}</p>
 
     @if ($canManage)
         <x-ui.card title="{{ __('Add a team member') }}">

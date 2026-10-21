@@ -3,37 +3,41 @@
 namespace App\Comic;
 
 use App\Enums\ComicJourneyPhase;
+use App\Models\ComicProgrammeStage;
+use Illuminate\Support\Facades\Schema;
 
 /**
- * The public practice cycle from the CoMiC design direction.
- * Programme phases still advance on their own signals. This cycle is the
- * visual that sits beside them: Assess, Design, Build, Implement, Measure, Improve.
+ * One eight-step journey for the public page and the church tracker.
+ * Step names come from the programme stages when an administrator has renamed them.
  */
 class ComicPracticeCycle
 {
     /**
-     * @return list<array{key: string, label: string}>
+     * @return list<array{key: string, label: string, number: int}>
      */
     public static function steps(): array
     {
-        return [
-            ['key' => 'assess', 'label' => 'Assess'],
-            ['key' => 'design', 'label' => 'Design'],
-            ['key' => 'build', 'label' => 'Build'],
-            ['key' => 'implement', 'label' => 'Implement'],
-            ['key' => 'measure', 'label' => 'Measure'],
-            ['key' => 'improve', 'label' => 'Improve'],
-        ];
+        if (Schema::hasTable('comic_programme_stages')) {
+            $stages = ComicProgrammeStage::query()->orderBy('phase_number')->orderBy('id')->get();
+
+            if ($stages->isNotEmpty()) {
+                return $stages->map(fn (ComicProgrammeStage $stage) => [
+                    'key' => $stage->phaseEnum()->key(),
+                    'label' => $stage->name,
+                    'number' => (int) $stage->phase_number,
+                ])->all();
+            }
+        }
+
+        return array_map(fn (ComicJourneyPhase $phase) => [
+            'key' => $phase->key(),
+            'label' => $phase->label(),
+            'number' => $phase->value,
+        ], ComicJourneyPhase::cases());
     }
 
-    public static function current(ComicJourneyPhase $phase, bool $reassessed): string
+    public static function current(ComicJourneyPhase $phase, bool $reassessed = false): string
     {
-        return match ($phase) {
-            ComicJourneyPhase::Assessment => 'assess',
-            ComicJourneyPhase::Intervention => 'design',
-            ComicJourneyPhase::Capacity, ComicJourneyPhase::Infrastructure => 'build',
-            ComicJourneyPhase::Implementation => 'implement',
-            ComicJourneyPhase::Improvement => $reassessed ? 'improve' : 'measure',
-        };
+        return $phase->key();
     }
 }

@@ -2,9 +2,9 @@
 
 namespace App\Comic\Dashboards;
 
-use App\Comic\Access\ComicRoleAssignment;
 use App\Comic\ComicJourneySync;
 use App\Comic\ComicMaturityIndex;
+use App\Comic\ComicTeamCapacity;
 use App\Enums\ComicAssessmentStatus;
 use App\Enums\ComicInfrastructureStatus;
 use App\Enums\ComicRecommendationKind;
@@ -19,7 +19,6 @@ use App\Models\ComicInfraRating;
 use App\Models\ComicJourney;
 use App\Models\ComicLevel;
 use App\Models\ComicRecommendationRule;
-use App\Models\ComicTeamMember;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -225,35 +224,24 @@ class ChurchDashboard
 
     private function teamCapacity(Church $church): Widget
     {
-        if (Schema::hasTable('comic_team_members')) {
-            $members = ComicTeamMember::query()->with('role')->where('church_id', $church->id)->where('is_active', true)->get();
-
-            if ($members->isEmpty()) {
-                return new Widget('team_capacity', __('Team capacity'), 'empty', detail: __('No communication team members are registered for this church.'));
-            }
-
-            $roles = $members->pluck('role.name')->filter()->unique()->count();
-
-            return new Widget(
-                'team_capacity',
-                __('Team capacity'),
-                'ready',
-                (string) $members->count(),
-                $roles === 1 ? __('1 role filled') : __(':count roles filled', ['count' => $roles]),
-            );
+        if (! Schema::hasTable('comic_team_capacity_weights') && ! Schema::hasTable('comic_team_members')) {
+            return new Widget('team_capacity', __('Team capacity'), 'unavailable', detail: __('Team capacity is not available yet.'));
         }
 
-        if (! Schema::hasTable('comic_role_assignments')) {
-            return new Widget('team_capacity', __('Team capacity'), 'unavailable', detail: __('Role assignments are not available yet.'));
+        $result = app(ComicTeamCapacity::class)->forChurch($church);
+
+        if ($result['score'] === null) {
+            return new Widget('team_capacity', __('Team capacity'), 'empty', detail: __('No team capacity data yet.'));
         }
 
-        $count = ComicRoleAssignment::query()->where('church_id', $church->id)->count();
-
-        if ($count === 0) {
-            return new Widget('team_capacity', __('Team capacity'), 'empty', detail: __('No communication team roles are assigned to this church.'));
-        }
-
-        return new Widget('team_capacity', __('Team capacity'), 'ready', (string) $count, $count === 1 ? __('Assigned role') : __('Assigned roles'));
+        return new Widget(
+            'team_capacity',
+            __('Team capacity'),
+            'ready',
+            number_format((float) $result['score'], 1).' / 5',
+            __('Church communication team capacity. People are not ranked.'),
+            (int) round(((float) $result['score'] / 5) * 100),
+        );
     }
 
     private function infrastructure(Church $church): Widget

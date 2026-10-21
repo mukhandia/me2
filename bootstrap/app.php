@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             require base_path('routes/comic-assessment.php');
             require base_path('routes/comic-journey.php');
             require base_path('routes/comic-capacity.php');
+            require base_path('routes/comic-passport.php');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

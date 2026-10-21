@@ -13,6 +13,7 @@
             <li><a class="text-primary underline" href="{{ route('portal.admin.comic.journey.stages.index') }}">{{ __('Programme stages') }}</a></li>
             <li><a class="text-primary underline" href="{{ route('portal.admin.comic.programme.technology.index') }}">{{ __('Technology readiness') }}</a></li>
             <li><a class="text-primary underline" href="{{ route('portal.admin.comic.programme.maturity.edit') }}">{{ __('Maturity index') }}</a></li>
+            <li><a class="text-primary underline" href="{{ route('portal.admin.comic.programme.capacity.edit') }}">{{ __('Team capacity weights') }}</a></li>
         </ul>
     </x-ui.card>
 </x-layouts.dashboard>

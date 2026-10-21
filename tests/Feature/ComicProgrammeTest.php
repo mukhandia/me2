@@ -47,7 +47,7 @@ test('completing an assessment creates a plan and moves the church to interventi
     $this->actingAs($owner)
         ->get(route('portal.church.journey'))
         ->assertOk()
-        ->assertSee('Intervention Design')
+        ->assertSee('Design')
         ->assertSee('Current phase');
 });
 
@@ -76,7 +76,7 @@ test('intervention plans and journey overrides follow role scope', function () {
         ->assertDontSee('Other Chapel');
 
     $this->actingAs($coordinator)
-        ->put(route('portal.admin.comic.journey.override', $church), ['phase' => 6])
+        ->put(route('portal.admin.comic.journey.override', $church), ['phase' => 7])
         ->assertNotFound();
 
     $admin = User::factory()->admin()->create();
@@ -86,13 +86,13 @@ test('intervention plans and journey overrides follow role scope', function () {
         ->assertSee('Theology');
 
     $this->actingAs($admin)
-        ->put(route('portal.admin.comic.journey.override', $church), ['phase' => 6])
+        ->put(route('portal.admin.comic.journey.override', $church), ['phase' => 7])
         ->assertRedirect();
 
     $this->actingAs($owner)
         ->get(route('portal.church.journey'))
         ->assertOk()
-        ->assertSee('Continuous Improvement');
+        ->assertSee('Improve');
 
     $this->actingAs($owner)
         ->get(route('portal.admin.comic.interventions.rules.index'))

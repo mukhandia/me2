@@ -30,6 +30,9 @@
         </x-ui.card>
     @else
         <p class="text-sm text-muted-foreground">Showing {{ $selected->name }}.</p>
+        <div class="mt-3">
+            <x-ui.button :href="route('portal.church.passport', ['church' => $selected->id])" variant="outline" size="sm">{{ __('Communication Passport') }}</x-ui.button>
+        </div>
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($widgets as $widget)
                 <x-dashboard.card :title="$widget->title">

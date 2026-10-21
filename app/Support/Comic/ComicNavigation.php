@@ -56,6 +56,12 @@ class ComicNavigation
                     'icon' => 'laptop',
                     'active' => $active === 'technology',
                 ],
+                [
+                    'label' => __('Communication Passport'),
+                    'href' => route('portal.church.passport'),
+                    'icon' => 'file-text',
+                    'active' => $active === 'passport',
+                ],
             ],
         ]];
     }
@@ -77,6 +83,22 @@ class ComicNavigation
             'label' => 'CoMiC',
             'items' => [[
                 'label' => 'Shared report',
+                'href' => url()->current(),
+                'icon' => 'file-text',
+                'active' => true,
+            ]],
+        ]];
+    }
+
+    /**
+     * @return list<array{label: string, items: list<array{label: string, href: string, icon: string, active: bool}>}>
+     */
+    public static function sharedPassport(): array
+    {
+        return [[
+            'label' => 'CoMiC',
+            'items' => [[
+                'label' => __('Communication Passport'),
                 'href' => url()->current(),
                 'icon' => 'file-text',
                 'active' => true,

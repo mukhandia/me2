@@ -50,15 +50,6 @@ $developmentLevels = [
     ],
 ];
 
-$journeySteps = [
-    __('Phase 1: Communication Status Assessment'),
-    __('Phase 2: Intervention Design'),
-    __('Phase 3: Capacity Building'),
-    __('Phase 4: Infrastructure Development'),
-    __('Phase 5: Implementation Support'),
-    __('Phase 6: Continuous Improvement'),
-];
-
 $interventionAreas = [
     ['icon' => 'clipboard-list', 'title' => __('Communication audits and diagnostics')],
     ['icon' => 'radio', 'title' => __('Church communication strategy development')],
@@ -362,13 +353,6 @@ $interventionAreas = [
     <x-site.section id="implementation-journey" size="tight">
         <div class="max-w-3xl">
             <x-site.heading as="h2" size="md">{{ __('Implementation Approach') }}</x-site.heading>
-        </div>
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            @foreach ($journeySteps as $step)
-                <div class="rounded-2xl border border-border bg-card p-6 shadow-soft">
-                    <h3 class="font-display text-2xl leading-snug">{{ $step }}</h3>
-                </div>
-            @endforeach
         </div>
         <div class="mt-8">
             <x-comic.practice-cycle />

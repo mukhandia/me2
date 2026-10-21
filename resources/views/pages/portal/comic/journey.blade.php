@@ -12,41 +12,20 @@
 
     <x-ui.card title="{{ __('Progress') }}">
         <x-dashboard.progress-row :label="$journey->phase" :value="$journey->progress_percent" />
-        <div class="mt-6">
-            <x-comic.practice-cycle :current="$cycle ?? null" />
-        </div>
         @php
             $tracker = isset($stages) && $stages->isNotEmpty()
                 ? $stages->map(fn ($stage) => ['number' => $stage->phase_number, 'label' => $stage->name])
                 : collect($phases)->map(fn ($phase) => ['number' => $phase->value, 'label' => $phase->label()]);
         @endphp
-        <ol class="mt-6 grid gap-3 md:grid-cols-3">
-            @foreach ($tracker as $phase)
-                @php
-                    $state = $phase['number'] < $journey->phase_number ? 'done' : ($phase['number'] === $journey->phase_number ? 'current' : 'ahead');
-                @endphp
-                <li @class([
-                    'rounded-xl border p-4',
-                    'border-secondary bg-secondary/10' => $state === 'current',
-                    'border-border' => $state !== 'current',
-                ])>
-                    <p class="text-xs text-muted-foreground">{{ __('Phase :number', ['number' => $phase['number']]) }}</p>
-                    <p class="mt-1 text-sm font-medium">{{ $phase['label'] }}</p>
-                    <p class="mt-2 text-xs text-muted-foreground">
-                        @if ($state === 'done')
-                            {{ __('Completed') }}
-                        @elseif ($state === 'current')
-                            {{ __('Current phase') }}
-                        @else
-                            {{ __('Not yet') }}
-                        @endif
-                    </p>
-                </li>
-            @endforeach
-        </ol>
+        <div class="mt-6">
+            <x-comic.practice-cycle :current="$cycle ?? null" :show-status="true" />
+        </div>
         <p class="mt-4 text-sm text-muted-foreground">
-            {{ __('A completed assessment opens Intervention Design. Completing every intervention opens Capacity Building, a completed training enrolment opens Infrastructure Development, an improved infrastructure grid opens Implementation Support, and a project or mentorship engagement opens Continuous Improvement. A second assessment is the reassessment for that last phase. An administrator can set any phase, and that choice stays until they change it.') }}
+            {{ __('A completed assessment opens Diagnose. A saved report opens Design. Completing every intervention opens Build Capacity. A completed training enrolment opens Implement. A project, mentorship engagement, or an improved infrastructure grid opens Measure. Content metrics or a later assessment opens Improve. A second assessment opens Accelerate with Technology. Technology readiness or an AI adoption score shows that acceleration is underway. An administrator can set any step, and that choice stays until they change it.') }}
         </p>
+        @if ($accelerated ?? false)
+            <p class="mt-2 text-sm">{{ __('Technology readiness or AI adoption is recorded for this church.') }}</p>
+        @endif
     </x-ui.card>
 
     @if ($canOverride && $overrideRoute)

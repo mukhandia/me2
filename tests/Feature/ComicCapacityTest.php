@@ -1,14 +1,13 @@
 <?php
 
 use App\Comic\Access\ComicRole;
+use App\Comic\ComicTeamCapacity;
 use App\Enums\UserRole;
 use App\Models\ComicAssessment;
 use App\Models\ComicAssessmentScore;
 use App\Models\ComicInfraArea;
 use App\Models\ComicProgrammeStage;
 use App\Models\ComicSkillArea;
-use App\Models\ComicTeamActivity;
-use App\Models\ComicTeamGoal;
 use App\Models\ComicTeamMember;
 use App\Models\ComicTeamRole;
 use App\Models\ComicTechArea;
@@ -43,7 +42,8 @@ test('a church rates infrastructure and the dashboard grid follows that rating',
         ->assertSee('1 / 14')
         ->assertSee('Website systems')
         ->assertSee('Team capacity')
-        ->assertSee('No communication team members are registered for this church.');
+        ->assertSee('5.0 / 5')
+        ->assertSee('Communication Passport');
 
     $this->actingAs(comicRoleUser(ComicRole::Participant))
         ->get(route('portal.church.infrastructure'))
@@ -78,8 +78,9 @@ test('an administrator can rename infrastructure areas and programme stages', fu
         ->assertOk()
         ->assertSee('Listening phase')
         ->assertSee('data-cycle="assess"', false)
-        ->assertSee('Assess')
-        ->assertSee('Improve');
+        ->assertSee('data-cycle="diagnose"', false)
+        ->assertSee('data-cycle="accelerate"', false)
+        ->assertSee('Build Capacity');
 
     $this->actingAs($administrator)
         ->get(route('portal.church.infrastructure'))
@@ -113,14 +114,6 @@ test('team members log work and a church administrator reviews it', function () 
         ->assertRedirect();
 
     $this->actingAs($memberUser)
-        ->post(route('portal.church.team.goals.store', $member), ['title' => 'Publish the welcome series'])
-        ->assertRedirect();
-
-    $this->actingAs($memberUser)
-        ->post(route('portal.church.team.activities.store', $member), ['title' => 'Drafted the first welcome post'])
-        ->assertRedirect();
-
-    $this->actingAs($memberUser)
         ->post(route('portal.church.team.cpd.store', $member), [
             'title' => 'Media literacy workshop',
             'provider' => 'CoMiC',
@@ -128,31 +121,21 @@ test('team members log work and a church administrator reviews it', function () 
         ])
         ->assertRedirect();
 
-    $goal = ComicTeamGoal::query()->where('title', 'Publish the welcome series')->firstOrFail();
-    $activity = ComicTeamActivity::query()->where('title', 'Drafted the first welcome post')->firstOrFail();
-
     $this->actingAs($memberUser)
-        ->put(route('portal.church.team.goals.review', $goal), ['status' => 'met'])
-        ->assertForbidden();
+        ->get(route('portal.church.team.show', $member))
+        ->assertOk()
+        ->assertSee('Skills self-assessment')
+        ->assertDontSee('Log goal')
+        ->assertDontSee('Save review');
 
-    $this->actingAs($administrator)
-        ->put(route('portal.church.team.goals.review', $goal), [
-            'status' => 'met',
-            'review_notes' => 'Met for this quarter.',
-        ])
-        ->assertRedirect();
-
-    $this->actingAs($administrator)
-        ->put(route('portal.church.team.activities.review', $activity), [
-            'review_status' => 'accepted',
-            'review_notes' => 'Accepted.',
-        ])
-        ->assertRedirect();
+    $score = app(ComicTeamCapacity::class)->forChurch($church)['score'];
 
     $this->actingAs($administrator)
         ->get(route('comic.church.dashboard'))
         ->assertOk()
-        ->assertSee('1 role filled')
+        ->assertSee(number_format((float) $score, 1).' / 5')
+        ->assertDontSee('1 role filled')
+        ->assertDontSee('Grace Otieno')
         ->assertDontSee($memberUser->email);
 
     $this->actingAs(comicRoleUser(ComicRole::ChurchAdministrator, ['church_id' => comicChurch('Other Chapel')->id], UserRole::Church))
@@ -227,9 +210,11 @@ test('the public comic page shows the practice cycle', function () {
     $this->get(route('comic.home'))
         ->assertOk()
         ->assertSee('data-cycle="assess"', false)
+        ->assertSee('data-cycle="diagnose"', false)
         ->assertSee('data-cycle="design"', false)
-        ->assertSee('data-cycle="build"', false)
+        ->assertSee('data-cycle="capacity"', false)
         ->assertSee('data-cycle="implement"', false)
         ->assertSee('data-cycle="measure"', false)
-        ->assertSee('data-cycle="improve"', false);
+        ->assertSee('data-cycle="improve"', false)
+        ->assertSee('data-cycle="accelerate"', false);
 });

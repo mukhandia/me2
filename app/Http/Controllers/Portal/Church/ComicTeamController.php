@@ -4,15 +4,11 @@ namespace App\Http\Controllers\Portal\Church;
 
 use App\Comic\Access\ComicScope;
 use App\Comic\ComicProgrammeAccess;
-use App\Enums\ComicActivityReview;
-use App\Enums\ComicTeamGoalStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Church;
 use App\Models\ComicCpdRecord;
 use App\Models\ComicSkillArea;
 use App\Models\ComicSkillRating;
-use App\Models\ComicTeamActivity;
-use App\Models\ComicTeamGoal;
 use App\Models\ComicTeamMember;
 use App\Models\ComicTeamRole;
 use App\Models\User;
@@ -86,7 +82,7 @@ class ComicTeamController extends Controller
     {
         $user = $this->authenticatedUser();
         $this->authorizeMember($user, $member);
-        $member->load(['role', 'skillRatings', 'cpdRecords', 'goals', 'activities']);
+        $member->load(['role', 'skillRatings', 'cpdRecords']);
 
         return view('pages.portal.comic.team-member', [
             'user' => $user,
@@ -94,9 +90,6 @@ class ComicTeamController extends Controller
             'member' => $member,
             'skills' => ComicSkillArea::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'canLog' => $this->canLog($user, $member),
-            'canReview' => $this->access->manageTeam($user, $member->church),
-            'goalStatuses' => ComicTeamGoalStatus::cases(),
-            'reviewStatuses' => ComicActivityReview::cases(),
         ]);
     }
 
@@ -147,84 +140,6 @@ class ComicTeamController extends Controller
         ]);
 
         return redirect()->route('portal.church.team.show', $member)->with('status', __('CPD record added.'));
-    }
-
-    public function goal(Request $request, ComicTeamMember $member): RedirectResponse
-    {
-        abort_unless($this->canLog($this->authenticatedUser(), $member), 403);
-
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:160'],
-            'detail' => ['nullable', 'string', 'max:2000'],
-            'target_date' => ['nullable', 'date'],
-        ]);
-
-        ComicTeamGoal::query()->create([
-            ...$data,
-            'comic_team_member_id' => $member->id,
-            'status' => ComicTeamGoalStatus::Open,
-        ]);
-
-        return redirect()->route('portal.church.team.show', $member)->with('status', __('Goal logged.'));
-    }
-
-    public function activity(Request $request, ComicTeamMember $member): RedirectResponse
-    {
-        abort_unless($this->canLog($this->authenticatedUser(), $member), 403);
-
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:160'],
-            'occurred_on' => ['nullable', 'date'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-        ]);
-
-        ComicTeamActivity::query()->create([
-            ...$data,
-            'comic_team_member_id' => $member->id,
-            'review_status' => ComicActivityReview::Logged,
-        ]);
-
-        return redirect()->route('portal.church.team.show', $member)->with('status', __('Activity logged.'));
-    }
-
-    public function reviewGoal(Request $request, ComicTeamGoal $goal): RedirectResponse
-    {
-        $goal->load('member.church');
-        $user = $this->authenticatedUser();
-        abort_unless($this->access->manageTeam($user, $goal->member->church), 403);
-
-        $data = $request->validate([
-            'status' => ['required', Rule::in(ComicTeamGoalStatus::values())],
-            'review_notes' => ['nullable', 'string', 'max:2000'],
-        ]);
-
-        $goal->update([
-            ...$data,
-            'reviewed_by' => $user->id,
-            'reviewed_at' => now(),
-        ]);
-
-        return redirect()->route('portal.church.team.show', $goal->member)->with('status', __('Goal reviewed.'));
-    }
-
-    public function reviewActivity(Request $request, ComicTeamActivity $activity): RedirectResponse
-    {
-        $activity->load('member.church');
-        $user = $this->authenticatedUser();
-        abort_unless($this->access->manageTeam($user, $activity->member->church), 403);
-
-        $data = $request->validate([
-            'review_status' => ['required', Rule::in(ComicActivityReview::values())],
-            'review_notes' => ['nullable', 'string', 'max:2000'],
-        ]);
-
-        $activity->update([
-            ...$data,
-            'reviewed_by' => $user->id,
-            'reviewed_at' => now(),
-        ]);
-
-        return redirect()->route('portal.church.team.show', $activity->member)->with('status', __('Activity reviewed.'));
     }
 
     private function church(User $user): ?Church

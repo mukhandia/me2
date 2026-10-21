@@ -86,6 +86,27 @@ class ComicProgrammeAccess
         return $this->editChurch($user, $church, ComicPermission::ASSESSMENTS_MANAGE);
     }
 
+    public function viewPassport(User $user, Church $church): bool
+    {
+        if ((int) $church->user_id === (int) $user->id && ($user->isChurch() || $user->can(ComicPermission::DASHBOARDS_CHURCH))) {
+            return true;
+        }
+
+        if (! $this->scope->allowsChurch($user, (int) $church->id)) {
+            return false;
+        }
+
+        return $user->can(ComicPermission::ASSESSMENTS_VIEW)
+            || $user->can(ComicPermission::ASSESSMENTS_MANAGE)
+            || $user->can(ComicPermission::DASHBOARDS_CHURCH)
+            || $user->can(ComicPermission::CHURCH_PROFILE_MANAGE);
+    }
+
+    public function sharePassport(User $user, Church $church): bool
+    {
+        return $this->editChurch($user, $church, ComicPermission::ASSESSMENTS_MANAGE);
+    }
+
     private function viewChurch(User $user, Church $church, string $view, string $manage): bool
     {
         if (! $user->can($view) && ! $user->can($manage) && ! $user->isChurch()) {

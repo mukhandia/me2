@@ -2,11 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Comic\ComicEightStepMigration;
 use App\Models\ComicInfraArea;
 use App\Models\ComicMaturityStage;
 use App\Models\ComicMaturityWeight;
 use App\Models\ComicProgrammeStage;
 use App\Models\ComicSkillArea;
+use App\Models\ComicTeamCapacityWeight;
 use App\Models\ComicTeamRole;
 use App\Models\ComicTechArea;
 use App\Models\ComicTechRule;
@@ -26,6 +28,7 @@ class ComicCapacitySeeder extends Seeder
         $this->stages();
         $this->technology();
         $this->maturity();
+        $this->capacityWeights();
     }
 
     public function infrastructure(): void
@@ -117,22 +120,38 @@ class ComicCapacitySeeder extends Seeder
             return;
         }
 
-        $stages = [
-            ['assessment', 1, 'Communication Status Assessment', 'The church completes the Communication Status Assessment.', null],
-            ['intervention', 2, 'Intervention Design', 'The church works through the intervention plan until every item is completed.', null],
-            ['capacity', 3, 'Capacity Building', 'The church completes at least one CoMiC training enrolment.', null],
-            ['infrastructure', 4, 'Infrastructure Development', 'The infrastructure grid improves until the configured share of areas is Existing or Partially Developed.', 50],
-            ['implementation', 5, 'Implementation Support', 'The church has a communication project underway or an assigned mentorship engagement.', null],
-            ['improvement', 6, 'Continuous Improvement', 'A later assessment shows the church measuring and improving its communication practice.', null],
+        foreach (ComicEightStepMigration::definitions() as $stage) {
+            ComicProgrammeStage::query()->updateOrCreate(['key' => $stage['key']], [
+                'phase_number' => $stage['number'],
+                'name' => $stage['name'],
+                'description' => $stage['description'],
+                'threshold' => $stage['threshold'],
+                'sort_order' => $stage['number'],
+                'is_active' => true,
+            ]);
+        }
+    }
+
+    public function capacityWeights(): void
+    {
+        if (! Schema::hasTable('comic_team_capacity_weights')) {
+            return;
+        }
+
+        $weights = [
+            ['skills', 'Skills'],
+            ['training', 'Training'],
+            ['role_clarity', 'Role clarity'],
+            ['systems', 'Systems'],
+            ['implementation', 'Implementation'],
+            ['outcomes', 'Communication outcomes'],
         ];
 
-        foreach ($stages as [$key, $number, $name, $description, $threshold]) {
-            ComicProgrammeStage::query()->updateOrCreate(['key' => $key], [
-                'phase_number' => $number,
-                'name' => $name,
-                'description' => $description,
-                'threshold' => $threshold,
-                'sort_order' => $number,
+        foreach ($weights as $index => [$dimension, $label]) {
+            ComicTeamCapacityWeight::query()->updateOrCreate(['dimension' => $dimension], [
+                'label' => $label,
+                'weight' => 1,
+                'sort_order' => $index + 1,
                 'is_active' => true,
             ]);
         }

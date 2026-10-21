@@ -20,10 +20,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ComicJourney extends Model
 {
     protected $attributes = [
-        'phase' => 'Communication Status Assessment',
+        'phase' => 'Assess',
         'phase_number' => 1,
         'automatic_phase' => 1,
-        'progress_percent' => 17,
+        'progress_percent' => 13,
         'overridden' => false,
     ];
 
