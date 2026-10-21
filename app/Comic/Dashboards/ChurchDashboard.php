@@ -2,15 +2,22 @@
 
 namespace App\Comic\Dashboards;
 
-use App\Comic\Access\ComicRoleAssignment;
+use App\Comic\ComicJourneySync;
+use App\Comic\ComicMaturityIndex;
+use App\Comic\ComicTeamCapacity;
 use App\Enums\ComicAssessmentStatus;
+use App\Enums\ComicInfrastructureStatus;
 use App\Enums\ComicRecommendationKind;
 use App\Geography\Models\HubCalendarEntry;
 use App\Geography\Models\HubEvent;
+use App\Infrastructure\InfraGuidanceLibrary;
 use App\Models\Church;
 use App\Models\ComicAssessment;
 use App\Models\ComicAssessmentScore;
 use App\Models\ComicCategory;
+use App\Models\ComicInfraArea;
+use App\Models\ComicInfraRating;
+use App\Models\ComicJourney;
 use App\Models\ComicLevel;
 use App\Models\ComicRecommendationRule;
 use Illuminate\Support\Carbon;
@@ -37,10 +44,11 @@ class ChurchDashboard
             $this->projects($church),
             $this->content($church),
             $this->teamCapacity($church),
-            $this->infrastructure($assessment),
+            $this->infrastructure($church),
+            $this->maturity($church),
             $this->upcomingActivities($church),
-            $this->recommendedActions($assessment),
-            $this->communicationPerformance($assessment),
+            $this->recommendedActions($church, $assessment),
+            $this->communicationPerformance($church, $assessment),
             $this->supportEngagements($church),
             $this->toolkitProgress($church),
             $this->availableResources($church),
@@ -64,18 +72,18 @@ class ChurchDashboard
     private function assessmentScore(?ComicAssessment $assessment): Widget
     {
         if (! Schema::hasTable('comic_assessments')) {
-            return new Widget('assessment_score', 'CoMiC assessment score', 'unavailable', detail: 'Assessments are not available yet.');
+            return new Widget('assessment_score', __('CoMiC assessment score'), 'unavailable', detail: __('Assessments are not available yet.'));
         }
 
         if ($assessment?->overall_score === null) {
-            return new Widget('assessment_score', 'CoMiC assessment score', 'empty', detail: 'No assessment yet.');
+            return new Widget('assessment_score', __('CoMiC assessment score'), 'empty', detail: __('No assessment yet.'));
         }
 
         $score = (float) $assessment->overall_score;
 
         return new Widget(
             'assessment_score',
-            'CoMiC assessment score',
+            __('CoMiC assessment score'),
             'ready',
             number_format($score, 1).' / 5',
             $this->scaleLabel($score),
@@ -85,14 +93,18 @@ class ChurchDashboard
 
     private function developmentLevel(Church $church, ?ComicAssessment $assessment): Widget
     {
+        if (Schema::hasTable('comic_journeys') && ComicJourney::query()->where('church_id', $church->id)->exists()) {
+            app(ComicJourneySync::class)->sync($church);
+        }
+
         $journey = $this->journeyFromModule($church);
 
         if ($journey !== null) {
-            return new Widget('development_level', 'Development level', 'ready', $journey['value'], $journey['detail'], $journey['progress']);
+            return new Widget('development_level', __('Development level'), 'ready', $journey['value'], $journey['detail'], $journey['progress']);
         }
 
         if ($assessment?->overall_score === null) {
-            return new Widget('development_level', 'Development level', 'empty', detail: 'No development level until an assessment is completed.');
+            return new Widget('development_level', __('Development level'), 'empty', detail: __('No development level until an assessment is completed.'));
         }
 
         $score = (float) $assessment->overall_score;
@@ -100,7 +112,7 @@ class ChurchDashboard
 
         return new Widget(
             'development_level',
-            'Development level',
+            __('Development level'),
             'ready',
             $level ?? $this->scaleLabel($score),
             $this->journeyTitle($score),
@@ -113,19 +125,19 @@ class ChurchDashboard
         $facts = $this->facts->interventions([$church->id]);
 
         if ($facts === null) {
-            return new Widget('intervention_progress', 'Intervention progress', 'unavailable', detail: 'Interventions are not available yet.');
+            return new Widget('intervention_progress', __('Intervention progress'), 'unavailable', detail: __('Interventions are not available yet.'));
         }
 
         if ($facts['count'] === 0) {
-            return new Widget('intervention_progress', 'Intervention progress', 'empty', detail: 'No interventions are recorded for this church.');
+            return new Widget('intervention_progress', __('Intervention progress'), 'empty', detail: __('No interventions are recorded for this church.'));
         }
 
         return new Widget(
             'intervention_progress',
-            'Intervention progress',
+            __('Intervention progress'),
             'ready',
-            $facts['active'].' active',
-            $facts['progress'].'% complete',
+            __(':count active', ['count' => $facts['active']]),
+            __(':percent% complete', ['percent' => $facts['progress']]),
             $facts['progress'],
         );
     }
@@ -135,19 +147,19 @@ class ChurchDashboard
         $facts = $this->facts->training([$church->id]);
 
         if ($facts === null) {
-            return new Widget('training_progress', 'Training progress', 'unavailable', detail: 'Training is not available yet.');
+            return new Widget('training_progress', __('Training progress'), 'unavailable', detail: __('Training is not available yet.'));
         }
 
         if ($facts['count'] === 0) {
-            return new Widget('training_progress', 'Training progress', 'empty', detail: 'No training records for this church.');
+            return new Widget('training_progress', __('Training progress'), 'empty', detail: __('No training records for this church.'));
         }
 
         return new Widget(
             'training_progress',
-            'Training progress',
+            __('Training progress'),
             'ready',
             $facts['completed'].' / '.$facts['count'],
-            $facts['progress'].'% complete',
+            __(':percent% complete', ['percent' => $facts['progress']]),
             $facts['progress'],
         );
     }
@@ -157,14 +169,14 @@ class ChurchDashboard
         $count = $this->facts->certificates([$church->id]);
 
         if ($count === null) {
-            return new Widget('certifications', 'Certifications', 'unavailable', detail: 'Certifications are not available yet.');
+            return new Widget('certifications', __('Certifications'), 'unavailable', detail: __('Certifications are not available yet.'));
         }
 
         if ($count === 0) {
-            return new Widget('certifications', 'Certifications', 'empty', detail: 'No certificates for this church.');
+            return new Widget('certifications', __('Certifications'), 'empty', detail: __('No certificates for this church.'));
         }
 
-        return new Widget('certifications', 'Certifications', 'ready', (string) $count, 'Issued certificates');
+        return new Widget('certifications', __('Certifications'), 'ready', (string) $count, __('Issued certificates'));
     }
 
     private function projects(Church $church): Widget
@@ -172,11 +184,11 @@ class ChurchDashboard
         $facts = $this->facts->projects([$church->id]);
 
         if ($facts === null) {
-            return new Widget('communication_projects', 'Communication projects', 'unavailable', detail: 'Communication projects are not available yet.');
+            return new Widget('communication_projects', __('Communication projects'), 'unavailable', detail: __('Communication projects are not available yet.'));
         }
 
         if ($facts['count'] === 0) {
-            return new Widget('communication_projects', 'Communication projects', 'empty', detail: 'No communication projects for this church.');
+            return new Widget('communication_projects', __('Communication projects'), 'empty', detail: __('No communication projects for this church.'));
         }
 
         $names = DB::table('communication_projects')
@@ -189,9 +201,9 @@ class ChurchDashboard
 
         return new Widget(
             'communication_projects',
-            'Communication projects',
+            __('Communication projects'),
             'ready',
-            $facts['active'].' active',
+            __(':count active', ['count' => $facts['active']]),
             implode('; ', $names),
         );
     }
@@ -201,53 +213,108 @@ class ChurchDashboard
         $facts = $this->facts->content([$church->id]);
 
         if ($facts === null) {
-            return new Widget('content', 'Content', 'unavailable', detail: 'Content management is not available yet.');
+            return new Widget('content', __('Content'), 'unavailable', detail: __('Content management is not available yet.'));
         }
 
         if ($facts['count'] === 0) {
-            return new Widget('content', 'Content', 'empty', detail: 'No content items for this church.');
+            return new Widget('content', __('Content'), 'empty', detail: __('No content items for this church.'));
         }
 
-        return new Widget('content', 'Content', 'ready', (string) $facts['count'], $facts['scheduled'].' scheduled');
+        return new Widget('content', __('Content'), 'ready', (string) $facts['count'], __(':count scheduled', ['count' => $facts['scheduled']]));
     }
 
     private function teamCapacity(Church $church): Widget
     {
-        if (! Schema::hasTable('comic_role_assignments')) {
-            return new Widget('team_capacity', 'Team capacity', 'unavailable', detail: 'Role assignments are not available yet.');
+        if (! Schema::hasTable('comic_team_capacity_weights') && ! Schema::hasTable('comic_team_members')) {
+            return new Widget('team_capacity', __('Team capacity'), 'unavailable', detail: __('Team capacity is not available yet.'));
         }
 
-        $count = ComicRoleAssignment::query()->where('church_id', $church->id)->count();
+        $result = app(ComicTeamCapacity::class)->forChurch($church);
 
-        if ($count === 0) {
-            return new Widget('team_capacity', 'Team capacity', 'empty', detail: 'No communication team roles are assigned to this church.');
-        }
-
-        return new Widget('team_capacity', 'Team capacity', 'ready', (string) $count, $count === 1 ? 'Assigned role' : 'Assigned roles');
-    }
-
-    private function infrastructure(?ComicAssessment $assessment): Widget
-    {
-        $score = $this->technologyScore($assessment);
-
-        if ($score === null) {
-            return new Widget('infrastructure', 'Infrastructure status', 'empty', detail: 'No technology readiness score yet.');
+        if ($result['score'] === null) {
+            return new Widget('team_capacity', __('Team capacity'), 'empty', detail: __('No team capacity data yet.'));
         }
 
         return new Widget(
-            'infrastructure',
-            'Infrastructure status',
+            'team_capacity',
+            __('Team capacity'),
             'ready',
-            number_format($score, 1).' / 5',
-            'Technology readiness',
-            $this->percent($score),
+            number_format((float) $result['score'], 1).' / 5',
+            __('Church communication team capacity. People are not ranked.'),
+            (int) round(((float) $result['score'] / 5) * 100),
+        );
+    }
+
+    private function infrastructure(Church $church): Widget
+    {
+        if (! Schema::hasTable('comic_infra_areas')) {
+            return new Widget('infrastructure', __('Infrastructure status'), 'unavailable', detail: __('Infrastructure areas are not available yet.'));
+        }
+
+        $areas = ComicInfraArea::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+        $ratings = ComicInfraRating::query()->where('church_id', $church->id)->get()->keyBy('comic_infra_area_id');
+
+        if ($ratings->isEmpty()) {
+            return new Widget('infrastructure', __('Infrastructure status'), 'empty', detail: __('No infrastructure areas have been rated yet.'));
+        }
+
+        $counts = [];
+
+        foreach (ComicInfrastructureStatus::cases() as $status) {
+            $counts[$status->value] = $ratings->filter(fn (ComicInfraRating $rating) => $rating->status === $status)->count();
+        }
+
+        $series = $areas->map(function (ComicInfraArea $area) use ($ratings) {
+            $rating = $ratings->get($area->id);
+
+            return [
+                'label' => $area->name,
+                'value' => $rating ? $rating->status->score() : 0,
+            ];
+        })->all();
+
+        return new Widget(
+            'infrastructure',
+            __('Infrastructure status'),
+            'ready',
+            $ratings->count().' / '.$areas->count(),
+            __(':existing existing, :partial partially developed, :missing not available, :improve require improvement', [
+                'existing' => $counts[ComicInfrastructureStatus::Existing->value] ?? 0,
+                'partial' => $counts[ComicInfrastructureStatus::PartiallyDeveloped->value] ?? 0,
+                'missing' => $counts[ComicInfrastructureStatus::NotAvailable->value] ?? 0,
+                'improve' => $counts[ComicInfrastructureStatus::RequiresImprovement->value] ?? 0,
+            ]),
+            $areas->isEmpty() ? 0 : (int) round(($ratings->count() / $areas->count()) * 100),
+            $series,
+        );
+    }
+
+    private function maturity(Church $church): Widget
+    {
+        if (! Schema::hasTable('comic_maturity_stages')) {
+            return new Widget('maturity_index', __('CoMiC Maturity Index'), 'unavailable', detail: __('The maturity index is not available yet.'));
+        }
+
+        $result = app(ComicMaturityIndex::class)->forChurch($church);
+
+        if ($result['score'] === null || $result['stage'] === null) {
+            return new Widget('maturity_index', __('CoMiC Maturity Index'), 'empty', detail: __('Not enough maturity data yet.'));
+        }
+
+        return new Widget(
+            'maturity_index',
+            __('CoMiC Maturity Index'),
+            'ready',
+            $result['stage'],
+            number_format((float) $result['score'], 1).' / 5',
+            (int) round(((float) $result['score'] / 5) * 100),
         );
     }
 
     private function upcomingActivities(Church $church): Widget
     {
         if (! Schema::hasTable('hub_events') && ! Schema::hasTable('hub_calendar_entries') && ! Schema::hasTable('content_items')) {
-            return new Widget('upcoming_activities', 'Upcoming activities', 'unavailable', detail: 'Activities are not available yet.');
+            return new Widget('upcoming_activities', __('Upcoming activities'), 'unavailable', detail: __('Activities are not available yet.'));
         }
 
         $hubIds = Schema::hasTable('hub_church')
@@ -291,46 +358,118 @@ class ChurchDashboard
         }
 
         if ($items === []) {
-            return new Widget('upcoming_activities', 'Upcoming activities', 'empty', detail: 'No upcoming activities.');
+            return new Widget('upcoming_activities', __('Upcoming activities'), 'empty', detail: __('No upcoming activities.'));
         }
 
-        return new Widget('upcoming_activities', 'Upcoming activities', 'ready', (string) count($items), implode('; ', $items));
+        return new Widget('upcoming_activities', __('Upcoming activities'), 'ready', (string) count($items), implode('; ', $items));
     }
 
-    private function recommendedActions(?ComicAssessment $assessment): Widget
+    private function recommendedActions(Church $church, ?ComicAssessment $assessment): Widget
     {
-        if ($assessment?->overall_score === null) {
-            return new Widget('recommended_actions', 'Recommended actions', 'empty', detail: 'Recommendations appear after a completed assessment.');
+        $guidance = app(InfraGuidanceLibrary::class)->gapsFor($church);
+        $title = $assessment?->overall_score === null ? null : $this->journeyTitle((float) $assessment->overall_score);
+
+        if ($guidance !== []) {
+            return new Widget(
+                'recommended_actions',
+                __('Recommended actions'),
+                'ready',
+                (string) count($guidance),
+                $title
+                    ? __(':title. These infrastructure gaps include a need, a checklist, and a pathway. CoMiC does not supply the equipment.', ['title' => $title])
+                    : __('These infrastructure gaps include a need, a checklist, and a pathway. CoMiC does not supply the equipment.'),
+                null,
+                [],
+                null,
+                $guidance,
+            );
         }
 
-        $title = $this->journeyTitle((float) $assessment->overall_score);
+        if ($assessment?->overall_score === null) {
+            return new Widget('recommended_actions', __('Recommended actions'), 'empty', detail: __('Recommendations appear after a completed assessment.'));
+        }
 
         if ($title === null) {
-            return new Widget('recommended_actions', 'Recommended actions', 'empty', detail: 'No recommendation matches this score.');
+            return new Widget('recommended_actions', __('Recommended actions'), 'empty', detail: __('No recommendation matches this score.'));
         }
 
-        return new Widget('recommended_actions', 'Recommended actions', 'ready', $title, 'Matched from the assessment score.');
+        return new Widget('recommended_actions', __('Recommended actions'), 'ready', $title, __('Matched from the assessment score.'));
     }
 
-    private function communicationPerformance(?ComicAssessment $assessment): Widget
+    private function communicationPerformance(Church $church, ?ComicAssessment $assessment): Widget
     {
+        $metrics = $this->contentMetricSeries($church);
+
+        if ($metrics !== null) {
+            return new Widget(
+                'communication_performance',
+                __('Communication performance'),
+                'ready',
+                __(':count reach', ['count' => number_format($metrics['reach'])]),
+                __('Reach :reach, engagement :engagement, clicks :clicks across published content.', [
+                    'reach' => number_format($metrics['reach']),
+                    'engagement' => number_format($metrics['engagement']),
+                    'clicks' => number_format($metrics['clicks']),
+                ]),
+                null,
+                $metrics['series'],
+                __('Reach by channel'),
+            );
+        }
+
         $series = $this->communicationSeries($assessment);
 
         if ($series === []) {
-            return new Widget('communication_performance', 'Communication performance', 'empty', detail: 'No communication category scores yet.');
+            return new Widget('communication_performance', __('Communication performance'), 'empty', detail: __('No communication category scores yet.'));
         }
 
         $average = array_sum(array_column($series, 'value')) / count($series);
 
         return new Widget(
             'communication_performance',
-            'Communication performance',
+            __('Communication performance'),
             'ready',
             number_format($average, 1).' / 5',
-            'Average of communication category scores',
+            __('Average of communication category scores'),
             $this->percent($average),
             $series,
         );
+    }
+
+    /**
+     * @return array{reach: int, engagement: int, clicks: int, series: list<array{label: string, value: int}>}|null
+     */
+    private function contentMetricSeries(Church $church): ?array
+    {
+        if (! Schema::hasTable('content_metrics') || ! Schema::hasTable('content_items')) {
+            return null;
+        }
+
+        $rows = DB::table('content_metrics')
+            ->join('content_items', 'content_items.id', '=', 'content_metrics.content_item_id')
+            ->where('content_items.church_id', $church->id)
+            ->groupBy('content_metrics.channel')
+            ->orderBy('content_metrics.channel')
+            ->get([
+                'content_metrics.channel',
+                DB::raw('sum(content_metrics.reach) as reach'),
+                DB::raw('sum(content_metrics.engagement) as engagement'),
+                DB::raw('sum(content_metrics.clicks) as clicks'),
+            ]);
+
+        if ($rows->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'reach' => (int) $rows->sum('reach'),
+            'engagement' => (int) $rows->sum('engagement'),
+            'clicks' => (int) $rows->sum('clicks'),
+            'series' => $rows->map(fn ($row): array => [
+                'label' => (string) $row->channel,
+                'value' => (int) $row->reach,
+            ])->all(),
+        ];
     }
 
     /**
@@ -346,7 +485,7 @@ class ChurchDashboard
 
         return [
             'value' => $journey['phase'],
-            'detail' => 'From the implementation journey.',
+            'detail' => __('From the implementation journey.'),
             'progress' => $journey['progress'],
         ];
     }
@@ -456,11 +595,11 @@ class ChurchDashboard
         $band = max(1, min(5, (int) round($score)));
 
         return match ($band) {
-            1 => 'Beginning',
-            2 => 'Developing',
-            3 => 'Functional',
-            4 => 'Established',
-            5 => 'Advanced',
+            1 => __('Beginning'),
+            2 => __('Developing'),
+            3 => __('Functional'),
+            4 => __('Established'),
+            5 => __('Advanced'),
         };
     }
 
@@ -472,28 +611,28 @@ class ChurchDashboard
     private function supportEngagements(Church $church): Widget
     {
         if (! Schema::hasTable('support_requests')) {
-            return new Widget('support_engagements', 'Support engagements', 'unavailable', detail: 'Mentorship is not available yet.');
+            return new Widget('support_engagements', __('Support engagements'), 'unavailable', detail: __('Mentorship is not available yet.'));
         }
 
         $rows = DB::table('support_requests')->where('church_id', $church->id)->get(['area', 'status']);
 
         if ($rows->isEmpty()) {
-            return new Widget('support_engagements', 'Support engagements', 'empty', detail: 'No support engagements for this church.');
+            return new Widget('support_engagements', __('Support engagements'), 'empty', detail: __('No support engagements for this church.'));
         }
 
         $assigned = $rows->where('status', 'assigned')->count();
         $open = $rows->count() - $assigned;
         $series = $rows->groupBy('area')->map(fn ($group, string $area) => [
-            'label' => (string) config('mentorship.areas.'.$area, $area),
+            'label' => __((string) config('mentorship.areas.'.$area, $area)),
             'value' => $group->count(),
         ])->values()->all();
 
         return new Widget(
             'support_engagements',
-            'Support engagements',
+            __('Support engagements'),
             'ready',
             (string) $rows->count(),
-            $open.' open, '.$assigned.' assigned',
+            __(':open open, :assigned assigned', ['open' => $open, 'assigned' => $assigned]),
             (int) round(($assigned / $rows->count()) * 100),
             $series,
         );
@@ -502,23 +641,23 @@ class ChurchDashboard
     private function toolkitProgress(Church $church): Widget
     {
         if (! Schema::hasTable('toolkit_submissions')) {
-            return new Widget('toolkit_progress', 'Toolkit progress', 'unavailable', detail: 'The toolkit is not available yet.');
+            return new Widget('toolkit_progress', __('Toolkit progress'), 'unavailable', detail: __('The toolkit is not available yet.'));
         }
 
         $statuses = DB::table('toolkit_submissions')->where('church_id', $church->id)->pluck('status');
 
         if ($statuses->isEmpty()) {
-            return new Widget('toolkit_progress', 'Toolkit progress', 'empty', detail: 'No toolkit submissions for this church.');
+            return new Widget('toolkit_progress', __('Toolkit progress'), 'empty', detail: __('No toolkit submissions for this church.'));
         }
 
         $submitted = $statuses->reject(fn ($status) => $status === 'draft')->count();
 
         return new Widget(
             'toolkit_progress',
-            'Toolkit progress',
+            __('Toolkit progress'),
             'ready',
             $submitted.' / '.$statuses->count(),
-            'Submitted toolkit items',
+            __('Submitted toolkit items'),
             (int) round(($submitted / $statuses->count()) * 100),
         );
     }
@@ -526,18 +665,18 @@ class ChurchDashboard
     private function availableResources(Church $church): Widget
     {
         if (! Schema::hasTable('library_resources')) {
-            return new Widget('available_resources', 'Available resources', 'unavailable', detail: 'The resource library is not available yet.');
+            return new Widget('available_resources', __('Available resources'), 'unavailable', detail: __('The resource library is not available yet.'));
         }
 
         $titles = $this->resourceTitles([$church->id]);
 
         if ($titles === []) {
-            return new Widget('available_resources', 'Available resources', 'empty', detail: 'No published resources are available to this church yet.');
+            return new Widget('available_resources', __('Available resources'), 'empty', detail: __('No published resources are available to this church yet.'));
         }
 
         return new Widget(
             'available_resources',
-            'Available resources',
+            __('Available resources'),
             'ready',
             (string) count($titles),
             implode('; ', array_slice($titles, 0, 5)),

@@ -1,14 +1,14 @@
-<x-communication.layout title="Content calendar" :user="$user" :groups="$groups">
-    <x-ui.page-header title="Content calendar" :description="$month->format('F Y')">
+<x-communication.layout :title="__('Content calendar')" :user="$user" :groups="$groups">
+    <x-ui.page-header :title="__('Content calendar')" :description="$month->format('F Y')">
         <div class="mt-4 flex flex-wrap gap-2">
-            <x-ui.button href="{{ route('communication.content.calendar', ['month' => $month->copy()->subMonth()->format('Y-m')]) }}" variant="outline" size="sm">Previous</x-ui.button>
-            <x-ui.button href="{{ route('communication.content.calendar', ['month' => $month->copy()->addMonth()->format('Y-m')]) }}" variant="outline" size="sm">Next</x-ui.button>
+            <x-ui.button href="{{ route('communication.content.calendar', ['month' => $month->copy()->subMonth()->format('Y-m')]) }}" variant="outline" size="sm">{{ __('Previous') }}</x-ui.button>
+            <x-ui.button href="{{ route('communication.content.calendar', ['month' => $month->copy()->addMonth()->format('Y-m')]) }}" variant="outline" size="sm">{{ __('Next') }}</x-ui.button>
         </div>
     </x-ui.page-header>
 
-    <x-ui.card title="Scheduled and published">
+    <x-ui.card :title="__('Scheduled and published')">
         @if ($items->isEmpty())
-            <x-ui.alert>Nothing is scheduled or published in this month.</x-ui.alert>
+            <x-ui.alert>{{ __('Nothing is scheduled or published in this month.') }}</x-ui.alert>
         @else
             <ul class="divide-y divide-border">
                 @foreach ($items as $item)

@@ -22,6 +22,26 @@ use Illuminate\Support\Str;
 
 class LearningCentreSeeder extends Seeder
 {
+    public const VIDEO_PLACEHOLDER = 'Video placeholder: add the lesson video URL in course administration. No video link is stored until an administrator adds one.';
+
+    /**
+     * @var array<string, string>
+     */
+    private const LEVELS = [
+        'theology' => 'foundation',
+        'communication-strategy' => 'systems',
+        'media-literacy' => 'foundation',
+        'digital-literacy' => 'foundation',
+        'social-media' => 'systems',
+        'content-production' => 'systems',
+        'crisis-communication' => 'systems',
+        'audience-understanding' => 'foundation',
+        'communication-ethics' => 'foundation',
+        'ai-adoption' => 'acceleration',
+        'analytics' => 'acceleration',
+        'roles' => 'systems',
+    ];
+
     /**
      * Titles are the catalogue contract. assessment_category_key is how an
      * assessment report links suggested training to a course.
@@ -93,6 +113,7 @@ class LearningCentreSeeder extends Seeder
                     'require_assignments' => false,
                     'require_attendance' => $definition['mode'] !== DeliveryMode::Online,
                     'attendance_required_percent' => $definition['mode'] !== DeliveryMode::Online ? 75 : null,
+                    'framework_level' => self::LEVELS[$definition['key']] ?? null,
                     'published_at' => now(),
                     'archived_at' => null,
                 ],
@@ -107,8 +128,8 @@ class LearningCentreSeeder extends Seeder
                     'title' => 'Introduction',
                     'position' => 1,
                     'type' => LessonType::Video,
-                    'video_url' => 'https://example.com/comic-learning/'.Str::slug($definition['title']).'.mp4',
-                    'body' => 'Welcome to '.$definition['title'].'. Work through the film, then open the course notes.',
+                    'video_url' => null,
+                    'body' => self::VIDEO_PLACEHOLDER."\n\n".'Welcome to '.$definition['title'].'. Work through the notes, then complete the knowledge check.',
                     'duration_minutes' => 20,
                     'is_required' => true,
                 ],

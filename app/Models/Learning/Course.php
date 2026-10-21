@@ -42,6 +42,10 @@ use Illuminate\Support\Str;
     'attendance_required_percent',
     'church_id',
     'hub_id',
+    'framework_level',
+    'is_paid',
+    'price_amount',
+    'price_currency',
     'published_at',
     'archived_at',
     'created_by',
@@ -64,6 +68,7 @@ class Course extends Model
             'require_quiz_pass' => 'boolean',
             'require_assignments' => 'boolean',
             'require_attendance' => 'boolean',
+            'is_paid' => 'boolean',
             'published_at' => 'datetime',
             'archived_at' => 'datetime',
         ];
@@ -139,6 +144,11 @@ class Course extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', CourseStatus::Published);
+    }
+
+    public function scopeForFrameworkLevel(Builder $query, string $level): Builder
+    {
+        return $query->where('framework_level', $level);
     }
 
     public function scopeArchived(Builder $query): Builder

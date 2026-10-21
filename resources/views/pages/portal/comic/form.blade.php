@@ -1,6 +1,6 @@
 <x-layouts.dashboard
-    title="CoMiC assessment | ME2 Foundation"
-    description="Rate the church across the CoMiC framework."
+    :title="__('CoMiC assessment | ME2 Foundation')"
+    :description="__('Rate the church across the CoMiC framework.')"
     :role="$user->role->portalLabel()"
     :user-name="$user->name"
     :groups="$groups"
@@ -11,11 +11,11 @@
     @endphp
 
     <x-ui.page-header
-        title="Rate your church"
-        description="Scores use the scale CoMiC has configured. Save a draft at any time. The report is generated when every question has an answer."
+        :title="__('Rate your church')"
+        :description="__('Scores use the scale CoMiC has configured. Save a draft at any time. The report is generated when every question has an answer.')"
     />
 
-    <x-dashboard.progress-row label="Questions answered" :value="$total > 0 ? (int) round(($answered / $total) * 100) : 0" />
+    <x-dashboard.progress-row :label="__('Questions answered')" :value="$total > 0 ? (int) round(($answered / $total) * 100) : 0" />
 
     @if ($errors->any())
         <x-ui.alert variant="danger">{{ $errors->first() }}</x-ui.alert>
@@ -25,7 +25,7 @@
         @csrf
         @method('PUT')
 
-        <x-ui.card title="Scale">
+        <x-ui.card :title="__('Scale')">
             <ul class="grid gap-2 text-sm sm:grid-cols-2">
                 @foreach ($scale as $option)
                     <li><span class="font-medium">{{ number_format((float) $option->value, 0) }} · {{ $option->label }}.</span> {{ $option->description }}</li>
@@ -67,8 +67,8 @@
         @endforeach
 
         <div class="flex flex-wrap gap-3">
-            <x-ui.button type="submit" name="intent" value="draft" variant="outline">Save draft</x-ui.button>
-            <x-ui.button type="submit" name="intent" value="complete">Complete and generate report</x-ui.button>
+            <x-ui.button type="submit" name="intent" value="draft" variant="outline">{{ __('Save draft') }}</x-ui.button>
+            <x-ui.button type="submit" name="intent" value="complete">{{ __('Complete and generate report') }}</x-ui.button>
         </div>
     </form>
 </x-layouts.dashboard>

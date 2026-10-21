@@ -1,20 +1,20 @@
-<x-layouts.site title="Attendance | {{ $course->title }}" description="Mark attendance for {{ $course->title }}.">
+<x-layouts.site :title="__('Attendance | ').($course->title)" :description="__('Mark attendance for ').($course->title).'.'">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
-        <h1 class="text-3xl font-semibold">Attendance · {{ $course->title }}</h1>
+        <h1 class="text-3xl font-semibold">{{ __('Attendance ·') }} {{ $course->title }}</h1>
 
         <form method="POST" action="{{ route('learning.attendance.store', $course) }}" class="mt-8 grid max-w-xl gap-3">
             @csrf
-            <input name="title" required placeholder="Session title" class="mt-2 min-h-12 rounded-xl border border-border bg-surface px-4">
+            <input name="title" required placeholder="{{ __('Session title') }}" class="mt-2 min-h-12 rounded-xl border border-border bg-surface px-4">
             <input name="held_on" type="date" required value="{{ now()->toDateString() }}" class="mt-2 min-h-12 rounded-xl border border-border bg-surface px-4">
             <select name="trainer_id" class="mt-2 min-h-12 rounded-xl border border-border bg-surface px-4">
-                <option value="">Trainer</option>
+                <option value="">{{ __('Trainer') }}</option>
                 @foreach ($course->trainers as $trainer)
                     <option value="{{ $trainer->id }}">{{ $trainer->name }}</option>
                 @endforeach
             </select>
-            <x-site.action-button>Add session</x-site.action-button>
+            <x-site.action-button>{{ __('Add session') }}</x-site.action-button>
         </form>
 
         @foreach ($course->attendanceSessions as $session)
@@ -35,10 +35,10 @@
                             @endforeach
                         </fieldset>
                     @empty
-                        <p class="text-sm">Nobody is registered yet.</p>
+                        <p class="text-sm">{{ __('Nobody is registered yet.') }}</p>
                     @endforelse
                     @if ($course->enrollments->isNotEmpty())
-                        <x-site.action-button variant="secondary">Save attendance</x-site.action-button>
+                        <x-site.action-button variant="secondary">{{ __('Save attendance') }}</x-site.action-button>
                     @endif
                 </form>
             </x-site.panel>

@@ -1,14 +1,14 @@
-<x-communication.layout title="Team access" :user="$user" :groups="$groups">
-    <x-ui.page-header title="Team access" description="Give communication team members, reviewers, and the crisis team only the permissions their role needs." />
+<x-communication.layout :title="__('Team access')" :user="$user" :groups="$groups">
+    <x-ui.page-header :title="__('Team access')" :description="__('Give communication team members, reviewers, and the crisis team only the permissions their role needs.')" />
 
-    <x-ui.card title="Grant access">
+    <x-ui.card :title="__('Grant access')">
         <form method="POST" action="{{ route('communication.team.store') }}" class="grid gap-4">
             @csrf
-            <x-ui.input type="email" name="email" label="Person's email" :value="old('email')" required />
+            <x-ui.input type="email" name="email" :label="__('Person\'s email')" :value="old('email')" required />
             @if ($allowPlatform || $churches->count() > 1)
-                <x-ui.select name="church_id" label="Church">
+                <x-ui.select name="church_id" :label="__('Church')">
                     @if ($allowPlatform)
-                        <option value="">Platform</option>
+                        <option value="">{{ __('Platform') }}</option>
                     @endif
                     @foreach ($churches as $church)
                         <option value="{{ $church->id }}" @selected((string) old('church_id') === (string) $church->id)>{{ $church->name }}</option>
@@ -18,7 +18,7 @@
                 <input type="hidden" name="church_id" value="{{ $churches->first()->id }}">
             @endif
             <fieldset class="space-y-2">
-                <legend class="text-sm font-medium">Permissions</legend>
+                <legend class="text-sm font-medium">{{ __('Permissions') }}</legend>
                 @foreach ($permissions as $permission)
                     <label class="flex min-h-11 items-center gap-2 text-sm">
                         <input type="checkbox" name="permissions[]" value="{{ $permission['name'] }}" @checked(in_array($permission['name'], old('permissions', []), true))>
@@ -29,13 +29,13 @@
                     <p class="text-xs text-destructive" role="alert">{{ $message }}</p>
                 @enderror
             </fieldset>
-            <x-ui.button type="submit">Save access</x-ui.button>
+            <x-ui.button type="submit">{{ __('Save access') }}</x-ui.button>
         </form>
     </x-ui.card>
 
-    <x-ui.card title="Current grants">
+    <x-ui.card :title="__('Current grants')">
         @if ($grants->isEmpty())
-            <x-ui.alert>No communication grants yet.</x-ui.alert>
+            <x-ui.alert>{{ __('No communication grants yet.') }}</x-ui.alert>
         @else
             <ul class="divide-y divide-border">
                 @foreach ($grants as $grant)
@@ -48,7 +48,7 @@
                         <form method="POST" action="{{ route('communication.team.destroy', $grant) }}">
                             @csrf
                             @method('DELETE')
-                            <x-ui.button type="submit" variant="outline" size="sm">Remove</x-ui.button>
+                            <x-ui.button type="submit" variant="outline" size="sm">{{ __('Remove') }}</x-ui.button>
                         </form>
                     </li>
                 @endforeach

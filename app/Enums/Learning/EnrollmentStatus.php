@@ -12,10 +12,10 @@ enum EnrollmentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Registered => 'Registered',
-            self::InProgress => 'In progress',
-            self::Completed => 'Completed',
-            self::Withdrawn => 'Withdrawn',
+            self::Registered => __('Registered'),
+            self::InProgress => __('In progress'),
+            self::Completed => __('Completed'),
+            self::Withdrawn => __('Withdrawn'),
         };
     }
 }

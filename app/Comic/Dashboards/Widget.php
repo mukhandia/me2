@@ -15,6 +15,8 @@ class Widget
         public ?string $detail = null,
         public ?int $progress = null,
         public array $series = [],
+        public ?string $caption = null,
+        public array $items = [],
     ) {}
 
     public function ready(): bool

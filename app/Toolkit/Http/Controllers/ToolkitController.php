@@ -6,6 +6,7 @@ use App\Comic\Access\ComicPermission;
 use App\Geography\Support\StructureNav;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Security\SecureDownload;
 use App\Toolkit\Models\ToolkitItem;
 use App\Toolkit\Models\ToolkitSubmission;
 use Illuminate\Http\RedirectResponse;
@@ -63,15 +64,21 @@ class ToolkitController extends Controller
         return back()->with('status', 'Toolkit item updated.');
     }
 
-    public function download(ToolkitItem $item): StreamedResponse
+    public function download(ToolkitItem $item, SecureDownload $downloads): StreamedResponse
     {
-        $this->authenticatedUser();
+        $user = $this->authenticatedUser();
 
-        if (! $item->is_active || $item->isInteractive() || ! $item->file_path || ! Storage::disk('local')->exists($item->file_path)) {
+        if (! $this->canDownload($user, $item) || ! $item->file_path || ! Storage::disk('local')->exists($item->file_path)) {
             abort(404);
         }
 
-        return Storage::disk('local')->download($item->file_path, $item->slug.'.txt');
+        $downloads->assertSafePath($item->file_path);
+
+        return Storage::disk('local')->download(
+            $item->file_path,
+            $item->slug.'.txt',
+            $downloads->headers(['Content-Type' => 'text/plain']),
+        );
     }
 
     public function storeSubmission(Request $request, ToolkitItem $item): RedirectResponse
@@ -123,5 +130,18 @@ class ToolkitController extends Controller
     private function canSubmit(User $user): bool
     {
         return $user->isChurch() || $user->can(ComicPermission::TOOLKIT_VIEW);
+    }
+
+    private function canDownload(User $user, ToolkitItem $item): bool
+    {
+        if (! $item->is_active || $item->isInteractive()) {
+            return false;
+        }
+
+        return $user->isAdmin()
+            || $user->isChurch()
+            || $user->can(ComicPermission::TOOLKIT_VIEW)
+            || $user->can(ComicPermission::TOOLKIT_MANAGE)
+            || $user->can(ComicPermission::RESOURCES_VIEW);
     }
 }

@@ -1,17 +1,17 @@
 <x-layouts.dashboard
-    title="Church dashboard | CoMiC"
-    description="Church CoMiC assessment, capacity, and recommended actions."
-    role="CoMiC"
+    :title="__('Church dashboard | CoMiC')"
+    :description="__('Church CoMiC assessment, capacity, and recommended actions.')"
+    :role="__('CoMiC')"
     :user-name="$user->name"
     :groups="$groups"
 >
     <x-ui.page-header
-        title="Church dashboard"
-        description="Assessment score, development level, team capacity, and the modules that are ready for this church."
+        :title="__('Church dashboard')"
+        :description="__('Assessment score, development level, team capacity, and the modules that are ready for this church.')"
     />
 
     @if ($churches->count() > 1)
-        <x-ui.card title="Choose a church">
+        <x-ui.card :title="__('Choose a church')">
             <ul class="flex flex-wrap gap-2">
                 @foreach ($churches as $church)
                     <li>
@@ -25,11 +25,14 @@
     @endif
 
     @if (! $selected)
-        <x-ui.card title="No church in scope">
-            <p class="text-sm text-muted-foreground">Choose a church, or ask an administrator to assign this account to one.</p>
+        <x-ui.card :title="__('No church in scope')">
+            <p class="text-sm text-muted-foreground">{{ __('Choose a church, or ask an administrator to assign this account to one.') }}</p>
         </x-ui.card>
     @else
-        <p class="text-sm text-muted-foreground">Showing {{ $selected->name }}.</p>
+        <p class="text-sm text-muted-foreground">{{ __('Showing :name.', ['name' => $selected->name]) }}</p>
+        <div class="mt-3">
+            <x-ui.button :href="route('portal.church.passport', ['church' => $selected->id])" variant="outline" size="sm">{{ __('Communication Passport') }}</x-ui.button>
+        </div>
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($widgets as $widget)
                 <x-dashboard.card :title="$widget->title">
@@ -49,12 +52,16 @@
                         @endif
                         @if ($widget->series !== [])
                             <div class="mt-4">
-                                <x-dashboard.bar-chart :data="$widget->series" caption="Category scores on the 1 to 5 scale" />
+                                <x-dashboard.bar-chart :data="$widget->series" :caption="$widget->caption ?? __('Category scores on the 1 to 5 scale')" />
                             </div>
+                        @endif
+                        @if ($widget->items !== [])
+                            <x-infrastructure.guidance :entries="$widget->items" />
                         @endif
                     @endif
                 </x-dashboard.card>
             @endforeach
         </div>
+        <x-comic.infrastructure-grid :church="$selected" />
     @endif
 </x-layouts.dashboard>

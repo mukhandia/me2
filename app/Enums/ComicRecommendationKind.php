@@ -13,11 +13,11 @@ enum ComicRecommendationKind: string
     public function label(): string
     {
         return match ($this) {
-            self::Intervention => 'Recommended interventions',
-            self::Training => 'Suggested training',
-            self::Infrastructure => 'Recommended infrastructure',
-            self::NextStep => 'Suggested next steps',
-            self::TechnologyReadiness => 'Technology readiness',
+            self::Intervention => __('Recommended interventions'),
+            self::Training => __('Suggested training'),
+            self::Infrastructure => __('Recommended infrastructure'),
+            self::NextStep => __('Suggested next steps'),
+            self::TechnologyReadiness => __('Technology readiness'),
         };
     }
 

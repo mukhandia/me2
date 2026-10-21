@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Learning;
 
 use App\Http\Controllers\Controller;
 use App\Models\Learning\Certificate;
+use App\Security\SecureDownload;
 use App\Services\Learning\CertificateIssuer;
 use App\Services\Learning\QrCodeRenderer;
 use App\Support\Learning\LearningAccess;
@@ -45,14 +46,15 @@ class CertificateController extends Controller
         ]);
     }
 
-    public function download(Request $request, Certificate $certificate): Response
+    public function download(Request $request, Certificate $certificate, SecureDownload $downloads): Response
     {
         $this->authorizeCertificate($request, $certificate);
 
-        return response($this->issuer->pdfBinary($certificate), 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="'.$certificate->certificate_number.'.pdf"',
-        ]);
+        return response(
+            $this->issuer->pdfBinary($certificate),
+            200,
+            $downloads->attachment($certificate->certificate_number.'.pdf', 'application/pdf'),
+        );
     }
 
     private function authorizeCertificate(Request $request, Certificate $certificate): void

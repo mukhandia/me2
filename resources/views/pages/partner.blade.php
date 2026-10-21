@@ -16,6 +16,9 @@
                 <x-icon name="handshake" class="size-5" />
                 Partner
             </x-site.action-link>
+            <x-site.action-link :href="route('comic.partner')">
+                {{ __('Partner with CoMiC') }}
+            </x-site.action-link>
         </x-slot:actions>
     </x-site.page-hero>
 
@@ -37,6 +40,9 @@
                     <x-site.action-link :href="route('contact')" variant="secondary">
                         <x-icon name="handshake" class="size-5" />
                         Partner
+                    </x-site.action-link>
+                    <x-site.action-link :href="route('comic.partner')">
+                        {{ __('Apply to partner with CoMiC') }}
                     </x-site.action-link>
                     <span class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-6 text-sm text-muted-foreground">
                         <x-icon name="building-2" class="size-5" />

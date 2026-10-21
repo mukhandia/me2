@@ -3,6 +3,7 @@
 namespace App\Comic;
 
 use App\Enums\ComicRecommendationKind;
+use App\Infrastructure\InfraGuidanceLibrary;
 use App\Models\ComicAssessment;
 use App\Models\ComicCategory;
 use App\Models\ComicRecommendationRule;
@@ -115,7 +116,7 @@ class ComicReportBuilder
         $report = $this->compose($scorecard, $thresholds, $rules, $scale);
         $report['technology_readiness'] = $this->technologyReadiness($scorecard, $rules, $scale, $categoryFlags);
 
-        return $report;
+        return app(InfraGuidanceLibrary::class)->attachToReport($report);
     }
 
     /**
@@ -335,6 +336,7 @@ class ComicReportBuilder
             'participation' => $rule['participation'],
             'kind' => $rule['kind'],
             'category' => $category['name'] ?? null,
+            'category_slug' => $category['slug'] ?? null,
             'level' => $level['name'] ?? null,
             'score' => $score,
             'sort_order' => (int) ($rule['sort_order'] ?? 0),

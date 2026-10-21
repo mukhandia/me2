@@ -15,11 +15,11 @@ enum ReportLevel: string
     public function label(): string
     {
         return match ($this) {
-            self::Church => 'Church',
-            self::Regional => 'Regional',
-            self::Denominational => 'Denominational',
-            self::Programme => 'Programme',
-            self::National => 'National',
+            self::Church => __('Church'),
+            self::Regional => __('Regional'),
+            self::Denominational => __('Denominational'),
+            self::Programme => __('Programme'),
+            self::National => __('National'),
         };
     }
 

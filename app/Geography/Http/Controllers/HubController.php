@@ -21,6 +21,7 @@ use App\Geography\Support\StructureNav;
 use App\Http\Controllers\Controller;
 use App\Models\Church;
 use App\Models\User;
+use App\Resources\Access\LibraryAccess;
 use App\Resources\Models\LibraryResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
@@ -104,6 +105,15 @@ class HubController extends Controller
         ]);
 
         $canManage = $access->manage($user);
+        $library = app(LibraryAccess::class);
+
+        if (! $canManage && ! $library->manage($user)) {
+            $visibleIds = LibraryResource::query()->visibleTo($user)->pluck('id');
+            $hub->setRelation(
+                'libraryResources',
+                $hub->libraryResources->whereIn('id', $visibleIds->all())->values(),
+            );
+        }
 
         return view('hubs.show', [
             'user' => $user,

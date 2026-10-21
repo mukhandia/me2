@@ -1,19 +1,19 @@
 @php
 $nav = [
-    ['to' => route('who-we-are'), 'label' => 'Who We Are'],
-    ['to' => route('pillars.education'), 'label' => 'Education'],
-    ['to' => route('pillars.entrepreneurship'), 'label' => 'Entrepreneurship'],
-    ['to' => route('comic.home'), 'label' => 'CoMiC'],
+    ['to' => route('who-we-are'), 'label' => __('Who We Are')],
+    ['to' => route('pillars.education'), 'label' => __('Education')],
+    ['to' => route('pillars.entrepreneurship'), 'label' => __('Entrepreneurship')],
+    ['to' => route('comic.home'), 'label' => __('CoMiC')],
     [
         'to' => route('volunteer'),
-        'label' => 'Get Involved',
+        'label' => __('Get Involved'),
         'children' => [
-            ['to' => route('volunteer'), 'label' => 'Volunteer'],
-            ['to' => route('partner'), 'label' => 'Partner With Us'],
+            ['to' => route('volunteer'), 'label' => __('Volunteer')],
+            ['to' => route('partner'), 'label' => __('Partner With Us')],
         ],
     ],
-    ['to' => route('news'), 'label' => 'News & Media'],
-    ['to' => route('contact'), 'label' => 'Contact'],
+    ['to' => route('news'), 'label' => __('News & Media')],
+    ['to' => route('contact'), 'label' => __('Contact')],
 ];
 @endphp
 
@@ -26,7 +26,7 @@ $nav = [
         href="#main"
         class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-primary focus:px-5 focus:py-2 focus:text-sm focus:text-primary-foreground"
     >
-        Skip to content
+        {{ __('Skip to content') }}
     </a>
 
     <x-site.container class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-2 sm:py-2.5">
@@ -34,12 +34,26 @@ $nav = [
             <img
                 src="{{ asset('images/me2-logo.png') }}"
                 alt="ME2 Foundation logo"
+                width="220"
+                height="56"
+                data-essential="true"
                 class="h-12 w-auto max-w-none object-contain object-left sm:h-14"
             >
         </a>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
-            <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Primary">
+            <form action="{{ route('search') }}" method="GET" role="search" class="hidden items-center md:flex">
+                <label for="header-search" class="sr-only">{{ __('Search') }}</label>
+                <input
+                    id="header-search"
+                    name="q"
+                    type="search"
+                    value="{{ request('q') }}"
+                    placeholder="{{ __('Search') }}"
+                    class="h-9 w-36 rounded-full border border-border bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring lg:w-44"
+                >
+            </form>
+            <nav class="hidden items-center gap-0.5 xl:flex" aria-label="{{ __('Primary') }}">
                 @foreach ($nav as $item)
                     @if (! empty($item['children']))
                         <div class="group relative">
@@ -76,17 +90,18 @@ $nav = [
                 @endforeach
             </nav>
 
+            <x-notifications.bell />
             <a
                 href="{{ route('give') }}"
                 class="hidden min-h-9 items-center rounded-full bg-accent px-5 text-sm font-medium text-accent-foreground shadow-soft transition-transform hover:-translate-y-0.5 sm:inline-flex"
             >
-                Give
+                {{ __('Give') }}
             </a>
 
             <button
                 type="button"
                 data-mobile-menu-toggle
-                aria-label="Open menu"
+                aria-label="{{ __('Open menu') }}"
                 aria-expanded="false"
                 class="grid size-10 place-items-center rounded-xl border border-border text-foreground xl:hidden"
             >
@@ -99,9 +114,20 @@ $nav = [
     <nav
         data-mobile-menu
         class="hidden max-h-[75vh] overflow-y-auto border-t border-border bg-card xl:hidden"
-        aria-label="Mobile"
+        aria-label="{{ __('Mobile') }}"
     >
         <x-site.container class="py-4">
+            <form action="{{ route('search') }}" method="GET" role="search" class="mb-4">
+                <label for="mobile-search" class="sr-only">{{ __('Search') }}</label>
+                <input
+                    id="mobile-search"
+                    name="q"
+                    type="search"
+                    value="{{ request('q') }}"
+                    placeholder="{{ __('Search CoMiC') }}"
+                    class="min-h-11 w-full rounded-full border border-border bg-background px-4 text-sm"
+                >
+            </form>
             <ul class="divide-y divide-border">
                 @foreach ($nav as $item)
                     <li class="py-1">
@@ -126,7 +152,7 @@ $nav = [
                 href="{{ route('give') }}"
                 class="mt-5 flex min-h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-medium text-accent-foreground"
             >
-                Give
+                {{ __('Give') }}
             </a>
         </x-site.container>
     </nav>

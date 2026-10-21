@@ -91,6 +91,15 @@ test('guests hold only public visitor permissions', function () {
         'email' => 'amina@example.com',
         'church_name' => 'Hillside Chapel',
         'message' => 'We want a communication team.',
+        'profession' => 'trainer',
+        'expertise' => 'Workshop design',
+        'experience' => 'Five years training church teams.',
+        'country' => 'Kenya',
+        'region' => 'Nairobi',
+        'availability' => 'available',
+        'support_areas' => ['training'],
+        'privacy_consent' => '1',
+        'data_processing_consent' => '1',
     ])->assertRedirect(route('comic.join'));
 
     expect(ComicApplication::query()->where('email', 'amina@example.com')->exists())->toBeTrue();
@@ -107,6 +116,15 @@ test('a duplicate public application is rejected', function () {
         'name' => 'Amina Visitor',
         'email' => 'amina@example.com',
         'church_name' => 'Hillside Chapel',
+        'profession' => 'trainer',
+        'expertise' => 'Workshop design',
+        'experience' => 'Five years training church teams.',
+        'country' => 'Kenya',
+        'region' => 'Nairobi',
+        'availability' => 'available',
+        'support_areas' => ['training'],
+        'privacy_consent' => '1',
+        'data_processing_consent' => '1',
     ])->assertSessionHasErrors('email');
 });
 

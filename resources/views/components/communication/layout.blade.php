@@ -8,7 +8,7 @@
 <x-layouts.dashboard
     :title="$title.' | ME2 Foundation'"
     :description="$description"
-    role="Communication"
+    :role="__('Communication')"
     :user-name="$user->name"
     :groups="$groups"
 >

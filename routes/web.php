@@ -15,8 +15,8 @@ use App\Http\Controllers\Portal\AdminNewsPostController;
 use App\Http\Controllers\Portal\AdminReportController;
 use App\Http\Controllers\Portal\AdminVolunteerController;
 use App\Http\Controllers\Portal\BeneficiaryPortalController;
-use App\Http\Controllers\Portal\ChurchPortalController;
 use App\Http\Controllers\Portal\ChildPhotoDownloadController;
+use App\Http\Controllers\Portal\ChurchPortalController;
 use App\Http\Controllers\Portal\DocumentDownloadController;
 use App\Http\Controllers\Portal\DonorDashboardController;
 use App\Http\Controllers\Portal\Intake\IntakeController;
@@ -34,9 +34,11 @@ use App\Http\Controllers\Site\ContactMessageController;
 use App\Http\Controllers\Site\DonationCheckoutController;
 use App\Http\Controllers\Site\NewsletterSubscriptionController;
 use App\Http\Controllers\SiteController;
+use App\Search\Http\SearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
+Route::get('/search', SearchController::class)->name('search');
 Route::get('/who-we-are', [SiteController::class, 'whoWeAre'])->name('who-we-are');
 Route::get('/pillars', [SiteController::class, 'pillarsIndex'])->name('pillars.index');
 Route::get('/pillars/education', [SiteController::class, 'pillarsEducation'])->name('pillars.education');
@@ -219,4 +221,9 @@ Route::middleware(['auth.private', 'role:sponsor'])->group(function () {
 });
 
 require __DIR__.'/comic.php';
+require __DIR__.'/comic-payments.php';
 require __DIR__.'/learning.php';
+require __DIR__.'/notifications.php';
+require __DIR__.'/events.php';
+require __DIR__.'/feedback.php';
+require __DIR__.'/security.php';

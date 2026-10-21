@@ -11,9 +11,9 @@ enum ComicInterventionSource: string
     public function label(): string
     {
         return match ($this) {
-            self::Gap => 'Communication gaps',
-            self::Priority => 'Priority areas',
-            self::Both => 'Gaps and priorities',
+            self::Gap => __('Communication gaps'),
+            self::Priority => __('Priority areas'),
+            self::Both => __('Gaps and priorities'),
         };
     }
 

@@ -2,7 +2,7 @@
 
 namespace App\Comic\Access;
 
-enum ComicRole: string
+enum ComicRole: string implements ComicAccessRole
 {
     case SuperAdministrator = 'super_administrator';
     case ComicAdministrator = 'comic_administrator';
@@ -17,30 +17,30 @@ enum ComicRole: string
     public function label(): string
     {
         return match ($this) {
-            self::SuperAdministrator => 'Super Administrator',
-            self::ComicAdministrator => 'CoMiC Administrator',
-            self::RegionalCoordinator => 'Regional Coordinator',
-            self::ChurchAdministrator => 'Church Administrator',
-            self::CommunicationTeamMember => 'Communication Team Member',
-            self::Trainer => 'Trainer',
-            self::MentorConsultant => 'Mentor/Consultant',
-            self::Participant => 'Participant',
-            self::PublicVisitor => 'Public Visitor',
+            self::SuperAdministrator => __('Super Administrator'),
+            self::ComicAdministrator => __('CoMiC Administrator'),
+            self::RegionalCoordinator => __('Regional Coordinator'),
+            self::ChurchAdministrator => __('Church Administrator'),
+            self::CommunicationTeamMember => __('Communication Team Member'),
+            self::Trainer => __('Trainer'),
+            self::MentorConsultant => __('Mentor/Consultant'),
+            self::Participant => __('Participant'),
+            self::PublicVisitor => __('Public Visitor'),
         };
     }
 
     public function summary(): string
     {
         return match ($this) {
-            self::SuperAdministrator => 'Full platform access.',
-            self::ComicAdministrator => 'Manages CoMiC programmes, churches, assessments, resources, and reports.',
-            self::RegionalCoordinator => 'Manages churches and activities within the assigned region.',
-            self::ChurchAdministrator => 'Manages the church CoMiC profile, communication projects, and content.',
-            self::CommunicationTeamMember => 'Drafts church content and uses assigned training, resources, and projects.',
-            self::Trainer => 'Manages assigned courses and participants.',
-            self::MentorConsultant => 'Manages assigned support engagements.',
-            self::Participant => 'Accesses courses, resources, assignments, and certificates.',
-            self::PublicVisitor => 'Accesses public CoMiC information and registration or application functions.',
+            self::SuperAdministrator => __('Full platform access.'),
+            self::ComicAdministrator => __('Manages CoMiC programmes, churches, assessments, resources, and reports.'),
+            self::RegionalCoordinator => __('Manages churches and activities within the assigned region.'),
+            self::ChurchAdministrator => __('Manages the church CoMiC profile, communication projects, and content.'),
+            self::CommunicationTeamMember => __('Drafts church content and uses assigned training, resources, and projects.'),
+            self::Trainer => __('Manages assigned courses and participants.'),
+            self::MentorConsultant => __('Manages assigned support engagements.'),
+            self::Participant => __('Accesses courses, resources, assignments, and certificates.'),
+            self::PublicVisitor => __('Accesses public CoMiC information and registration or application functions.'),
         };
     }
 
@@ -76,6 +76,10 @@ enum ComicRole: string
                 ComicPermission::TOOLKIT_VIEW,
                 ComicPermission::TOOLKIT_MANAGE,
                 ComicPermission::MENTORSHIP_VIEW,
+                ComicPermission::NETWORK_MANAGE,
+                ComicPermission::PARTNERSHIPS_MANAGE,
+                ComicPermission::CASE_STUDIES_MANAGE,
+                ComicPermission::ACCELERATION_MANAGE,
                 ComicPermission::HUBS_VIEW,
                 ComicPermission::HUBS_MANAGE,
                 ComicPermission::GEOGRAPHY_VIEW,
@@ -84,6 +88,7 @@ enum ComicRole: string
                 ComicPermission::PROJECTS_MANAGE,
                 ComicPermission::CONTENT_VIEW,
                 ComicPermission::CONTENT_MANAGE,
+                ComicPermission::AI_USE,
                 ComicPermission::CRISIS_VIEW,
                 ComicPermission::CRISIS_MANAGE,
                 ComicPermission::DASHBOARDS_COMIC,
@@ -94,6 +99,8 @@ enum ComicRole: string
                 ComicPermission::REPORTS_DENOMINATIONAL,
                 ComicPermission::REPORTS_PROGRAMME,
                 ComicPermission::REPORTS_NATIONAL,
+                ComicPermission::PAYMENTS_MANAGE,
+                ComicPermission::PAYMENTS_REPORT,
             ],
             self::RegionalCoordinator => [
                 ComicPermission::CHURCHES_VIEW,
@@ -111,6 +118,7 @@ enum ComicRole: string
                 ComicPermission::REPORTS_EXPORT,
                 ComicPermission::REPORTS_CHURCH,
                 ComicPermission::REPORTS_REGIONAL,
+                ComicPermission::PAYMENTS_REPORT,
             ],
             self::ChurchAdministrator => [
                 ComicPermission::CHURCHES_VIEW,
@@ -126,6 +134,7 @@ enum ComicRole: string
                 ComicPermission::PROJECTS_MANAGE,
                 ComicPermission::CONTENT_VIEW,
                 ComicPermission::CONTENT_MANAGE,
+                ComicPermission::AI_USE,
                 ComicPermission::DASHBOARDS_CHURCH,
                 ComicPermission::REPORTS_VIEW,
                 ComicPermission::REPORTS_EXPORT,
@@ -138,6 +147,7 @@ enum ComicRole: string
                 ComicPermission::PROJECTS_PARTICIPATE,
                 ComicPermission::CONTENT_VIEW,
                 ComicPermission::CONTENT_DRAFT,
+                ComicPermission::AI_USE,
                 ComicPermission::ASSIGNMENTS_VIEW,
                 ComicPermission::DASHBOARDS_CHURCH,
             ],
@@ -172,12 +182,17 @@ enum ComicRole: string
         };
     }
 
+    /**
+     * @return list<string>
+     */
+    public function granted(): array
+    {
+        return app(ComicPermissionMap::class)->granted($this->value, $this->permissions());
+    }
+
     public function allows(string $permission): bool
     {
-        $permissions = $this->permissions();
-
-        return in_array('*', $permissions, true)
-            || in_array($permission, $permissions, true);
+        return app(ComicPermissionMap::class)->allows($this->value, $permission, $this->permissions());
     }
 
     public function isUnscoped(): bool

@@ -1,57 +1,44 @@
 <x-layouts.dashboard
-    title="Implementation journey | ME2 Foundation"
-    description="Where this church is in the CoMiC implementation journey."
+    :title="__('Implementation journey | ME2 Foundation')"
+    :description="__('Where this church is in the CoMiC implementation journey.')"
     :role="$user->role->portalLabel()"
     :user-name="$user->name"
     :groups="$groups"
 >
     <x-ui.page-header
-        title="Implementation journey"
-        :description="$church->name.' is in '.$journey->phase.($journey->overridden ? ' (set by an administrator).' : '.')"
+        :title="__('Implementation journey')"
+        :description="$journey->overridden ? __(':name is in :phase (set by an administrator).', ['name' => $church->name, 'phase' => __($journey->phase)]) : __(':name is in :phase.', ['name' => $church->name, 'phase' => __($journey->phase)])"
     />
 
-    <x-ui.card title="Progress">
-        <x-dashboard.progress-row :label="$journey->phase" :value="$journey->progress_percent" />
-        <ol class="mt-6 grid gap-3 md:grid-cols-3">
-            @foreach ($phases as $phase)
-                @php
-                    $state = $phase->value < $journey->phase_number ? 'done' : ($phase->value === $journey->phase_number ? 'current' : 'ahead');
-                @endphp
-                <li @class([
-                    'rounded-xl border p-4',
-                    'border-secondary bg-secondary/10' => $state === 'current',
-                    'border-border' => $state !== 'current',
-                ])>
-                    <p class="text-xs text-muted-foreground">Phase {{ $phase->value }}</p>
-                    <p class="mt-1 text-sm font-medium">{{ $phase->label() }}</p>
-                    <p class="mt-2 text-xs text-muted-foreground">
-                        @if ($state === 'done')
-                            Completed
-                        @elseif ($state === 'current')
-                            Current phase
-                        @else
-                            Not yet
-                        @endif
-                    </p>
-                </li>
-            @endforeach
-        </ol>
+    <x-ui.card title="{{ __('Progress') }}">
+        <x-dashboard.progress-row :label="__($journey->phase)" :value="$journey->progress_percent" />
+        @php
+            $tracker = isset($stages) && $stages->isNotEmpty()
+                ? $stages->map(fn ($stage) => ['number' => $stage->phase_number, 'label' => $stage->name])
+                : collect($phases)->map(fn ($phase) => ['number' => $phase->value, 'label' => $phase->label()]);
+        @endphp
+        <div class="mt-6">
+            <x-comic.practice-cycle :current="$cycle ?? null" :show-status="true" />
+        </div>
         <p class="mt-4 text-sm text-muted-foreground">
-            Completing the Communication Status Assessment moves the church into Intervention Design. Completing every intervention moves it into Capacity Building. An administrator can set any phase, and that choice stays until they change it.
+            {{ __('A completed assessment opens Diagnose. A saved report opens Design. Completing every intervention opens Build Capacity. A completed training enrolment opens Implement. A project, mentorship engagement, or an improved infrastructure grid opens Measure. Content metrics or a later assessment opens Improve. A second assessment opens Accelerate with Technology. Technology readiness or an AI adoption score shows that acceleration is underway. An administrator can set any step, and that choice stays until they change it.') }}
         </p>
+        @if ($accelerated ?? false)
+            <p class="mt-2 text-sm">{{ __('Technology readiness or AI adoption is recorded for this church.') }}</p>
+        @endif
     </x-ui.card>
 
     @if ($canOverride && $overrideRoute)
-        <x-ui.card title="Set the phase">
+        <x-ui.card :title="__('Set the phase')">
             <form method="POST" action="{{ $overrideRoute }}" class="flex flex-wrap items-end gap-3">
                 @csrf
                 @method('PUT')
-                <x-ui.select name="phase" label="Phase">
-                    @foreach ($phases as $phase)
-                        <option value="{{ $phase->value }}" @selected($journey->phase_number === $phase->value)>{{ $phase->value }}. {{ $phase->label() }}</option>
+                <x-ui.select name="phase" :label="__('Phase')">
+                    @foreach ($tracker as $phase)
+                        <option value="{{ $phase['number'] }}" @selected($journey->phase_number === $phase['number'])>{{ $phase['number'] }}. {{ $phase['label'] }}</option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.button type="submit">Save phase</x-ui.button>
+                <x-ui.button type="submit">{{ __('Save phase') }}</x-ui.button>
             </form>
         </x-ui.card>
     @endif

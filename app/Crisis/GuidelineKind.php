@@ -10,8 +10,8 @@ enum GuidelineKind: string
     public function label(): string
     {
         return match ($this) {
-            self::MediaResponse => 'Media response guidelines',
-            self::SocialMedia => 'Social media response guidance',
+            self::MediaResponse => __('Media response guidelines'),
+            self::SocialMedia => __('Social media response guidance'),
         };
     }
 

@@ -10,8 +10,8 @@ enum ComicThresholdComparison: string
     public function label(): string
     {
         return match ($this) {
-            self::GreaterThanOrEqual => 'At or above',
-            self::LessThanOrEqual => 'At or below',
+            self::GreaterThanOrEqual => __('At or above'),
+            self::LessThanOrEqual => __('At or below'),
         };
     }
 

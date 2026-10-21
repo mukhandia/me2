@@ -81,7 +81,7 @@ test('a church moves from assessment to a certificate and an administrator expor
     $assessment = completeChurchAssessment($this, $user, 1);
 
     expect($assessment->status->value)->toBe('completed')
-        ->and(ComicJourney::query()->where('church_id', $church->id)->value('phase_number'))->toBe(2);
+        ->and(ComicJourney::query()->where('church_id', $church->id)->value('phase_number'))->toBe(3);
 
     $this->actingAs($user)
         ->get(route('portal.church.assessments.report', $assessment))
@@ -107,14 +107,14 @@ test('a church moves from assessment to a certificate and an administrator expor
     $this->actingAs($user)
         ->get(route('portal.church.journey'))
         ->assertOk()
-        ->assertSee('Intervention Design', false)
-        ->assertSee('Phase 2', false)
+        ->assertSee('Design', false)
+        ->assertSee('Phase 3', false)
         ->assertSee('Current phase', false);
 
     $this->actingAs($user)
         ->get(route('comic.church.dashboard'))
         ->assertOk()
-        ->assertSee('Intervention Design', false)
+        ->assertSee('Design', false)
         ->assertSee('Harvest invitation', false)
         ->assertSee('Sunday invitation reel', false)
         ->assertDontSee('Secret Team Lead')

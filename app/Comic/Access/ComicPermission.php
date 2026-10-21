@@ -70,6 +70,14 @@ final class ComicPermission
 
     public const MENTORSHIP_MANAGE = 'mentorship.manage';
 
+    public const NETWORK_MANAGE = 'network.manage';
+
+    public const PARTNERSHIPS_MANAGE = 'partnerships.manage';
+
+    public const CASE_STUDIES_MANAGE = 'case_studies.manage';
+
+    public const ACCELERATION_MANAGE = 'acceleration.manage';
+
     public const ENGAGEMENTS_MANAGE = 'engagements.manage';
 
     public const HUBS_VIEW = 'hubs.view';
@@ -92,6 +100,8 @@ final class ComicPermission
 
     public const CONTENT_MANAGE = 'content.manage';
 
+    public const AI_USE = 'ai.use';
+
     public const CRISIS_VIEW = 'crisis.view';
 
     public const CRISIS_MANAGE = 'crisis.manage';
@@ -113,6 +123,10 @@ final class ComicPermission
     public const REPORTS_PROGRAMME = 'reports.programme';
 
     public const REPORTS_NATIONAL = 'reports.national';
+
+    public const PAYMENTS_MANAGE = 'payments.manage';
+
+    public const PAYMENTS_REPORT = 'payments.report';
 
     public const PUBLIC_VIEW = 'public.view';
 

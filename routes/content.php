@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Communication\ContentItemController;
+use App\Http\Controllers\Communication\ContentMetricController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth.private'])
@@ -15,6 +16,8 @@ Route::middleware(['auth.private'])
         Route::post('/{contentItem}/transition', [ContentItemController::class, 'transition'])->name('transition');
         Route::post('/{contentItem}/archive', [ContentItemController::class, 'archive'])->name('archive.store');
         Route::post('/{contentItem}/restore', [ContentItemController::class, 'restore'])->name('restore');
+        Route::post('/{contentItem}/metrics', [ContentMetricController::class, 'store'])->name('metrics.store');
+        Route::post('/{contentItem}/metrics/import', [ContentMetricController::class, 'import'])->name('metrics.import');
         Route::get('/{contentItem}', [ContentItemController::class, 'show'])->name('show');
         Route::get('/{contentItem}/edit', [ContentItemController::class, 'edit'])->name('edit');
         Route::put('/{contentItem}', [ContentItemController::class, 'update'])->name('update');

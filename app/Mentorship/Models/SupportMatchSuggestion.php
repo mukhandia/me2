@@ -28,18 +28,18 @@ class SupportMatchSuggestion extends Model
 
     public function summary(): string
     {
-        $expertise = $this->expertise_rank === 0 ? 'primary expertise' : 'secondary expertise';
+        $expertise = $this->expertise_rank === 0 ? __('Primary expertise') : __('Secondary expertise');
         $region = match ($this->region_rank) {
-            0 => 'same region',
-            1 => 'same country',
-            default => 'another location',
+            0 => __('same region'),
+            1 => __('same country'),
+            default => __('another location'),
         };
         $availability = match ($this->availability_rank) {
-            0 => 'available',
-            1 => 'limited availability',
-            default => 'unavailable',
+            0 => __('available'),
+            1 => __('limited availability'),
+            default => __('unavailable'),
         };
 
-        return ucfirst($expertise).', '.$region.', '.$availability;
+        return $expertise.', '.$region.', '.$availability;
     }
 }

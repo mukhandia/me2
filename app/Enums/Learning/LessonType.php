@@ -12,10 +12,10 @@ enum LessonType: string
     public function label(): string
     {
         return match ($this) {
-            self::Video => 'Video',
-            self::Pdf => 'PDF',
-            self::Text => 'Reading',
-            self::Live => 'Live session',
+            self::Video => __('Video'),
+            self::Pdf => __('PDF'),
+            self::Text => __('Reading'),
+            self::Live => __('Live session'),
         };
     }
 }

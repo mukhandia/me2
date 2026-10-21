@@ -20,10 +20,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ComicJourney extends Model
 {
     protected $attributes = [
-        'phase' => 'Communication Status Assessment',
+        'phase' => 'Assess',
         'phase_number' => 1,
         'automatic_phase' => 1,
-        'progress_percent' => 17,
+        'progress_percent' => 13,
         'overridden' => false,
     ];
 
@@ -58,7 +58,7 @@ class ComicJourney extends Model
 
     public function applyPhase(ComicJourneyPhase $phase): void
     {
-        $this->phase = $phase->label();
+        $this->phase = ComicProgrammeStage::labelFor($phase);
         $this->phase_number = $phase->value;
         $this->progress_percent = $phase->progressPercent();
     }

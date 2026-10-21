@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Learning;
 
+use App\Comic\Payments\PaidCourseGate;
 use App\Enums\Learning\CourseStatus;
 use App\Enums\Learning\EnrollmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Learning\Course;
 use App\Models\Learning\Enrollment;
 use App\Models\User;
+use App\Notifications\Comic\ComicNotifier;
 use App\Support\Learning\LearningAccess;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +39,12 @@ class EnrollmentController extends Controller
         abort_unless(LearningAccess::canParticipate($user), 404);
         abort_unless($course->status === CourseStatus::Published, 404);
 
+        $locked = app(PaidCourseGate::class)->redirectIfLocked($user, $course);
+
+        if ($locked) {
+            return $locked;
+        }
+
         $enrollment = Enrollment::query()->firstOrCreate(
             [
                 'course_id' => $course->id,
@@ -50,9 +58,19 @@ class EnrollmentController extends Controller
             ],
         );
 
+        if ($enrollment->wasRecentlyCreated) {
+            app(ComicNotifier::class)->trainingRegistration(
+                $user,
+                __('Training registration'),
+                __('You are registered for :course.', ['course' => $course->title]),
+                route('learning.learn', $enrollment),
+                ['course' => $course->title],
+            );
+        }
+
         $message = $enrollment->wasRecentlyCreated
-            ? 'You are registered for '.$course->title.'.'
-            : 'You are already registered for this course.';
+            ? __('You are registered for :course.', ['course' => $course->title])
+            : __('You are already registered for this course.');
 
         return redirect()
             ->route('learning.learn', $enrollment)

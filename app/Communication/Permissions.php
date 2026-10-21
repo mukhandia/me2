@@ -122,22 +122,22 @@ final class Permissions
     public static function catalog(): array
     {
         return [
-            ['name' => self::PROJECTS_VIEW, 'label' => 'View communication projects', 'group' => 'communication_projects'],
-            ['name' => self::PROJECTS_CREATE, 'label' => 'Create communication projects', 'group' => 'communication_projects'],
-            ['name' => self::PROJECTS_UPDATE, 'label' => 'Update communication projects', 'group' => 'communication_projects'],
-            ['name' => self::PROJECTS_DELETE, 'label' => 'Delete communication projects', 'group' => 'communication_projects'],
-            ['name' => self::CONTENT_VIEW, 'label' => 'View content plans', 'group' => 'content'],
-            ['name' => self::CONTENT_DRAFT, 'label' => 'Draft content', 'group' => 'content'],
-            ['name' => self::CONTENT_REVIEW, 'label' => 'Review content', 'group' => 'content'],
-            ['name' => self::CONTENT_APPROVE, 'label' => 'Approve content', 'group' => 'content'],
-            ['name' => self::CONTENT_PUBLISH, 'label' => 'Schedule and publish content', 'group' => 'content'],
-            ['name' => self::CONTENT_ANALYTICS, 'label' => 'Record content analytics', 'group' => 'content'],
-            ['name' => self::CONTENT_ARCHIVE, 'label' => 'Archive content', 'group' => 'content'],
-            ['name' => self::CRISIS_VIEW, 'label' => 'View crisis communication', 'group' => 'crisis'],
-            ['name' => self::CRISIS_MANAGE, 'label' => 'Manage crisis plans and guidance', 'group' => 'crisis'],
-            ['name' => self::CRISIS_INCIDENTS_LOG, 'label' => 'Log crisis incidents', 'group' => 'crisis'],
-            ['name' => self::CRISIS_REVIEW, 'label' => 'Record post-crisis reviews', 'group' => 'crisis'],
-            ['name' => self::TEAM_MANAGE, 'label' => 'Manage communication team access', 'group' => 'communication'],
+            ['name' => self::PROJECTS_VIEW, 'label' => __('View communication projects'), 'group' => 'communication_projects'],
+            ['name' => self::PROJECTS_CREATE, 'label' => __('Create communication projects'), 'group' => 'communication_projects'],
+            ['name' => self::PROJECTS_UPDATE, 'label' => __('Update communication projects'), 'group' => 'communication_projects'],
+            ['name' => self::PROJECTS_DELETE, 'label' => __('Delete communication projects'), 'group' => 'communication_projects'],
+            ['name' => self::CONTENT_VIEW, 'label' => __('View content plans'), 'group' => 'content'],
+            ['name' => self::CONTENT_DRAFT, 'label' => __('Draft content'), 'group' => 'content'],
+            ['name' => self::CONTENT_REVIEW, 'label' => __('Review content'), 'group' => 'content'],
+            ['name' => self::CONTENT_APPROVE, 'label' => __('Approve content'), 'group' => 'content'],
+            ['name' => self::CONTENT_PUBLISH, 'label' => __('Schedule and publish content'), 'group' => 'content'],
+            ['name' => self::CONTENT_ANALYTICS, 'label' => __('Record content analytics'), 'group' => 'content'],
+            ['name' => self::CONTENT_ARCHIVE, 'label' => __('Archive content'), 'group' => 'content'],
+            ['name' => self::CRISIS_VIEW, 'label' => __('View crisis communication'), 'group' => 'crisis'],
+            ['name' => self::CRISIS_MANAGE, 'label' => __('Manage crisis plans and guidance'), 'group' => 'crisis'],
+            ['name' => self::CRISIS_INCIDENTS_LOG, 'label' => __('Log crisis incidents'), 'group' => 'crisis'],
+            ['name' => self::CRISIS_REVIEW, 'label' => __('Record post-crisis reviews'), 'group' => 'crisis'],
+            ['name' => self::TEAM_MANAGE, 'label' => __('Manage communication team access'), 'group' => 'communication'],
         ];
     }
 

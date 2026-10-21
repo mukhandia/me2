@@ -26,7 +26,12 @@ class DatabaseSeeder extends Seeder
             CommunicationTemplateSeeder::class,
             CommunicationAccessSeeder::class,
             CrisisCommunicationSeeder::class,
+            NotificationTemplateSeeder::class,
             LearningCentreSeeder::class,
+            FoundationLearningSeeder::class,
+            AccelerationSeeder::class,
+            InfraGuidanceSeeder::class,
+            ComicPaymentSeeder::class,
         ]);
     }
 }

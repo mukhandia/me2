@@ -4,12 +4,16 @@ namespace App\Comic;
 
 use App\Enums\ComicAssessmentStatus;
 use App\Models\ComicAssessment;
+use App\Models\User;
+use App\Security\SensitiveAudit;
+use Illuminate\Support\Facades\Auth;
 
 class ComicAssessmentPublisher
 {
     public function __construct(
         private ComicInterventionPlanner $interventions,
         private ComicJourneySync $journeys,
+        private SensitiveAudit $audit,
     ) {}
 
     /**
@@ -65,5 +69,18 @@ class ComicAssessmentPublisher
         if ($assessment->church !== null) {
             $this->journeys->sync($assessment->church);
         }
+
+        $actor = Auth::user();
+
+        $this->audit->record(
+            $actor instanceof User ? $actor : null,
+            SensitiveAudit::ASSESSMENT_PUBLISHED,
+            'Published CoMiC assessment #'.$assessment->getKey(),
+            $assessment,
+            [
+                'church_id' => $assessment->church_id,
+                'overall_score' => $report['overall'] ?? null,
+            ],
+        );
     }
 }

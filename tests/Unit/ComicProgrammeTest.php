@@ -124,7 +124,7 @@ test('the journey follows assessment and intervention progress and keeps an admi
     ]);
     $sync = app(ComicJourneySync::class);
 
-    expect($sync->sync($church)->phaseEnum())->toBe(ComicJourneyPhase::Assessment);
+    expect($sync->sync($church)->phaseEnum())->toBe(ComicJourneyPhase::Assess);
 
     ComicAssessment::query()->create([
         'church_id' => $church->id,
@@ -135,11 +135,11 @@ test('the journey follows assessment and intervention progress and keeps an admi
         'report' => ['priorities' => [], 'gaps' => []],
     ]);
 
-    expect($sync->sync($church)->phaseEnum())->toBe(ComicJourneyPhase::Intervention);
+    expect($sync->sync($church)->phaseEnum())->toBe(ComicJourneyPhase::Design);
 
-    $held = $sync->override($church, ComicJourneyPhase::Assessment, $admin);
+    $held = $sync->override($church, ComicJourneyPhase::Assess, $admin);
     expect($held->overridden)->toBeTrue()
-        ->and($sync->sync($church)->phaseEnum())->toBe(ComicJourneyPhase::Assessment);
+        ->and($sync->sync($church)->phaseEnum())->toBe(ComicJourneyPhase::Assess);
 
     ComicIntervention::query()->create([
         'church_id' => $church->id,
@@ -155,7 +155,7 @@ test('the journey follows assessment and intervention progress and keeps an admi
         'status' => ComicInterventionStatus::Completed,
     ]);
 
-    expect($sync->sync($church)->phaseEnum())->toBe(ComicJourneyPhase::Assessment);
+    expect($sync->sync($church)->phaseEnum())->toBe(ComicJourneyPhase::Assess);
 
     $openUser = User::factory()->church()->create();
     $open = Church::query()->create([
@@ -183,7 +183,7 @@ test('the journey follows assessment and intervention progress and keeps an admi
         ->and($advanced->overridden)->toBeFalse()
         ->and($advanced->progress_percent)->toBe(50);
 
-    $override = $sync->override($church, ComicJourneyPhase::Improvement, $admin);
-    expect($sync->sync($church)->phaseEnum())->toBe(ComicJourneyPhase::Improvement)
+    $override = $sync->override($church, ComicJourneyPhase::Improve, $admin);
+    expect($sync->sync($church)->phaseEnum())->toBe(ComicJourneyPhase::Improve)
         ->and($override->overridden)->toBeTrue();
 });

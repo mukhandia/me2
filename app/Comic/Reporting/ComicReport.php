@@ -5,12 +5,12 @@ namespace App\Comic\Reporting;
 use App\Comic\Access\ComicScope;
 use App\Comic\Dashboards\ProgrammeFacts;
 use App\Enums\ComicAssessmentStatus;
+use App\Enums\Learning\EnrollmentStatus;
 use App\Geography\Models\ChurchPlacement;
 use App\Geography\Models\Denomination;
 use App\Geography\Models\Region;
 use App\Models\Church;
 use App\Models\ComicAssessment;
-use App\Models\Programme;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -43,29 +43,31 @@ class ComicReport
             ? '—'
             : (int) round(array_sum(array_column($activity['training'], 'progress')) / count($activity['training'])).'%';
 
+        $settings = ReportSettings::for($level);
+
         return [
-            'title' => 'CoMiC '.$level->label().' report',
+            'title' => $settings->title ?? __('CoMiC :level report', ['level' => $level->label()]),
             'level' => $level->value,
             'anonymized' => true,
             'summary' => [
-                ['label' => 'Churches in scope', 'value' => (string) $churches->count()],
-                ['label' => 'Completed assessments', 'value' => (string) $scores->count()],
-                ['label' => 'Average score', 'value' => $scores->isEmpty() ? '—' : number_format((float) $scores->avg('overall_score'), 1).' / 5'],
-                ['label' => 'Training enrollments', 'value' => (string) $trainingCount],
-                ['label' => 'Average training progress', 'value' => $trainingProgress],
-                ['label' => 'Certificates', 'value' => (string) array_sum($activity['certificates'])],
-                ['label' => 'Active interventions', 'value' => (string) array_sum(array_column($activity['interventions'], 'active'))],
-                ['label' => 'Communication projects', 'value' => (string) array_sum($activity['projects'])],
-                ['label' => 'Scheduled content', 'value' => (string) array_sum($activity['scheduled'])],
-                ['label' => 'Support engagements', 'value' => $this->scopedCount('support_requests', $churches)],
-                ['label' => 'Toolkit submissions', 'value' => $this->scopedCount('toolkit_submissions', $churches)],
+                ['label' => __('Churches in scope'), 'value' => (string) $churches->count()],
+                ['label' => __('Completed assessments'), 'value' => (string) $scores->count()],
+                ['label' => __('Average score'), 'value' => $scores->isEmpty() ? '—' : number_format((float) $scores->avg('overall_score'), 1).' / 5'],
+                ['label' => __('Training enrollments'), 'value' => (string) $trainingCount],
+                ['label' => __('Average training progress'), 'value' => $trainingProgress],
+                ['label' => __('Certificates'), 'value' => (string) array_sum($activity['certificates'])],
+                ['label' => __('Active interventions'), 'value' => (string) array_sum(array_column($activity['interventions'], 'active'))],
+                ['label' => __('Communication projects'), 'value' => (string) array_sum($activity['projects'])],
+                ['label' => __('Scheduled content'), 'value' => (string) array_sum($activity['scheduled'])],
+                ['label' => __('Support engagements'), 'value' => $this->scopedCount('support_requests', $churches)],
+                ['label' => __('Toolkit submissions'), 'value' => $this->scopedCount('toolkit_submissions', $churches)],
             ],
             'series' => $series,
             'rows' => $rows,
-            'note' => 'Individual names, emails, phone numbers, and contact people are omitted. '
-                .($level->includeChurchNames()
-                    ? 'Church names stay because this level is managed church by church.'
-                    : 'Church names are omitted. Figures are aggregated.'),
+            'note' => __('Individual names, emails, phone numbers, and contact people are omitted.')
+                .' '.($level->includeChurchNames()
+                    ? __('Church names stay because this level is managed church by church.')
+                    : __('Church names are omitted. Figures are aggregated.')),
         ];
     }
 
@@ -80,7 +82,7 @@ class ComicReport
             $report['summary'],
         );
         $headers = array_keys($rows[0] ?? ['Metric' => '', 'Value' => '']);
-        fputcsv($handle, $headers);
+        fputcsv($handle, array_map(fn (string $header) => $this->heading($header), $headers));
 
         foreach ($rows as $row) {
             $line = [];
@@ -95,6 +97,19 @@ class ComicReport
         fclose($handle);
 
         return "\xEF\xBB\xBF".$csv;
+    }
+
+    /**
+     * @param  array{rows: list<array<string, string>>, summary: list<array{label: string, value: string}>}  $report
+     */
+    public function toXlsx(array $report): string
+    {
+        $rows = $report['rows'] !== [] ? $report['rows'] : array_map(
+            fn (array $item) => ['Metric' => $item['label'], 'Value' => $item['value']],
+            $report['summary'],
+        );
+
+        return (new XlsxSpreadsheet)->binary($this->translatedRows($rows));
     }
 
     /**
@@ -182,17 +197,136 @@ class ComicReport
                 ];
             })->all(),
             ReportLevel::Denominational => $this->denominationRows($churches, $byChurch, $activity),
-            ReportLevel::Programme => Programme::query()->orderBy('name')->get()->map(fn (Programme $programme) => [
-                'Programme' => $programme->name,
-                'Progress' => (string) ($programme->progress_percent ?? '—'),
-                'Churches assessed' => (string) $scores->count(),
-                'Average score' => $scores->isEmpty() ? '—' : number_format((float) $scores->avg('overall_score'), 1),
-                'Training enrollments' => (string) array_sum(array_column($activity['training'], 'count')),
-                'Certificates' => (string) array_sum($activity['certificates']),
-                'Active interventions' => (string) array_sum(array_column($activity['interventions'], 'active')),
-            ])->all(),
+            ReportLevel::Programme => $this->programmeRows($churches, $byChurch),
             ReportLevel::National => $this->nationalRows($churches, $byChurch, $activity),
         };
+    }
+
+    /**
+     * CoMiC programmes are learning courses grouped by programme label.
+     * Each row counts only that programme, so totals are not copied across rows.
+     * When no courses exist, churches are grouped by journey phase instead.
+     *
+     * @param  Collection<int, Church>  $churches
+     * @param  Collection<int|string, ComicAssessment>  $byChurch
+     * @return list<array<string, string>>
+     */
+    private function programmeRows(Collection $churches, Collection $byChurch): array
+    {
+        $churchIds = $churches->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        if ($churchIds !== [] && Schema::hasTable('learning_courses') && Schema::hasTable('learning_enrollments')) {
+            $courseRows = $this->courseProgrammeRows($churchIds, $byChurch);
+
+            if ($courseRows !== []) {
+                return $courseRows;
+            }
+        }
+
+        return $this->journeyProgrammeRows($churchIds, $byChurch);
+    }
+
+    /**
+     * @param  list<int>  $churchIds
+     * @param  Collection<int|string, ComicAssessment>  $byChurch
+     * @return list<array<string, string>>
+     */
+    private function courseProgrammeRows(array $churchIds, Collection $byChurch): array
+    {
+        $enrollments = DB::table('learning_enrollments as enrollments')
+            ->join('learning_courses as courses', 'courses.id', '=', 'enrollments.course_id')
+            ->where('enrollments.status', '!=', EnrollmentStatus::Withdrawn->value)
+            ->whereIn('enrollments.church_id', $churchIds)
+            ->get([
+                'enrollments.church_id',
+                'enrollments.course_id',
+                'enrollments.progress_percent',
+                'courses.title',
+                'courses.programme_label',
+            ]);
+
+        if ($enrollments->isEmpty()) {
+            return [];
+        }
+
+        $certificates = Schema::hasTable('certificates')
+            ? DB::table('certificates')
+                ->whereIn('church_id', $churchIds)
+                ->whereIn('course_id', $enrollments->pluck('course_id')->unique()->all())
+                ->get(['course_id', 'church_id'])
+            : collect();
+
+        return $enrollments
+            ->groupBy(fn (object $row) => trim((string) ($row->programme_label ?: $row->title)) ?: __('Course'))
+            ->map(function ($group, string $programme) use ($byChurch, $certificates) {
+                $ids = $group->pluck('church_id')->map(fn ($id) => (int) $id)->unique()->values();
+                $courseIds = $group->pluck('course_id')->map(fn ($id) => (int) $id)->unique()->all();
+                $progress = $group->avg('progress_percent');
+
+                return [
+                    'Programme' => $programme,
+                    'Churches' => (string) $ids->count(),
+                    'Enrollments' => (string) $group->count(),
+                    'Average progress' => $progress === null ? '—' : ((int) round((float) $progress)).'%',
+                    'Certificates' => (string) $certificates->filter(fn (object $row) => in_array((int) $row->course_id, $courseIds, true) && in_array((int) $row->church_id, $ids->all(), true))->count(),
+                    'Average score' => $this->average($byChurch->only($ids->all())),
+                ];
+            })
+            ->sortBy('Programme')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  list<int>  $churchIds
+     * @param  Collection<int|string, ComicAssessment>  $byChurch
+     * @return list<array<string, string>>
+     */
+    private function journeyProgrammeRows(array $churchIds, Collection $byChurch): array
+    {
+        if ($churchIds === [] || ! Schema::hasTable('comic_journeys')) {
+            return [[
+                'Programme' => __('No CoMiC programme'),
+                'Churches' => '0',
+                'Enrollments' => '0',
+                'Average progress' => '—',
+                'Certificates' => '0',
+                'Average score' => '—',
+            ]];
+        }
+
+        $journeys = DB::table('comic_journeys')
+            ->whereIn('church_id', $churchIds)
+            ->orderBy('phase_number')
+            ->get(['church_id', 'phase', 'phase_number']);
+
+        if ($journeys->isEmpty()) {
+            return [[
+                'Programme' => __('Not started'),
+                'Churches' => (string) count($churchIds),
+                'Enrollments' => '0',
+                'Average progress' => '—',
+                'Certificates' => '0',
+                'Average score' => $this->average($byChurch),
+            ]];
+        }
+
+        return $journeys
+            ->groupBy(fn (object $row) => (int) $row->phase_number)
+            ->map(function ($group) use ($byChurch) {
+                $ids = $group->pluck('church_id')->map(fn ($id) => (int) $id)->unique()->values();
+
+                return [
+                    'Programme' => (string) ($group->first()->phase ?: __('Journey phase')),
+                    'Churches' => (string) $ids->count(),
+                    'Enrollments' => '0',
+                    'Average progress' => '—',
+                    'Certificates' => '0',
+                    'Average score' => $this->average($byChurch->only($ids->all())),
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     /**
@@ -204,7 +338,7 @@ class ComicReport
     {
         if (! Schema::hasTable('church_placements') || ! Schema::hasTable('denominations')) {
             return [[
-                'Denomination' => 'All denominations',
+                'Denomination' => __('All denominations'),
                 'Churches' => (string) $churches->count(),
                 'Average score' => $this->average($byChurch),
                 'Training enrollments' => (string) array_sum(array_column($activity['training'], 'count')),
@@ -219,7 +353,7 @@ class ComicReport
 
         if ($groups->isEmpty()) {
             return [[
-                'Denomination' => 'Unassigned',
+                'Denomination' => __('Unassigned'),
                 'Churches' => (string) $churches->count(),
                 'Average score' => $this->average($byChurch),
                 'Training enrollments' => (string) array_sum(array_column($activity['training'], 'count')),
@@ -233,7 +367,7 @@ class ComicReport
             $scores = $byChurch->only($ids->all());
 
             return [
-                'Denomination' => (string) ($names[$denominationId] ?? 'Unassigned'),
+                'Denomination' => (string) ($names[$denominationId] ?? __('Unassigned')),
                 'Churches' => (string) $ids->unique()->count(),
                 'Average score' => $this->average($scores),
                 'Training enrollments' => (string) $this->sumTraining($activity, $ids->all()),
@@ -252,7 +386,7 @@ class ComicReport
     {
         if (! Schema::hasTable('church_placements') || ! Schema::hasTable('regions')) {
             return [[
-                'Region' => 'National',
+                'Region' => __('National'),
                 'Churches' => (string) $churches->count(),
                 'Average score' => $this->average($byChurch),
                 'Training enrollments' => (string) array_sum(array_column($activity['training'], 'count')),
@@ -267,7 +401,7 @@ class ComicReport
 
         if ($groups->isEmpty()) {
             return [[
-                'Region' => 'Unplaced',
+                'Region' => __('Unplaced'),
                 'Churches' => (string) $churches->count(),
                 'Average score' => $this->average($byChurch),
                 'Training enrollments' => (string) array_sum(array_column($activity['training'], 'count')),
@@ -280,7 +414,7 @@ class ComicReport
             $ids = $group->pluck('church_id')->map(fn ($id) => (int) $id)->unique()->values();
 
             return [
-                'Region' => (string) ($names[$regionId] ?? 'Unplaced'),
+                'Region' => (string) ($names[$regionId] ?? __('Unplaced')),
                 'Churches' => (string) $ids->count(),
                 'Average score' => $this->average($byChurch->only($ids->all())),
                 'Training enrollments' => (string) $this->sumTraining($activity, $ids->all()),
@@ -343,7 +477,7 @@ class ComicReport
         return collect($rows)
             ->filter(fn (array $row) => isset($row[$valueKey]) && is_numeric($row[$valueKey]))
             ->map(fn (array $row) => [
-                'label' => (string) ($row[$labelKey] ?? 'Total'),
+                'label' => (string) ($row[$labelKey] ?? __('Total')),
                 'value' => (float) $row[$valueKey],
             ])
             ->values()
@@ -376,5 +510,54 @@ class ComicReport
         }
 
         return (string) DB::table($table)->whereIn('church_id', $churches->pluck('id'))->count();
+    }
+
+    /**
+     * @param  list<array<string, string>>  $rows
+     * @return list<array<string, string>>
+     */
+    private function translatedRows(array $rows): array
+    {
+        return array_map(function (array $row): array {
+            $translated = [];
+
+            foreach ($row as $key => $value) {
+                $translated[$this->heading((string) $key)] = $value;
+            }
+
+            return $translated;
+        }, $rows);
+    }
+
+    private function heading(string $key): string
+    {
+        return match ($key) {
+            'Programme' => __('Programme'),
+            'Churches' => __('Churches'),
+            'Enrollments' => __('Enrollments'),
+            'Average progress' => __('Average progress'),
+            'Certificates' => __('Certificates'),
+            'Average score' => __('Average score'),
+            'Denomination' => __('Denomination'),
+            'Training enrollments' => __('Training enrollments'),
+            'Active interventions' => __('Active interventions'),
+            'Region' => __('Region'),
+            'Church' => __('Church'),
+            'Location' => __('Location'),
+            'Journey phase' => __('Journey phase'),
+            'Training progress' => __('Training progress'),
+            'Projects' => __('Projects'),
+            'Score' => __('Score'),
+            'Metric' => __('Metric'),
+            'Value' => __('Value'),
+            'Communication projects' => __('Communication projects'),
+            'Scheduled content' => __('Scheduled content'),
+            'Support engagements' => __('Support engagements'),
+            'Toolkit submissions' => __('Toolkit submissions'),
+            'Completed assessments' => __('Completed assessments'),
+            'Average training progress' => __('Average training progress'),
+            'Churches in scope' => __('Churches in scope'),
+            default => __($key),
+        };
     }
 }

@@ -1,13 +1,13 @@
-<x-layouts.site title="{{ $quiz->title }} | CoMiC Learning Centre" description="Quiz for {{ $enrollment->course->title }}.">
+<x-layouts.site :title="($quiz->title).__(' | CoMiC Learning Centre')" :description="__('Quiz for :title.', ['title' => $enrollment->course->title])">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
         <p class="text-sm text-muted-foreground"><a href="{{ route('learning.learn', $enrollment) }}">{{ $enrollment->course->title }}</a></p>
         <h1 class="mt-2 text-3xl font-semibold">{{ $quiz->title }}</h1>
-        <p class="mt-2 text-sm text-muted-foreground">Pass mark {{ $quiz->pass_score }}%.</p>
+        <p class="mt-2 text-sm text-muted-foreground">{{ __('Pass mark') }} {{ $quiz->pass_score }}%.</p>
 
         @if ($attempts->isNotEmpty())
-            <p class="mt-4 text-sm">Latest score: {{ $attempts->first()->score }}% {{ $attempts->first()->passed ? '(passed)' : '(not passed)' }}</p>
+            <p class="mt-4 text-sm">{{ __('Latest score:') }} {{ $attempts->first()->score }}% {{ $attempts->first()->passed ? __('(passed)') : __('(not passed)') }}</p>
         @endif
 
         <form method="POST" action="{{ route('learning.quizzes.store', [$enrollment, $quiz]) }}" class="mt-8 grid max-w-3xl gap-8">
@@ -26,7 +26,7 @@
                 </fieldset>
             @endforeach
             <div>
-                <x-site.action-button>Submit quiz</x-site.action-button>
+                <x-site.action-button>{{ __('Submit quiz') }}</x-site.action-button>
             </div>
         </form>
     </x-site.section>

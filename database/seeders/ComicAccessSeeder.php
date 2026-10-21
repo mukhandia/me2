@@ -6,6 +6,9 @@ use App\Comic\Access\ComicRole;
 use App\Comic\Access\ComicRoleAssignment;
 use App\Comic\Access\ComicScopeLink;
 use App\Enums\UserRole;
+use App\Geography\Models\Denomination;
+use App\Geography\Models\Hub;
+use App\Geography\Models\Region;
 use App\Models\Church;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -66,20 +69,33 @@ class ComicAccessSeeder extends Seeder
             ],
         );
 
+        $nairobi = Region::query()->where('name', 'Nairobi')->first();
+        $coast = Region::query()->where('name', 'Coast')->first();
+        $nairobiHub = Hub::query()->where('slug', 'nairobi-communication-learning-hub')->first();
+        $denomination = Denomination::query()->where('name', 'Independent')->first();
+
         ComicScopeLink::query()->updateOrCreate(
             ['church_id' => $church->id],
-            ['region_id' => 101, 'hub_id' => 1, 'denomination_id' => 1],
+            [
+                'region_id' => $nairobi?->id,
+                'hub_id' => $nairobiHub?->id,
+                'denomination_id' => $denomination?->id,
+            ],
         );
 
         ComicScopeLink::query()->updateOrCreate(
             ['church_id' => $otherChurch->id],
-            ['region_id' => 202, 'hub_id' => 2, 'denomination_id' => 1],
+            [
+                'region_id' => $coast?->id,
+                'hub_id' => null,
+                'denomination_id' => $denomination?->id,
+            ],
         );
 
         $accounts = [
             ['super@comic.me2.test', 'CoMiC Super Administrator', UserRole::Admin, ComicRole::SuperAdministrator, []],
             ['admin@comic.me2.test', 'CoMiC Administrator', UserRole::PartnerOrganization, ComicRole::ComicAdministrator, []],
-            ['region@comic.me2.test', 'Regional Coordinator', UserRole::PartnerOrganization, ComicRole::RegionalCoordinator, ['region_id' => 101, 'hub_id' => 1]],
+            ['region@comic.me2.test', 'Regional Coordinator', UserRole::PartnerOrganization, ComicRole::RegionalCoordinator, ['region_id' => $nairobi?->id, 'hub_id' => $nairobiHub?->id]],
             ['church.admin@comic.me2.test', 'CoMiC Church Administrator', UserRole::Church, ComicRole::ChurchAdministrator, ['church_id' => $church->id]],
             ['team@comic.me2.test', 'Communication Team Member', UserRole::Church, ComicRole::CommunicationTeamMember, ['church_id' => $church->id]],
             ['trainer@comic.me2.test', 'CoMiC Trainer', UserRole::PartnerOrganization, ComicRole::Trainer, []],

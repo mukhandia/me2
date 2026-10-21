@@ -137,7 +137,7 @@ class ContentItemController extends Controller
     {
         $this->authorizeVisible($contentItem);
         $user = $this->authenticatedUser();
-        $contentItem->load(['project', 'church', 'creator', 'transitions.user']);
+        $contentItem->load(['project', 'church', 'creator', 'transitions.user', 'metrics']);
 
         $workflow = app(ContentWorkflow::class);
         $nextStatuses = collect(ContentWorkflow::TRANSITIONS[$contentItem->status->value] ?? [])
@@ -153,6 +153,8 @@ class ContentItemController extends Controller
             'item' => $contentItem,
             'transitions' => $nextStatuses,
             'canArchive' => $user->can('archive', $contentItem),
+            'canRecordMetrics' => in_array($contentItem->status, [ContentStatus::Published, ContentStatus::Analytics], true)
+                && Access::allows($user, Permissions::CONTENT_ANALYTICS, $contentItem->church_id, $contentItem->hub_id),
             'active' => $contentItem->archived_at ? 'archive' : 'content',
             'user' => $user,
             'groups' => Navigation::groups($user, $contentItem->archived_at ? 'archive' : 'content'),

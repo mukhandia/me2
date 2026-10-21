@@ -11,9 +11,9 @@ enum ComicThresholdKey: string
     public function label(): string
     {
         return match ($this) {
-            self::Strength => 'Strength',
-            self::Gap => 'Communication gap',
-            self::Priority => 'Priority area',
+            self::Strength => __('Strength'),
+            self::Gap => __('Communication gap'),
+            self::Priority => __('Priority area'),
         };
     }
 }

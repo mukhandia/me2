@@ -148,6 +148,11 @@ class CourseController extends Controller
             'attendance_required_percent' => $request->input('attendance_required_percent'),
             'church_id' => $request->input('church_id') ?: null,
             'hub_id' => $request->input('hub_id') ?: null,
+            'is_paid' => $request->exists('is_paid') ? $request->boolean('is_paid') : (bool) ($existing?->is_paid ?? false),
+            'price_amount' => $request->exists('price_amount') ? max(0, (int) $request->input('price_amount')) : (int) ($existing?->price_amount ?? 0),
+            'price_currency' => $request->exists('price_currency')
+                ? strtoupper($request->string('price_currency')->toString())
+                : ($existing?->price_currency ?: 'KES'),
         ];
     }
 

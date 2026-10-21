@@ -28,6 +28,17 @@ class CrisisEmergencyContact extends Model
     /** @use HasFactory<CrisisEmergencyContactFactory> */
     use HasFactory, ScopesCommunication;
 
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'phone' => 'encrypted',
+            'priority' => 'integer',
+        ];
+    }
+
     public function church(): BelongsTo
     {
         return $this->belongsTo(Church::class);

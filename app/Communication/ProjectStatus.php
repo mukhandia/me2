@@ -12,10 +12,10 @@ enum ProjectStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Planning => 'Planning',
-            self::Active => 'Active',
-            self::Completed => 'Completed',
-            self::Archived => 'Archived',
+            self::Planning => __('Planning'),
+            self::Active => __('Active'),
+            self::Completed => __('Completed'),
+            self::Archived => __('Archived'),
         };
     }
 

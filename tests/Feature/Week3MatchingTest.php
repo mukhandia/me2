@@ -17,7 +17,7 @@ test('homepage preserves approved ME2 messaging', function () {
         ->assertSee('Faith', false)
         ->assertSee('Skill', false)
         ->assertSee('Strategy', false)
-        ->assertSee('Our Pillars of Transformation', false)
+        ->assertSee('Preparing Learners for Life, Leadership and Purpose', false)
         ->assertSee('Education', false)
         ->assertSee('Entrepreneurship', false)
         ->assertSee('Church Communication', false);
@@ -30,7 +30,7 @@ test('the homepage hero presents the three transformation pillars', function () 
             'Preparing Learners for Life, Leadership and Purpose',
             'Cultivating a Generation of Job Creators',
             'Equipping Churches for Effective Ministry in a Digital World',
-            'Our Pillars of Transformation',
+            'Practical pathways to lasting change',
         ], false)
         ->assertSee('Education should do more than prepare young people to pass examinations', false)
         ->assertSee('ME2 Foundation believes entrepreneurship is more than a career choice', false)

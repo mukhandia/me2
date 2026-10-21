@@ -12,16 +12,21 @@ use App\Http\Requests\Crisis\StoreCrisisIncidentRequest;
 use App\Http\Requests\Crisis\StoreCrisisReviewRequest;
 use App\Models\Crisis\CrisisIncident;
 use App\Models\Crisis\CrisisPlan;
+use App\Security\SensitiveAudit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CrisisIncidentController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, SensitiveAudit $audit): View
     {
         $user = $this->authenticatedUser();
         abort_unless($user->can('viewAny', CrisisIncident::class), 403);
+
+        $audit->record($user, SensitiveAudit::CRISIS_ACCESSED, 'Opened the crisis incident list', null, [
+            'church_id' => $request->filled('church_id') ? $request->integer('church_id') : null,
+        ]);
 
         $churchId = $request->filled('church_id') ? $request->integer('church_id') : null;
 
@@ -117,13 +122,17 @@ class CrisisIncidentController extends Controller
             ->with('status', 'Crisis incident logged.');
     }
 
-    public function show(CrisisIncident $incident): View
+    public function show(CrisisIncident $incident, SensitiveAudit $audit): View
     {
         $user = $this->authenticatedUser();
 
         if (! $user->can('view', $incident)) {
             abort(Access::canAnyCrisis($user) ? 404 : 403);
         }
+
+        $audit->record($user, SensitiveAudit::CRISIS_ACCESSED, 'Viewed crisis incident #'.$incident->getKey(), $incident, [
+            'church_id' => $incident->church_id,
+        ]);
 
         $incident->load(['church', 'plan', 'logger', 'logs.user', 'review.conductor']);
 

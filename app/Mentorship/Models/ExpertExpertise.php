@@ -26,6 +26,6 @@ class ExpertExpertise extends Model
 
     public function label(): string
     {
-        return config('mentorship.areas.'.$this->area, $this->area);
+        return __(config('mentorship.areas.'.$this->area, $this->area));
     }
 }
