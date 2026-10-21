@@ -58,7 +58,7 @@ class ComicJourney extends Model
 
     public function applyPhase(ComicJourneyPhase $phase): void
     {
-        $this->phase = $phase->label();
+        $this->phase = ComicProgrammeStage::labelFor($phase);
         $this->phase_number = $phase->value;
         $this->progress_percent = $phase->progressPercent();
     }
