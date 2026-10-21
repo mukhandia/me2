@@ -1,7 +1,7 @@
 <x-layouts.dashboard
-    title="{{ __('Team catalogue') }} | ME2 Foundation"
+    :title="(__('Team catalogue')).__(' | ME2 Foundation')"
     description="{{ __('Configure communication team roles and skill areas.') }}"
-    role="Administrator"
+    :role="__('Administrator')"
     :user-name="$user->name"
     :groups="$groups"
 >

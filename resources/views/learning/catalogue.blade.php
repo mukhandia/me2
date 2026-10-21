@@ -30,7 +30,7 @@
             <div class="grid gap-6 md:grid-cols-2">
                 @foreach ($courses as $course)
                     <x-site.panel>
-                        <p class="text-sm text-primary">{{ $course->category?->name ?? 'CoMiC' }}</p>
+                        <p class="text-sm text-primary">{{ $course->category?->name ?? __('CoMiC') }}</p>
                         <h2 class="mt-2 text-2xl font-semibold"><a href="{{ route('learning.courses.show', $course) }}">{{ $course->title }}</a></h2>
                         <p class="mt-3 text-muted-foreground">{{ $course->summary }}</p>
                         <p class="mt-4 text-sm text-muted-foreground">

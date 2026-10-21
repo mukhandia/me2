@@ -1,7 +1,7 @@
 <x-layouts.dashboard
     :title="__('CoMiC assessment settings | ME2 Foundation')"
     :description="__('Configure levels, categories, questions, scale, weights, and thresholds.')"
-    role="Administrator"
+    :role="__('Administrator')"
     :user-name="$user->name"
     :groups="$groups"
 >

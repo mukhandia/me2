@@ -1,7 +1,7 @@
 <x-layouts.dashboard
-    title="{{ __('Infrastructure areas') }} | ME2 Foundation"
+    :title="(__('Infrastructure areas')).__(' | ME2 Foundation')"
     description="{{ __('Configure the infrastructure status grid.') }}"
-    role="Administrator"
+    :role="__('Administrator')"
     :user-name="$user->name"
     :groups="$groups"
 >

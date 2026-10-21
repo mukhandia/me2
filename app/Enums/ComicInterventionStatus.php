@@ -13,11 +13,11 @@ enum ComicInterventionStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::NotStarted => 'Not Started',
-            self::InProgress => 'In Progress',
-            self::Completed => 'Completed',
-            self::RequiresReview => 'Requires Review',
-            self::OnHold => 'On Hold',
+            self::NotStarted => __('Not Started'),
+            self::InProgress => __('In Progress'),
+            self::Completed => __('Completed'),
+            self::RequiresReview => __('Requires Review'),
+            self::OnHold => __('On Hold'),
         };
     }
 

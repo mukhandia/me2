@@ -15,13 +15,13 @@ enum ContentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Idea => 'Idea',
-            self::Draft => 'Draft',
-            self::Review => 'Review',
-            self::Approval => 'Approval',
-            self::Scheduled => 'Scheduled',
-            self::Published => 'Published',
-            self::Analytics => 'Analytics',
+            self::Idea => __('Idea'),
+            self::Draft => __('Draft'),
+            self::Review => __('Review'),
+            self::Approval => __('Approval'),
+            self::Scheduled => __('Scheduled'),
+            self::Published => __('Published'),
+            self::Analytics => __('Analytics'),
         };
     }
 

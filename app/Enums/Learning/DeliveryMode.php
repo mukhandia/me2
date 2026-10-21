@@ -11,9 +11,9 @@ enum DeliveryMode: string
     public function label(): string
     {
         return match ($this) {
-            self::Online => 'Online',
-            self::InPerson => 'In person',
-            self::Blended => 'Blended',
+            self::Online => __('Online'),
+            self::InPerson => __('In person'),
+            self::Blended => __('Blended'),
         };
     }
 }

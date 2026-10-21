@@ -6,7 +6,7 @@
 
 <x-layouts.dashboard
     :title="$title.' | ME2 Foundation'"
-    description="CoMiC geography, organisation structure, and regional learning hubs."
+    :description="__('CoMiC geography, organisation structure, and regional learning hubs.')"
     :role="$user->role->portalLabel()"
     :user-name="$user->name"
     :groups="$groups"

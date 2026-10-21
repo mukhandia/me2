@@ -1,7 +1,7 @@
 <x-layouts.dashboard
     :title="__('Case studies').' | ME2 Foundation'"
     :description="__('Manage CoMiC case studies.')"
-    role="CoMiC"
+    :role="__('CoMiC')"
     :user-name="$user->name"
     :groups="$groups"
 >

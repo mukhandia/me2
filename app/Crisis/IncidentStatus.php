@@ -12,10 +12,10 @@ enum IncidentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Open => 'Open',
-            self::Monitoring => 'Monitoring',
-            self::Contained => 'Contained',
-            self::Closed => 'Closed',
+            self::Open => __('Open'),
+            self::Monitoring => __('Monitoring'),
+            self::Contained => __('Contained'),
+            self::Closed => __('Closed'),
         };
     }
 

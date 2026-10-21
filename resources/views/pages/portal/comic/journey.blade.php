@@ -1,17 +1,17 @@
 <x-layouts.dashboard
-    title="Implementation journey | ME2 Foundation"
-    description="Where this church is in the CoMiC implementation journey."
+    :title="__('Implementation journey | ME2 Foundation')"
+    :description="__('Where this church is in the CoMiC implementation journey.')"
     :role="$user->role->portalLabel()"
     :user-name="$user->name"
     :groups="$groups"
 >
     <x-ui.page-header
-        title="Implementation journey"
-        :description="$church->name.' is in '.$journey->phase.($journey->overridden ? ' (set by an administrator).' : '.')"
+        :title="__('Implementation journey')"
+        :description="$journey->overridden ? __(':name is in :phase (set by an administrator).', ['name' => $church->name, 'phase' => __($journey->phase)]) : __(':name is in :phase.', ['name' => $church->name, 'phase' => __($journey->phase)])"
     />
 
     <x-ui.card title="{{ __('Progress') }}">
-        <x-dashboard.progress-row :label="$journey->phase" :value="$journey->progress_percent" />
+        <x-dashboard.progress-row :label="__($journey->phase)" :value="$journey->progress_percent" />
         @php
             $tracker = isset($stages) && $stages->isNotEmpty()
                 ? $stages->map(fn ($stage) => ['number' => $stage->phase_number, 'label' => $stage->name])
@@ -29,16 +29,16 @@
     </x-ui.card>
 
     @if ($canOverride && $overrideRoute)
-        <x-ui.card title="Set the phase">
+        <x-ui.card :title="__('Set the phase')">
             <form method="POST" action="{{ $overrideRoute }}" class="flex flex-wrap items-end gap-3">
                 @csrf
                 @method('PUT')
-                <x-ui.select name="phase" label="Phase">
+                <x-ui.select name="phase" :label="__('Phase')">
                     @foreach ($tracker as $phase)
                         <option value="{{ $phase['number'] }}" @selected($journey->phase_number === $phase['number'])>{{ $phase['number'] }}. {{ $phase['label'] }}</option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.button type="submit">Save phase</x-ui.button>
+                <x-ui.button type="submit">{{ __('Save phase') }}</x-ui.button>
             </form>
         </x-ui.card>
     @endif

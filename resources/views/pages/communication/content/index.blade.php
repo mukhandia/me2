@@ -1,8 +1,8 @@
-<x-communication.layout title="Content calendar" :user="$user" :groups="$groups" description="Plan, draft, review, approve, schedule, publish, and review content.">
-    <x-ui.page-header title="Content" description="Ideas move through draft, review, approval, scheduling, publishing, and analytics.">
+<x-communication.layout :title="__('Content calendar')" :user="$user" :groups="$groups" :description="__('Plan, draft, review, approve, schedule, publish, and review content.')">
+    <x-ui.page-header :title="__('Content')" :description="__('Ideas move through draft, review, approval, scheduling, publishing, and analytics.')">
         <div class="mt-4">
             @can('create', App\Models\Communication\ContentItem::class)
-                <x-ui.button href="{{ route('communication.content.create') }}">New idea</x-ui.button>
+                <x-ui.button href="{{ route('communication.content.create') }}">{{ __('New idea') }}</x-ui.button>
             @endcan
         </div>
     </x-ui.page-header>
@@ -24,11 +24,11 @@
         }
     @endphp
 
-    <x-ui.status-tabs :tabs="$tabs" :active="$status" label="Content workflow" />
+    <x-ui.status-tabs :tabs="$tabs" :active="$status" :label="__('Content workflow')" />
 
-    <x-ui.card title="Content plans">
+    <x-ui.card :title="__('Content plans')">
         @if ($items->isEmpty())
-            <x-ui.alert>No content in this view.</x-ui.alert>
+            <x-ui.alert>{{ __('No content in this view.') }}</x-ui.alert>
         @else
             <ul class="divide-y divide-border">
                 @foreach ($items as $item)
@@ -39,7 +39,7 @@
                             @if ($item->project)
                                 · {{ $item->project->name }}
                             @endif
-                            · {{ $item->church?->name ?? 'Platform' }}
+                            · {{ $item->church?->name ?? __('Platform') }}
                         </p>
                     </li>
                 @endforeach

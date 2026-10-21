@@ -3,11 +3,11 @@
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
 
-        <p class="text-sm text-muted-foreground">{{ $enrollment->status->label() }} · {{ $enrollment->progress_percent }}% complete</p>
+        <p class="text-sm text-muted-foreground">{{ $enrollment->status->label() }} · {{ $enrollment->progress_percent }}{{ __('% complete') }}</p>
         <h1 class="mt-2 text-3xl font-semibold">{{ $enrollment->course->title }}</h1>
 
         @if ($enrollment->certificate)
-            <p class="mt-4"><a class="text-primary" href="{{ route('learning.certificates.show', $enrollment->certificate) }}">Certificate {{ $enrollment->certificate->certificate_number }}</a></p>
+            <p class="mt-4"><a class="text-primary" href="{{ route('learning.certificates.show', $enrollment->certificate) }}">{{ __('Certificate') }} {{ $enrollment->certificate->certificate_number }}</a></p>
         @endif
 
         <div class="mt-8 grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -20,14 +20,14 @@
                                 {{ $item->title }}
                             </a>
                             @if (in_array($item->id, $completedLessonIds, true))
-                                <span class="text-muted-foreground">· Done</span>
+                                <span class="text-muted-foreground">{{ __('· Done') }}</span>
                             @endif
                         </li>
                     @endforeach
                 </ul>
 
                 @if ($enrollment->course->quizzes->isNotEmpty())
-                    <h2 class="mt-6 text-sm font-medium uppercase tracking-wide text-muted-foreground">Quizzes</h2>
+                    <h2 class="mt-6 text-sm font-medium uppercase tracking-wide text-muted-foreground">{{ __('Quizzes') }}</h2>
                     <ul class="mt-3 space-y-2 text-sm">
                         @foreach ($enrollment->course->quizzes as $quiz)
                             <li><a href="{{ route('learning.quizzes.show', [$enrollment, $quiz]) }}">{{ $quiz->title }}</a></li>
@@ -36,7 +36,7 @@
                 @endif
 
                 @if ($enrollment->course->assignments->isNotEmpty())
-                    <h2 class="mt-6 text-sm font-medium uppercase tracking-wide text-muted-foreground">Assignments</h2>
+                    <h2 class="mt-6 text-sm font-medium uppercase tracking-wide text-muted-foreground">{{ __('Assignments') }}</h2>
                     <ul class="mt-3 space-y-2 text-sm">
                         @foreach ($enrollment->course->assignments as $assignment)
                             <li><a href="{{ route('learning.assignments.show', [$enrollment, $assignment]) }}">{{ $assignment->title }}</a></li>
@@ -85,10 +85,10 @@
                     <p class="mt-6"><a class="text-primary" href="{{ route('feedback.courses.create', $enrollment->course) }}">{{ __('Give feedback on this course') }}</a></p>
                     <form class="mt-8" method="POST" action="{{ route('learning.lessons.complete', [$enrollment, $lesson]) }}">
                         @csrf
-                        <x-site.action-button>Mark lesson complete</x-site.action-button>
+                        <x-site.action-button>{{ __('Mark lesson complete') }}</x-site.action-button>
                     </form>
                 @else
-                    <p>This course does not have a lesson yet.</p>
+                    <p>{{ __('This course does not have a lesson yet.') }}</p>
                 @endif
             </x-site.panel>
         </div>

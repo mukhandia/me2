@@ -1,7 +1,7 @@
 <x-layouts.dashboard
-    title="{{ __('Programme stages') }} | ME2 Foundation"
+    :title="(__('Programme stages')).__(' | ME2 Foundation')"
     description="{{ __('Rename the six CoMiC implementation stages.') }}"
-    role="Administrator"
+    :role="__('Administrator')"
     :user-name="$user->name"
     :groups="$groups"
 >

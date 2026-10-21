@@ -59,6 +59,6 @@ class SupportRequest extends Model
 
     public function areaLabel(): string
     {
-        return config('mentorship.areas.'.$this->area, $this->area);
+        return __(config('mentorship.areas.'.$this->area, $this->area));
     }
 }

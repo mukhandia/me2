@@ -34,7 +34,7 @@
                 @error('church_id')<p class="text-sm text-destructive">{{ $message }}</p>@enderror
             @endif
             <label class="text-sm font-medium" for="phone">{{ __('M-Pesa phone') }}</label>
-            <input id="phone" name="phone" value="{{ old('phone') }}" class="min-h-12 rounded-xl border border-border px-4" placeholder="07…">
+            <input id="phone" name="phone" value="{{ old('phone') }}" class="min-h-12 rounded-xl border border-border px-4" placeholder="{{ __('07…') }}">
             <label class="text-sm font-medium" for="details">{{ __('Notes for the team') }}</label>
             <textarea id="details" name="details" rows="3" class="rounded-xl border border-border px-4 py-3">{{ old('details') }}</textarea>
             @error('offering')<p class="text-sm text-destructive">{{ $message }}</p>@enderror

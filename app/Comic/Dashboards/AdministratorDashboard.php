@@ -86,7 +86,7 @@ class AdministratorDashboard
             __('CoMiC Maturity Index'),
             'ready',
             number_format($average, 1).' / 5',
-            count($scores).' '.__('churches scored'),
+            __(':count churches scored', ['count' => count($scores)]),
             (int) round(($average / 5) * 100),
             $series,
         );
@@ -129,19 +129,19 @@ class AdministratorDashboard
         $facts = $this->facts->training($churchIds);
 
         if ($facts === null) {
-            return new Widget('training_participation', 'Training participation', 'unavailable', detail: 'Training is not available yet.');
+            return new Widget('training_participation', __('Training participation'), 'unavailable', detail: __('Training is not available yet.'));
         }
 
         if ($facts['count'] === 0) {
-            return new Widget('training_participation', 'Training participation', 'empty', detail: 'No training records in scope.');
+            return new Widget('training_participation', __('Training participation'), 'empty', detail: __('No training records in scope.'));
         }
 
         return new Widget(
             'training_participation',
-            'Training participation',
+            __('Training participation'),
             'ready',
             $facts['completed'].' / '.$facts['count'],
-            $facts['progress'].'% average progress',
+            __(':percent% average progress', ['percent' => $facts['progress']]),
             $facts['progress'],
         );
     }
@@ -154,14 +154,14 @@ class AdministratorDashboard
         $count = $this->facts->certificates($churchIds);
 
         if ($count === null) {
-            return new Widget('certifications', 'Certifications', 'unavailable', detail: 'Certifications are not available yet.');
+            return new Widget('certifications', __('Certifications'), 'unavailable', detail: __('Certifications are not available yet.'));
         }
 
         if ($count === 0) {
-            return new Widget('certifications', 'Certifications', 'empty', detail: 'No certifications in scope.');
+            return new Widget('certifications', __('Certifications'), 'empty', detail: __('No certifications in scope.'));
         }
 
-        return new Widget('certifications', 'Certifications', 'ready', (string) $count, 'Issued certificates in scope');
+        return new Widget('certifications', __('Certifications'), 'ready', (string) $count, __('Issued certificates in scope'));
     }
 
     /**
@@ -172,19 +172,19 @@ class AdministratorDashboard
         $facts = $this->facts->interventions($churchIds);
 
         if ($facts === null) {
-            return new Widget('active_interventions', 'Active interventions', 'unavailable', detail: 'Interventions are not available yet.');
+            return new Widget('active_interventions', __('Active interventions'), 'unavailable', detail: __('Interventions are not available yet.'));
         }
 
         if ($facts['active'] === 0) {
-            return new Widget('active_interventions', 'Active interventions', 'empty', detail: 'No active interventions in scope.');
+            return new Widget('active_interventions', __('Active interventions'), 'empty', detail: __('No active interventions in scope.'));
         }
 
         return new Widget(
             'active_interventions',
-            'Active interventions',
+            __('Active interventions'),
             'ready',
             (string) $facts['active'],
-            $facts['progress'].'% average progress',
+            __(':percent% average progress', ['percent' => $facts['progress']]),
             $facts['progress'],
         );
     }
@@ -197,14 +197,14 @@ class AdministratorDashboard
         $facts = $this->facts->projects($churchIds);
 
         if ($facts === null) {
-            return new Widget('communication_projects', 'Communication projects', 'unavailable', detail: 'Communication projects are not available yet.');
+            return new Widget('communication_projects', __('Communication projects'), 'unavailable', detail: __('Communication projects are not available yet.'));
         }
 
         if ($facts['count'] === 0) {
-            return new Widget('communication_projects', 'Communication projects', 'empty', detail: 'No communication projects in scope.');
+            return new Widget('communication_projects', __('Communication projects'), 'empty', detail: __('No communication projects in scope.'));
         }
 
-        return new Widget('communication_projects', 'Communication projects', 'ready', (string) $facts['active'], 'Active or planning');
+        return new Widget('communication_projects', __('Communication projects'), 'ready', (string) $facts['active'], __('Active or planning'));
     }
 
     /**
@@ -215,14 +215,14 @@ class AdministratorDashboard
         $facts = $this->facts->content($churchIds);
 
         if ($facts === null) {
-            return new Widget('content', 'Content', 'unavailable', detail: 'Content management is not available yet.');
+            return new Widget('content', __('Content'), 'unavailable', detail: __('Content management is not available yet.'));
         }
 
         if ($facts['count'] === 0) {
-            return new Widget('content', 'Content', 'empty', detail: 'No content items in scope.');
+            return new Widget('content', __('Content'), 'empty', detail: __('No content items in scope.'));
         }
 
-        return new Widget('content', 'Content', 'ready', (string) $facts['count'], $facts['scheduled'].' scheduled');
+        return new Widget('content', __('Content'), 'ready', (string) $facts['count'], __(':count scheduled', ['count' => $facts['scheduled']]));
     }
 
     /**
@@ -234,10 +234,10 @@ class AdministratorDashboard
 
         return new Widget(
             'registered_churches',
-            'Registered churches',
+            __('Registered churches'),
             'ready',
             (string) $count,
-            $count === 1 ? 'Church in scope' : 'Churches in scope',
+            $count === 1 ? __('Church in scope') : __('Churches in scope'),
         );
     }
 
@@ -247,7 +247,7 @@ class AdministratorDashboard
     private function churchesByRegion(?array $churchIds): Widget
     {
         if (! Schema::hasTable('church_placements') || ! Schema::hasTable('regions')) {
-            return new Widget('churches_by_region', 'Churches by region', 'unavailable', detail: 'Geography is not available yet.');
+            return new Widget('churches_by_region', __('Churches by region'), 'unavailable', detail: __('Geography is not available yet.'));
         }
 
         $query = ChurchPlacement::query()->whereNotNull('region_id');
@@ -259,16 +259,16 @@ class AdministratorDashboard
         $counts = $query->selectRaw('region_id, count(*) as total')->groupBy('region_id')->pluck('total', 'region_id');
 
         if ($counts->isEmpty()) {
-            return new Widget('churches_by_region', 'Churches by region', 'empty', detail: 'No churches are placed in a region yet.');
+            return new Widget('churches_by_region', __('Churches by region'), 'empty', detail: __('No churches are placed in a region yet.'));
         }
 
         $names = Region::query()->whereIn('id', $counts->keys())->pluck('name', 'id');
         $series = $counts->map(fn ($total, $regionId) => [
-            'label' => (string) ($names[$regionId] ?? 'Region '.$regionId),
+            'label' => (string) ($names[$regionId] ?? __('Region :id', ['id' => $regionId])),
             'value' => (int) $total,
         ])->values()->all();
 
-        return new Widget('churches_by_region', 'Churches by region', 'ready', (string) array_sum(array_column($series, 'value')), 'Placed churches', null, $series);
+        return new Widget('churches_by_region', __('Churches by region'), 'ready', (string) array_sum(array_column($series, 'value')), __('Placed churches'), null, $series);
     }
 
     /**
@@ -277,7 +277,7 @@ class AdministratorDashboard
     private function assessmentCompletion(?array $churchIds): Widget
     {
         if (! Schema::hasTable('comic_assessments')) {
-            return new Widget('assessment_completion', 'Assessment completion', 'unavailable', detail: 'Assessments are not available yet.');
+            return new Widget('assessment_completion', __('Assessment completion'), 'unavailable', detail: __('Assessments are not available yet.'));
         }
 
         $query = $this->assessments($churchIds);
@@ -285,12 +285,12 @@ class AdministratorDashboard
         $completed = (clone $query)->where('status', ComicAssessmentStatus::Completed->value)->count();
 
         if ($total === 0) {
-            return new Widget('assessment_completion', 'Assessment completion', 'empty', detail: 'No completed assessments.');
+            return new Widget('assessment_completion', __('Assessment completion'), 'empty', detail: __('No completed assessments.'));
         }
 
         $percent = (int) round(($completed / $total) * 100);
 
-        return new Widget('assessment_completion', 'Assessment completion', 'ready', $completed.' / '.$total, $percent.'% completed', $percent);
+        return new Widget('assessment_completion', __('Assessment completion'), 'ready', $completed.' / '.$total, __(':percent% completed', ['percent' => $percent]), $percent);
     }
 
     /**
@@ -299,7 +299,7 @@ class AdministratorDashboard
     private function averageScores(?array $churchIds): Widget
     {
         if (! Schema::hasTable('comic_assessments')) {
-            return new Widget('average_scores', 'Average scores', 'unavailable', detail: 'Assessments are not available yet.');
+            return new Widget('average_scores', __('Average scores'), 'unavailable', detail: __('Assessments are not available yet.'));
         }
 
         $average = $this->assessments($churchIds)
@@ -308,12 +308,12 @@ class AdministratorDashboard
             ->avg('overall_score');
 
         if ($average === null) {
-            return new Widget('average_scores', 'Average scores', 'empty', detail: 'No completed assessments.');
+            return new Widget('average_scores', __('Average scores'), 'empty', detail: __('No completed assessments.'));
         }
 
         $score = (float) $average;
 
-        return new Widget('average_scores', 'Average scores', 'ready', number_format($score, 1).' / 5', 'Completed assessments in scope', (int) round(($score / 5) * 100));
+        return new Widget('average_scores', __('Average scores'), 'ready', number_format($score, 1).' / 5', __('Completed assessments in scope'), (int) round(($score / 5) * 100));
     }
 
     /**
@@ -322,7 +322,7 @@ class AdministratorDashboard
     private function regionalPerformance(?array $churchIds): Widget
     {
         if (! Schema::hasTable('comic_assessments') || ! Schema::hasTable('church_placements')) {
-            return new Widget('regional_performance', 'Regional performance', 'unavailable', detail: 'Regional scores need assessments and geography.');
+            return new Widget('regional_performance', __('Regional performance'), 'unavailable', detail: __('Regional scores need assessments and geography.'));
         }
 
         $scores = $this->assessments($churchIds)
@@ -331,7 +331,7 @@ class AdministratorDashboard
             ->get(['church_id', 'overall_score']);
 
         if ($scores->isEmpty()) {
-            return new Widget('regional_performance', 'Regional performance', 'empty', detail: 'No completed assessments.');
+            return new Widget('regional_performance', __('Regional performance'), 'empty', detail: __('No completed assessments.'));
         }
 
         $regions = ChurchPlacement::query()->whereIn('church_id', $scores->pluck('church_id'))->pluck('region_id', 'church_id');
@@ -340,7 +340,7 @@ class AdministratorDashboard
 
         foreach ($scores as $score) {
             $regionId = $regions[$score->church_id] ?? null;
-            $label = $regionId ? (string) ($names[$regionId] ?? 'Region '.$regionId) : 'Unplaced';
+            $label = $regionId ? (string) ($names[$regionId] ?? __('Region :id', ['id' => $regionId])) : __('Unplaced');
             $grouped[$label][] = (float) $score->overall_score;
         }
 
@@ -349,7 +349,7 @@ class AdministratorDashboard
             'value' => round(array_sum($values) / count($values), 1),
         ])->values()->all();
 
-        return new Widget('regional_performance', 'Regional performance', 'ready', count($series).' regions', 'Average completed score', null, $series);
+        return new Widget('regional_performance', __('Regional performance'), 'ready', __(':count regions', ['count' => count($series)]), __('Average completed score'), null, $series);
     }
 
     /**
@@ -358,7 +358,7 @@ class AdministratorDashboard
     private function capacityTrends(?array $churchIds): Widget
     {
         if (! Schema::hasTable('comic_assessments')) {
-            return new Widget('capacity_trends', 'Communication capacity trends', 'unavailable', detail: 'Assessments are not available yet.');
+            return new Widget('capacity_trends', __('Communication capacity trends'), 'unavailable', detail: __('Assessments are not available yet.'));
         }
 
         $rows = $this->assessments($churchIds)
@@ -369,7 +369,7 @@ class AdministratorDashboard
             ->get(['completed_at', 'overall_score']);
 
         if ($rows->isEmpty()) {
-            return new Widget('capacity_trends', 'Communication capacity trends', 'empty', detail: 'No completed assessments.');
+            return new Widget('capacity_trends', __('Communication capacity trends'), 'empty', detail: __('No completed assessments.'));
         }
 
         $series = $rows
@@ -381,7 +381,7 @@ class AdministratorDashboard
             ->values()
             ->all();
 
-        return new Widget('capacity_trends', 'Communication capacity trends', 'ready', number_format((float) $rows->avg('overall_score'), 1).' / 5', 'Average score by month', null, $series);
+        return new Widget('capacity_trends', __('Communication capacity trends'), 'ready', number_format((float) $rows->avg('overall_score'), 1).' / 5', __('Average score by month'), null, $series);
     }
 
     /**
@@ -409,7 +409,7 @@ class AdministratorDashboard
                     __('Technology adoption'),
                     'ready',
                     number_format($score, 1).' / 5',
-                    $churches.' '.__('churches with a technology assessment'),
+                    __(':count churches with a technology assessment', ['count' => $churches]),
                     (int) round(($score / 5) * 100),
                 );
             }
@@ -446,7 +446,7 @@ class AdministratorDashboard
     private function programmeImpact(?array $churchIds): Widget
     {
         if (! Schema::hasTable('learning_courses')) {
-            return new Widget('programme_impact', 'Programme impact', 'unavailable', detail: 'CoMiC programmes are not available yet.');
+            return new Widget('programme_impact', __('Programme impact'), 'unavailable', detail: __('CoMiC programmes are not available yet.'));
         }
 
         $programmes = DB::table('learning_courses')->whereNull('archived_at')->count();
@@ -457,15 +457,15 @@ class AdministratorDashboard
         $percent = $churches === 0 ? 0 : (int) round(($assessed / $churches) * 100);
 
         if ($programmes === 0 && $assessed === 0) {
-            return new Widget('programme_impact', 'Programme impact', 'empty', detail: 'No CoMiC programmes in scope.');
+            return new Widget('programme_impact', __('Programme impact'), 'empty', detail: __('No CoMiC programmes in scope.'));
         }
 
         return new Widget(
             'programme_impact',
-            'Programme impact',
+            __('Programme impact'),
             'ready',
-            $programmes.' programmes',
-            $assessed.' of '.$churches.' churches have a completed assessment',
+            __(':count programmes', ['count' => $programmes]),
+            __(':assessed of :churches churches have a completed assessment', ['assessed' => $assessed, 'churches' => $churches]),
             $percent,
         );
     }
@@ -562,7 +562,7 @@ class AdministratorDashboard
             return new Widget('team_register', __('Communication teams'), 'empty', detail: __('No communication team members in scope.'));
         }
 
-        return new Widget('team_register', __('Communication teams'), 'ready', (string) $churchCount, $people.' '.__('team members in scope'));
+        return new Widget('team_register', __('Communication teams'), 'ready', (string) $churchCount, __(':count team members in scope', ['count' => $people]));
     }
 
     /**
@@ -586,7 +586,7 @@ class AdministratorDashboard
             $existing = $ratings->filter(fn (ComicInfraRating $rating) => $rating->status === ComicInfrastructureStatus::Existing)->count();
             $series = collect(ComicInfrastructureStatus::cases())
                 ->map(fn (ComicInfrastructureStatus $status) => [
-                    'label' => __($status->label()),
+                    'label' => $status->label(),
                     'value' => $ratings->filter(fn (ComicInfraRating $rating) => $rating->status === $status)->count(),
                 ])
                 ->filter(fn (array $row) => $row['value'] > 0)
@@ -635,7 +635,7 @@ class AdministratorDashboard
             __('Infrastructure grid'),
             'ready',
             (string) $rows,
-            $ready === null ? __('Infrastructure records in scope') : $ready.' '.__('recorded as in place'),
+            $ready === null ? __('Infrastructure records in scope') : __(':count recorded as in place', ['count' => $ready]),
         );
     }
 
@@ -673,7 +673,7 @@ class AdministratorDashboard
     private function supportEngagements(?array $churchIds): Widget
     {
         if (! Schema::hasTable('support_requests')) {
-            return new Widget('support_engagements', 'Support engagements', 'unavailable', detail: 'Mentorship is not available yet.');
+            return new Widget('support_engagements', __('Support engagements'), 'unavailable', detail: __('Mentorship is not available yet.'));
         }
 
         $query = DB::table('support_requests');
@@ -685,15 +685,15 @@ class AdministratorDashboard
         $rows = $query->get(['area', 'status']);
 
         if ($rows->isEmpty()) {
-            return new Widget('support_engagements', 'Support engagements', 'empty', detail: 'No support engagements in scope.');
+            return new Widget('support_engagements', __('Support engagements'), 'empty', detail: __('No support engagements in scope.'));
         }
 
         $series = $rows->groupBy('area')->map(fn ($group, string $area) => [
-            'label' => (string) config('mentorship.areas.'.$area, $area),
+            'label' => __((string) config('mentorship.areas.'.$area, $area)),
             'value' => $group->count(),
         ])->values()->all();
 
-        return new Widget('support_engagements', 'Support engagements', 'ready', (string) $rows->count(), 'Engagements in scope', null, $series);
+        return new Widget('support_engagements', __('Support engagements'), 'ready', (string) $rows->count(), __('Engagements in scope'), null, $series);
     }
 
     /**
@@ -702,7 +702,7 @@ class AdministratorDashboard
     private function toolkitAdoption(?array $churchIds): Widget
     {
         if (! Schema::hasTable('toolkit_submissions')) {
-            return new Widget('toolkit_adoption', 'Toolkit adoption', 'unavailable', detail: 'The toolkit is not available yet.');
+            return new Widget('toolkit_adoption', __('Toolkit adoption'), 'unavailable', detail: __('The toolkit is not available yet.'));
         }
 
         $query = DB::table('toolkit_submissions')->where('status', '!=', 'draft');
@@ -715,12 +715,12 @@ class AdministratorDashboard
         $scope = $churchIds === null ? Church::query()->count() : count($churchIds);
 
         if ($churches === 0) {
-            return new Widget('toolkit_adoption', 'Toolkit adoption', 'empty', detail: 'No submitted toolkit items in scope.');
+            return new Widget('toolkit_adoption', __('Toolkit adoption'), 'empty', detail: __('No submitted toolkit items in scope.'));
         }
 
         $percent = $scope === 0 ? 0 : (int) round(($churches / $scope) * 100);
 
-        return new Widget('toolkit_adoption', 'Toolkit adoption', 'ready', $churches.' churches', 'Churches with a submitted toolkit item', $percent);
+        return new Widget('toolkit_adoption', __('Toolkit adoption'), 'ready', __(':count churches', ['count' => $churches]), __('Churches with a submitted toolkit item'), $percent);
     }
 
     /**
@@ -729,7 +729,7 @@ class AdministratorDashboard
     private function resourceLibrary(?array $churchIds): Widget
     {
         if (! Schema::hasTable('library_resources')) {
-            return new Widget('resource_library', 'Resource library', 'unavailable', detail: 'The resource library is not available yet.');
+            return new Widget('resource_library', __('Resource library'), 'unavailable', detail: __('The resource library is not available yet.'));
         }
 
         $query = DB::table('library_resources')->where('is_published', true);
@@ -751,10 +751,10 @@ class AdministratorDashboard
         $count = $query->count();
 
         if ($count === 0) {
-            return new Widget('resource_library', 'Resource library', 'empty', detail: 'No published resources in scope.');
+            return new Widget('resource_library', __('Resource library'), 'empty', detail: __('No published resources in scope.'));
         }
 
-        return new Widget('resource_library', 'Resource library', 'ready', (string) $count, 'Published resources in scope');
+        return new Widget('resource_library', __('Resource library'), 'ready', (string) $count, __('Published resources in scope'));
     }
 
     /**

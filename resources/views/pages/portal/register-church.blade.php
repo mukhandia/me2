@@ -46,7 +46,7 @@
 
                         <div class="grid gap-5 sm:grid-cols-2">
                             <div class="sm:col-span-2">
-                                <x-ui.input :label="__('Church name')" name="name" :value="old('name')" required maxlength="160" placeholder="e.g. Grace Community Church" />
+                                <x-ui.input :label="__('Church name')" name="name" :value="old('name')" required maxlength="160" :placeholder="__('e.g. Grace Community Church')" />
                             </div>
                             <x-geography.dependent-selects
                                 :countries="$countries"
@@ -55,16 +55,16 @@
                                 :denominations="$denominations"
                                 county-required
                             />
-                            <x-ui.input :label="__('Town')" name="town" :value="old('town')" required maxlength="80" placeholder="e.g. Nairobi" />
+                            <x-ui.input :label="__('Town')" name="town" :value="old('town')" required maxlength="80" :placeholder="__('e.g. Nairobi')" />
                             <div class="sm:col-span-2">
-                                <x-ui.input :label="__('Physical location')" name="location" :value="old('location')" required maxlength="255" :hint="__('Street, landmark, or full physical address')" placeholder="e.g. Ngong Road, near Prestige Plaza" />
+                                <x-ui.input :label="__('Physical location')" name="location" :value="old('location')" required maxlength="255" :hint="__('Street, landmark, or full physical address')" :placeholder="__('e.g. Ngong Road, near Prestige Plaza')" />
                             </div>
                             <x-ui.input :label="__('Website')" name="website" type="url" :value="old('website')" maxlength="255" :hint="__('Optional — not required')" placeholder="{{ __('https://') }}" />
-                            <x-ui.input :label="__('Main email')" name="email" type="email" :value="old('email')" required maxlength="255" autocomplete="email" :hint="__('Used for your portal login')" placeholder="e.g. info@yourchurch.org" />
-                            <x-ui.input :label="__('Telephone')" name="phone" :value="old('phone')" required maxlength="40" autocomplete="tel" placeholder="e.g. +254 712 345 678" />
-                            <x-ui.input :label="__('Number of congregations')" name="congregations_count" type="number" :value="old('congregations_count')" required min="1" placeholder="e.g. 1" />
-                            <x-ui.input :label="__('Approximate membership')" name="membership_approx" type="number" :value="old('membership_approx')" required min="1" placeholder="e.g. 250" />
-                            <x-ui.input :label="__('Main contact person')" name="contact_person" :value="old('contact_person')" required maxlength="120" autocomplete="name" placeholder="e.g. Jane Mwangi" />
+                            <x-ui.input :label="__('Main email')" name="email" type="email" :value="old('email')" required maxlength="255" autocomplete="email" :hint="__('Used for your portal login')" :placeholder="__('e.g. info@yourchurch.org')" />
+                            <x-ui.input :label="__('Telephone')" name="phone" :value="old('phone')" required maxlength="40" autocomplete="tel" :placeholder="__('e.g. +254 712 345 678')" />
+                            <x-ui.input :label="__('Number of congregations')" name="congregations_count" type="number" :value="old('congregations_count')" required min="1" :placeholder="__('e.g. 1')" />
+                            <x-ui.input :label="__('Approximate membership')" name="membership_approx" type="number" :value="old('membership_approx')" required min="1" :placeholder="__('e.g. 250')" />
+                            <x-ui.input :label="__('Main contact person')" name="contact_person" :value="old('contact_person')" required maxlength="120" autocomplete="name" :placeholder="__('e.g. Jane Mwangi')" />
                         </div>
                     </section>
 
@@ -75,11 +75,11 @@
                         </div>
 
                         <div class="grid gap-5 sm:grid-cols-2">
-                            <x-ui.input :label="__('Senior / lead pastor')" name="senior_pastor" :value="old('senior_pastor')" required maxlength="120" placeholder="e.g. Rev. Samuel Otieno" />
-                            <x-ui.input :label="__('Pastor contact details')" name="senior_pastor_contact" :value="old('senior_pastor_contact')" required maxlength="80" placeholder="e.g. +254 712 345 678" />
-                            <x-ui.input :label="__('Communication lead')" name="communication_lead" :value="old('communication_lead')" required maxlength="120" placeholder="e.g. Mercy Wanjiru" />
-                            <x-ui.input :label="__('Communication lead contact')" name="communication_lead_contact" :value="old('communication_lead_contact')" required maxlength="80" placeholder="e.g. +254 723 456 789" />
-                            <x-ui.input :label="__('Communication team size')" name="communication_team_size" type="number" :value="old('communication_team_size')" required min="0" placeholder="e.g. 4" />
+                            <x-ui.input :label="__('Senior / lead pastor')" name="senior_pastor" :value="old('senior_pastor')" required maxlength="120" :placeholder="__('e.g. Rev. Samuel Otieno')" />
+                            <x-ui.input :label="__('Pastor contact details')" name="senior_pastor_contact" :value="old('senior_pastor_contact')" required maxlength="80" :placeholder="__('e.g. +254 712 345 678')" />
+                            <x-ui.input :label="__('Communication lead')" name="communication_lead" :value="old('communication_lead')" required maxlength="120" :placeholder="__('e.g. Mercy Wanjiru')" />
+                            <x-ui.input :label="__('Communication lead contact')" name="communication_lead_contact" :value="old('communication_lead_contact')" required maxlength="80" :placeholder="__('e.g. +254 723 456 789')" />
+                            <x-ui.input :label="__('Communication team size')" name="communication_team_size" type="number" :value="old('communication_team_size')" required min="0" :placeholder="__('e.g. 4')" />
                         </div>
                     </section>
 
@@ -115,8 +115,8 @@
                         </div>
 
                         <div class="grid gap-5 sm:grid-cols-2">
-                            <x-ui.input :label="__('Password')" name="password" type="password" required autocomplete="new-password" placeholder="Create a strong password" />
-                            <x-ui.input :label="__('Confirm password')" name="password_confirmation" type="password" required autocomplete="new-password" placeholder="Re-enter your password" />
+                            <x-ui.input :label="__('Password')" name="password" type="password" required autocomplete="new-password" :placeholder="__('Create a strong password')" />
+                            <x-ui.input :label="__('Confirm password')" name="password_confirmation" type="password" required autocomplete="new-password" :placeholder="__('Re-enter your password')" />
                         </div>
                     </section>
 

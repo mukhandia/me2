@@ -1,5 +1,5 @@
 <x-layouts.dashboard
-    title="{{ __('Infrastructure status') }} | ME2 Foundation"
+    :title="(__('Infrastructure status')).__(' | ME2 Foundation')"
     description="{{ __('Rate each church infrastructure area.') }}"
     :role="$user->role->portalLabel()"
     :user-name="$user->name"

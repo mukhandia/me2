@@ -7,7 +7,7 @@
     };
 @endphp
 
-<p class="muted">CoMiC · Communications Mission for Churches</p>
+<p class="muted">{{ __('CoMiC · Communications Mission for Churches') }}</p>
 <h1>{{ __('CoMiC Church Communication Passport') }}</h1>
 <p class="muted">{{ $profile['name'] }} · {{ __('A living record for authorized leaders. It is not a public document.') }}</p>
 

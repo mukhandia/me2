@@ -12,46 +12,46 @@ class ComicNavigation
     public static function church(string $active): array
     {
         return [[
-            'label' => 'Church',
+            'label' => __('Church'),
             'items' => [
                 [
-                    'label' => 'Home',
+                    'label' => __('Home'),
                     'href' => route('portal.church'),
                     'icon' => 'layout-dashboard',
                     'active' => $active === 'home',
                 ],
                 [
-                    'label' => 'Assessment',
+                    'label' => __('Assessment'),
                     'href' => route('portal.church.assessments.index'),
                     'icon' => 'clipboard-list',
                     'active' => $active === 'assessment',
                 ],
                 [
-                    'label' => 'Intervention plan',
+                    'label' => __('Intervention plan'),
                     'href' => route('portal.church.interventions.index'),
                     'icon' => 'clipboard-list',
                     'active' => $active === 'interventions',
                 ],
                 [
-                    'label' => 'Journey',
+                    'label' => __('Journey'),
                     'href' => route('portal.church.journey'),
                     'icon' => 'compass',
                     'active' => $active === 'journey',
                 ],
                 [
-                    'label' => 'Infrastructure',
+                    'label' => __('Infrastructure'),
                     'href' => route('portal.church.infrastructure'),
                     'icon' => 'laptop',
                     'active' => $active === 'infrastructure',
                 ],
                 [
-                    'label' => 'Team',
+                    'label' => __('Team'),
                     'href' => route('portal.church.team.index'),
                     'icon' => 'users',
                     'active' => $active === 'team',
                 ],
                 [
-                    'label' => 'Technology readiness',
+                    'label' => __('Technology readiness'),
                     'href' => route('portal.church.technology'),
                     'icon' => 'laptop',
                     'active' => $active === 'technology',
@@ -80,9 +80,9 @@ class ComicNavigation
     public static function shared(): array
     {
         return [[
-            'label' => 'CoMiC',
+            'label' => __('CoMiC'),
             'items' => [[
-                'label' => 'Shared report',
+                'label' => __('Shared report'),
                 'href' => url()->current(),
                 'icon' => 'file-text',
                 'active' => true,

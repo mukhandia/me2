@@ -11,36 +11,36 @@ final class PreparednessChecklist
     {
         return [
             [
-                'label' => 'Spokesperson identified',
-                'details' => 'Name the person who speaks for the church and a backup.',
+                'label' => __('Spokesperson identified'),
+                'details' => __('Name the person who speaks for the church and a backup.'),
             ],
             [
-                'label' => 'Approval hierarchy confirmed',
-                'details' => 'Confirm who must approve public statements before they go out.',
+                'label' => __('Approval hierarchy confirmed'),
+                'details' => __('Confirm who must approve public statements before they go out.'),
             ],
             [
-                'label' => 'Emergency contacts current',
-                'details' => 'Check phones and emails for leadership, safeguarding, and local authorities.',
+                'label' => __('Emergency contacts current'),
+                'details' => __('Check phones and emails for leadership, safeguarding, and local authorities.'),
             ],
             [
-                'label' => 'Holding statement drafted',
-                'details' => 'Keep a short statement that can be issued while facts are confirmed.',
+                'label' => __('Holding statement drafted'),
+                'details' => __('Keep a short statement that can be issued while facts are confirmed.'),
             ],
             [
-                'label' => 'Media response guidelines reviewed',
-                'details' => 'Review how interviews, recordings, and journalist calls are handled.',
+                'label' => __('Media response guidelines reviewed'),
+                'details' => __('Review how interviews, recordings, and journalist calls are handled.'),
             ],
             [
-                'label' => 'Social media response guidance reviewed',
-                'details' => 'Review who may post, what is paused, and how comments are moderated.',
+                'label' => __('Social media response guidance reviewed'),
+                'details' => __('Review who may post, what is paused, and how comments are moderated.'),
             ],
             [
-                'label' => 'Alert channel tested',
-                'details' => 'Confirm the channel used to alert staff, volunteers, and the crisis team.',
+                'label' => __('Alert channel tested'),
+                'details' => __('Confirm the channel used to alert staff, volunteers, and the crisis team.'),
             ],
             [
-                'label' => 'Safeguarding lead included',
-                'details' => 'Make sure the safeguarding lead is on the crisis contact list.',
+                'label' => __('Safeguarding lead included'),
+                'details' => __('Make sure the safeguarding lead is on the crisis contact list.'),
             ],
         ];
     }

@@ -24,7 +24,7 @@
                     <option value="{{ $type->value }}" @selected(old('partner_type') === $type->value)>{{ $type->label() }}</option>
                 @endforeach
             </x-ui.select>
-            <x-ui.input :label="__('Website')" name="website" type="url" :value="old('website')" placeholder="https://" />
+            <x-ui.input :label="__('Website')" name="website" type="url" :value="old('website')" :placeholder="__('https://')" />
             <x-ui.input :label="__('Country')" name="country" :value="old('country')" />
             <x-ui.input :label="__('Region')" name="region" :value="old('region')" />
             <x-ui.textarea :label="__('How would you like to partner?')" name="proposal" required>{{ old('proposal') }}</x-ui.textarea>

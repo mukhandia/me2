@@ -13,7 +13,7 @@ class Navigation
     public static function groups(User $user, string $active): array
     {
         return [[
-            'label' => 'Communication',
+            'label' => __('Communication'),
             'items' => collect(self::items($user))
                 ->map(fn (array $item): array => [
                     'label' => $item['label'],
@@ -32,7 +32,7 @@ class Navigation
     {
         return array_merge([
             [
-                'label' => 'Home',
+                'label' => __('Home'),
                 'href' => route('portal.church'),
                 'icon' => 'layout-dashboard',
                 'key' => 'home',
@@ -49,7 +49,7 @@ class Navigation
 
         if (Access::canAny($user, Permissions::PROJECTS_VIEW)) {
             $items[] = [
-                'label' => 'Projects',
+                'label' => __('Projects'),
                 'href' => route('communication.projects.index'),
                 'icon' => 'briefcase',
                 'key' => 'projects',
@@ -58,19 +58,19 @@ class Navigation
 
         if (Access::canAny($user, Permissions::CONTENT_VIEW)) {
             $items[] = [
-                'label' => 'Content',
+                'label' => __('Content'),
                 'href' => route('communication.content.index'),
                 'icon' => 'file-text',
                 'key' => 'content',
             ];
             $items[] = [
-                'label' => 'Calendar',
+                'label' => __('Calendar'),
                 'href' => route('communication.content.calendar'),
                 'icon' => 'calendar-check',
                 'key' => 'calendar',
             ];
             $items[] = [
-                'label' => 'Archive',
+                'label' => __('Archive'),
                 'href' => route('communication.content.archive'),
                 'icon' => 'clipboard-list',
                 'key' => 'archive',
@@ -79,7 +79,7 @@ class Navigation
 
         if (Access::canAnyCrisis($user)) {
             $items[] = [
-                'label' => 'Crisis',
+                'label' => __('Crisis'),
                 'href' => route('crisis.index'),
                 'icon' => 'shield-check',
                 'key' => 'crisis',
@@ -106,7 +106,7 @@ class Navigation
 
         if (Access::canAny($user, Permissions::TEAM_MANAGE)) {
             $items[] = [
-                'label' => 'Team access',
+                'label' => __('Team access'),
                 'href' => route('communication.team.index'),
                 'icon' => 'users',
                 'key' => 'team',

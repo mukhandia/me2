@@ -55,7 +55,7 @@ class ExpertProfile extends Model
 
     public function capacityLabel(): string
     {
-        return config('mentorship.capacities.'.$this->support_capacity, $this->support_capacity);
+        return __(config('mentorship.capacities.'.$this->support_capacity, $this->support_capacity));
     }
 
     /**

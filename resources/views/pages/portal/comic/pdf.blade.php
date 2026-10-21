@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>CoMiC assessment · {{ $church->name ?? 'Church' }}</title>
+    <title>{{ __('CoMiC assessment ·') }} {{ $church->name ?? __('Church') }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1c1c1c; margin: 28px; line-height: 1.45; }
         h1 { font-size: 22px; margin: 0 0 4px; }
@@ -30,10 +30,10 @@
         };
     @endphp
 
-    <p class="muted">CoMiC · Communications Mission for Churches</p>
-    <h1>Communication Status Assessment</h1>
-    <p class="muted">{{ $church->name ?? 'Church' }} · {{ optional($assessment->completed_at)->format('d M Y') }}</p>
-    <p class="muted">This report is for the church and the leaders it authorizes. It is not a public document.</p>
+    <p class="muted">{{ __('CoMiC · Communications Mission for Churches') }}</p>
+    <h1>{{ __('Communication Status Assessment') }}</h1>
+    <p class="muted">{{ $church->name ?? __('Church') }} · {{ optional($assessment->completed_at)->format('d M Y') }}</p>
+    <p class="muted">{{ __('This report is for the church and the leaders it authorizes. It is not a public document.') }}</p>
 
     @if (isset($maturity['score']) && $maturity['score'] !== null)
         <h2>{{ __('CoMiC Maturity Index') }}</h2>
@@ -43,11 +43,11 @@
         @endif
     @endif
 
-    <h2>Overall CoMiC score</h2>
+    <h2>{{ __('Overall CoMiC score') }}</h2>
     <p class="score">{{ $report['overall'] === null ? '—' : number_format((float) $report['overall'], 2) }}</p>
     <div class="bar"><span style="width: {{ $percent($report['overall'] ?? null) }}%"></span></div>
 
-    <h2>Level scores</h2>
+    <h2>{{ __('Level scores') }}</h2>
     @foreach ($report['levels'] ?? [] as $level)
         <p><strong>{{ $level['name'] }}</strong> {{ number_format((float) $level['score'], 2) }}</p>
         <div class="bar"><span style="width: {{ $percent($level['score']) }}%"></span></div>
@@ -70,15 +70,15 @@
         @forelse ($report[$key] ?? [] as $item)
             <p>{{ $item['level'] }} · {{ $item['category'] }} · {{ number_format((float) $item['score'], 2) }}</p>
         @empty
-            <p class="muted">No categories meet the configured threshold for this section.</p>
+            <p class="muted">{{ __('No categories meet the configured threshold for this section.') }}</p>
         @endforelse
     @endforeach
 
     @foreach ([
-        'interventions' => 'Recommended interventions',
-        'training' => 'Suggested CoMiC training',
-        'infrastructure' => 'Recommended infrastructure',
-        'next_steps' => 'Suggested next steps',
+        'interventions' => __('Recommended interventions'),
+        'training' => __('Suggested CoMiC training'),
+        'infrastructure' => __('Recommended infrastructure'),
+        'next_steps' => __('Suggested next steps'),
     ] as $key => $heading)
         <h2>{{ $heading }}</h2>
         @forelse ($report[$key] ?? [] as $item)
@@ -88,17 +88,17 @@
                     <x-infrastructure.guidance :entries="$item['guidance']" />
                 @else
                     <p>{{ $item['body'] }}</p>
-                    <p class="muted">Where the church takes part: {{ $item['participation'] }}</p>
+                    <p class="muted">{{ __('Where the church takes part:') }} {{ $item['participation'] }}</p>
                 @endif
             </article>
         @empty
-            <p class="muted">No CoMiC recommendation is configured for this score range.</p>
+            <p class="muted">{{ __('No CoMiC recommendation is configured for this score range.') }}</p>
         @endforelse
     @endforeach
 
-    <h2>Technology readiness</h2>
+    <h2>{{ __('Technology readiness') }}</h2>
     @if (($report['technology_readiness']['score'] ?? null) === null)
-        <p class="muted">No category is marked as the technology readiness measure, or that category was not scored.</p>
+        <p class="muted">{{ __('No category is marked as the technology readiness measure, or that category was not scored.') }}</p>
     @else
         <p class="score">{{ number_format((float) $report['technology_readiness']['score'], 2) }}</p>
         <p class="muted">{{ $report['technology_readiness']['category'] }} @if ($report['technology_readiness']['band']) · {{ $report['technology_readiness']['band'] }} @endif</p>
@@ -107,7 +107,7 @@
             <article>
                 <h3>{{ $item['title'] }}</h3>
                 <p>{{ $item['body'] }}</p>
-                <p class="muted">Where the church takes part: {{ $item['participation'] }}</p>
+                <p class="muted">{{ __('Where the church takes part:') }} {{ $item['participation'] }}</p>
                 @if (! empty($item['guidance']))
                     <x-infrastructure.guidance :entries="$item['guidance']" />
                 @endif

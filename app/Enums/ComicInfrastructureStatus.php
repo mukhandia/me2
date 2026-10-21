@@ -12,10 +12,10 @@ enum ComicInfrastructureStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Existing => 'Existing',
-            self::PartiallyDeveloped => 'Partially Developed',
-            self::NotAvailable => 'Not Available',
-            self::RequiresImprovement => 'Requires Improvement',
+            self::Existing => __('Existing'),
+            self::PartiallyDeveloped => __('Partially Developed'),
+            self::NotAvailable => __('Not Available'),
+            self::RequiresImprovement => __('Requires Improvement'),
         };
     }
 

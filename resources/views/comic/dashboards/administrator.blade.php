@@ -1,13 +1,13 @@
 <x-layouts.dashboard
-    title="CoMiC administrator dashboard | ME2 Foundation"
-    description="Programme-wide CoMiC churches, assessments, and capacity."
-    role="CoMiC"
+    :title="__('CoMiC administrator dashboard | ME2 Foundation')"
+    :description="__('Programme-wide CoMiC churches, assessments, and capacity.')"
+    :role="__('CoMiC')"
     :user-name="$user->name"
     :groups="$groups"
 >
     <x-ui.page-header
-        title="CoMiC administrator dashboard"
-        description="Churches, assessment completion, regional performance, and programme impact inside your scope."
+        :title="__('CoMiC administrator dashboard')"
+        :description="__('Churches, assessment completion, regional performance, and programme impact inside your scope.')"
     />
 
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -29,7 +29,7 @@
                     @endif
                     @if ($widget->series !== [])
                         <div class="mt-4">
-                            <x-dashboard.bar-chart :data="$widget->series" caption="Scoped totals" />
+                            <x-dashboard.bar-chart :data="$widget->series" :caption="__('Scoped totals')" />
                         </div>
                     @endif
                 @endif

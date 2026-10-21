@@ -1,7 +1,7 @@
 <x-layouts.dashboard
-    title="{{ $report['title'] }} | CoMiC"
-    description="Scoped CoMiC report."
-    role="CoMiC"
+    :title="($report['title']).__(' | CoMiC')"
+    :description="__('Scoped CoMiC report.')"
+    :role="__('CoMiC')"
     :user-name="$user->name"
     :groups="$groups"
 >
@@ -22,21 +22,21 @@
     </div>
 
     @if ($report['series'] !== [])
-        <x-dashboard.card title="Comparison">
-            <x-dashboard.bar-chart :data="$report['series']" caption="Scores use the CoMiC 1 to 5 scale." />
+        <x-dashboard.card :title="__('Comparison')">
+            <x-dashboard.bar-chart :data="$report['series']" :caption="__('Scores use the CoMiC 1 to 5 scale.')" />
         </x-dashboard.card>
     @endif
 
-    <x-ui.card title="Figures">
+    <x-ui.card :title="__('Figures')">
         @if ($report['rows'] === [])
-            <p class="text-sm text-muted-foreground">No rows in this scope.</p>
+            <p class="text-sm text-muted-foreground">{{ __('No rows in this scope.') }}</p>
         @else
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="text-muted-foreground">
                         <tr>
                             @foreach (array_keys($report['rows'][0]) as $header)
-                                <th class="py-2 pr-3 font-medium">{{ $header }}</th>
+                                <th class="py-2 pr-3 font-medium">{{ __($header) }}</th>
                             @endforeach
                         </tr>
                     </thead>

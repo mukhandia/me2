@@ -38,7 +38,7 @@
 
 @if ($count >= 3)
     <figure>
-        <svg viewBox="0 0 320 300" class="mx-auto h-auto w-full max-w-md" role="img" aria-label="{{ $caption ?: 'Category scores' }}">
+        <svg viewBox="0 0 320 300" class="mx-auto h-auto w-full max-w-md" role="img" aria-label="{{ $caption ?: __('Category scores') }}">
             @foreach ($rings as $ring)
                 <polygon points="{{ $ring }}" fill="none" stroke="currentColor" class="text-border" stroke-width="1"></polygon>
             @endforeach

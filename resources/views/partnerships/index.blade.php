@@ -1,7 +1,7 @@
 <x-layouts.dashboard
     :title="__('Partnership applications').' | ME2 Foundation'"
     :description="__('Review CoMiC partnership applications.')"
-    role="CoMiC"
+    :role="__('CoMiC')"
     :user-name="$user->name"
     :groups="$groups"
 >

@@ -1,20 +1,20 @@
-<x-layouts.site title="Manage courses | CoMiC Learning Centre" description="Create, edit, and archive CoMiC Learning Centre courses.">
+<x-layouts.site :title="__('Manage courses | CoMiC Learning Centre')" :description="__('Create, edit, and archive CoMiC Learning Centre courses.')">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
         <div class="flex flex-wrap items-end justify-between gap-4">
-            <h1 class="text-3xl font-semibold">Courses</h1>
-            <x-site.action-link :href="route('learning.admin.courses.create')">New course</x-site.action-link>
+            <h1 class="text-3xl font-semibold">{{ __('Courses') }}</h1>
+            <x-site.action-link :href="route('learning.admin.courses.create')">{{ __('New course') }}</x-site.action-link>
         </div>
         <div class="mt-8 overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead>
                     <tr class="border-b border-border text-muted-foreground">
-                        <th class="py-3 pr-4">Title</th>
-                        <th class="py-3 pr-4">Status</th>
-                        <th class="py-3 pr-4">Registered</th>
-                        <th class="py-3 pr-4">Completed</th>
-                        <th class="py-3">Assessment</th>
+                        <th class="py-3 pr-4">{{ __('Title') }}</th>
+                        <th class="py-3 pr-4">{{ __('Status') }}</th>
+                        <th class="py-3 pr-4">{{ __('Registered') }}</th>
+                        <th class="py-3 pr-4">{{ __('Completed') }}</th>
+                        <th class="py-3">{{ __('Assessment') }}</th>
                     </tr>
                 </thead>
                 <tbody>

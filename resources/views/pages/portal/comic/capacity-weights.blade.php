@@ -1,7 +1,7 @@
 <x-layouts.dashboard
     title="{{ __('Team capacity weights') }} | ME2 Foundation"
     description="{{ __('Configure the church communication team capacity score.') }}"
-    role="Administrator"
+    :role="__('Administrator')"
     :user-name="$user->name"
     :groups="$groups"
 >

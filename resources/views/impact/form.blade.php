@@ -1,7 +1,7 @@
 <x-layouts.dashboard
     :title="($study->exists ? __('Edit case study') : __('New case study')).' | ME2 Foundation'"
     :description="__('Case study fields and consent.')"
-    role="CoMiC"
+    :role="__('CoMiC')"
     :user-name="$user->name"
     :groups="$groups"
 >

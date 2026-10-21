@@ -1,7 +1,7 @@
 <x-layouts.dashboard
-    title="{{ __('CoMiC report settings') }} | ME2 Foundation"
+    :title="(__('CoMiC report settings')).__(' | ME2 Foundation')"
     description="{{ __('Enable CoMiC report levels and titles.') }}"
-    role="CoMiC"
+    :role="__('CoMiC')"
     :user-name="$user->name"
     :groups="$groups"
 >

@@ -1,7 +1,7 @@
 <x-layouts.dashboard
-    title="{{ __('Technology readiness settings') }} | ME2 Foundation"
+    :title="(__('Technology readiness settings')).__(' | ME2 Foundation')"
     description="{{ __('Configure technology areas and recommendation rules.') }}"
-    role="Administrator"
+    :role="__('Administrator')"
     :user-name="$user->name"
     :groups="$groups"
 >

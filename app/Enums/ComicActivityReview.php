@@ -11,9 +11,9 @@ enum ComicActivityReview: string
     public function label(): string
     {
         return match ($this) {
-            self::Logged => 'Logged',
-            self::Accepted => 'Accepted',
-            self::Returned => 'Returned',
+            self::Logged => __('Logged'),
+            self::Accepted => __('Accepted'),
+            self::Returned => __('Returned'),
         };
     }
 

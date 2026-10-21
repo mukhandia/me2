@@ -16,14 +16,14 @@ enum ComicJourneyPhase: int
     public function label(): string
     {
         return match ($this) {
-            self::Assess => 'Assess',
-            self::Diagnose => 'Diagnose',
-            self::Design => 'Design',
-            self::Capacity => 'Build Capacity',
-            self::Implement => 'Implement',
-            self::Measure => 'Measure',
-            self::Improve => 'Improve',
-            self::Accelerate => 'Accelerate with Technology',
+            self::Assess => __('Assess'),
+            self::Diagnose => __('Diagnose'),
+            self::Design => __('Design'),
+            self::Capacity => __('Build Capacity'),
+            self::Implement => __('Implement'),
+            self::Measure => __('Measure'),
+            self::Improve => __('Improve'),
+            self::Accelerate => __('Accelerate with Technology'),
         };
     }
 

@@ -29,7 +29,7 @@
             @endif
         </x-ui.select>
     @else
-        <x-ui.input :label="__('Denomination / church family')" name="denomination" :value="$denominationValue" required maxlength="120" placeholder="e.g. Pentecostal" />
+        <x-ui.input :label="__('Denomination / church family')" name="denomination" :value="$denominationValue" required maxlength="120" :placeholder="__('e.g. Pentecostal')" />
     @endif
 @endif
 
@@ -62,9 +62,9 @@
         @endif
     </x-ui.select>
 @else
-    <x-ui.input :label="__('Country')" name="country" :value="$countryValue ?: 'Kenya'" :required="$countryRequired" maxlength="80" />
-    <x-ui.input :label="__('County')" name="county" :value="$countyValue" :required="$countyRequired" maxlength="80" placeholder="e.g. Nairobi" />
-    <x-ui.input :label="__('Region')" name="region" :value="$regionValue" :required="$regionRequired" maxlength="80" placeholder="e.g. Nairobi Metro" />
+    <x-ui.input :label="__('Country')" name="country" :value="$countryValue ?: __('Kenya')" :required="$countryRequired" maxlength="80" />
+    <x-ui.input :label="__('County')" name="county" :value="$countyValue" :required="$countyRequired" maxlength="80" :placeholder="__('e.g. Nairobi')" />
+    <x-ui.input :label="__('Region')" name="region" :value="$regionValue" :required="$regionRequired" maxlength="80" :placeholder="__('e.g. Nairobi Metro')" />
 @endif
 
 @once

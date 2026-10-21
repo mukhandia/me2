@@ -17,30 +17,30 @@ enum ComicRole: string implements ComicAccessRole
     public function label(): string
     {
         return match ($this) {
-            self::SuperAdministrator => 'Super Administrator',
-            self::ComicAdministrator => 'CoMiC Administrator',
-            self::RegionalCoordinator => 'Regional Coordinator',
-            self::ChurchAdministrator => 'Church Administrator',
-            self::CommunicationTeamMember => 'Communication Team Member',
-            self::Trainer => 'Trainer',
-            self::MentorConsultant => 'Mentor/Consultant',
-            self::Participant => 'Participant',
-            self::PublicVisitor => 'Public Visitor',
+            self::SuperAdministrator => __('Super Administrator'),
+            self::ComicAdministrator => __('CoMiC Administrator'),
+            self::RegionalCoordinator => __('Regional Coordinator'),
+            self::ChurchAdministrator => __('Church Administrator'),
+            self::CommunicationTeamMember => __('Communication Team Member'),
+            self::Trainer => __('Trainer'),
+            self::MentorConsultant => __('Mentor/Consultant'),
+            self::Participant => __('Participant'),
+            self::PublicVisitor => __('Public Visitor'),
         };
     }
 
     public function summary(): string
     {
         return match ($this) {
-            self::SuperAdministrator => 'Full platform access.',
-            self::ComicAdministrator => 'Manages CoMiC programmes, churches, assessments, resources, and reports.',
-            self::RegionalCoordinator => 'Manages churches and activities within the assigned region.',
-            self::ChurchAdministrator => 'Manages the church CoMiC profile, communication projects, and content.',
-            self::CommunicationTeamMember => 'Drafts church content and uses assigned training, resources, and projects.',
-            self::Trainer => 'Manages assigned courses and participants.',
-            self::MentorConsultant => 'Manages assigned support engagements.',
-            self::Participant => 'Accesses courses, resources, assignments, and certificates.',
-            self::PublicVisitor => 'Accesses public CoMiC information and registration or application functions.',
+            self::SuperAdministrator => __('Full platform access.'),
+            self::ComicAdministrator => __('Manages CoMiC programmes, churches, assessments, resources, and reports.'),
+            self::RegionalCoordinator => __('Manages churches and activities within the assigned region.'),
+            self::ChurchAdministrator => __('Manages the church CoMiC profile, communication projects, and content.'),
+            self::CommunicationTeamMember => __('Drafts church content and uses assigned training, resources, and projects.'),
+            self::Trainer => __('Manages assigned courses and participants.'),
+            self::MentorConsultant => __('Manages assigned support engagements.'),
+            self::Participant => __('Accesses courses, resources, assignments, and certificates.'),
+            self::PublicVisitor => __('Accesses public CoMiC information and registration or application functions.'),
         };
     }
 

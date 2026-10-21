@@ -11,9 +11,9 @@ enum AttendanceStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Present => 'Present',
-            self::Absent => 'Absent',
-            self::Excused => 'Excused',
+            self::Present => __('Present'),
+            self::Absent => __('Absent'),
+            self::Excused => __('Excused'),
         };
     }
 

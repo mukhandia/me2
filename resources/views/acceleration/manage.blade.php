@@ -1,7 +1,7 @@
 <x-layouts.dashboard
     :title="__('Acceleration').' | ME2 Foundation'"
     :description="__('Edit CoMiC technology guidance.')"
-    role="CoMiC"
+    :role="__('CoMiC')"
     :user-name="$user->name"
     :groups="$groups"
 >

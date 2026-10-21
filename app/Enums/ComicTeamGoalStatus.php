@@ -12,10 +12,10 @@ enum ComicTeamGoalStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Open => 'Open',
-            self::InProgress => 'In progress',
-            self::Met => 'Met',
-            self::Missed => 'Missed',
+            self::Open => __('Open'),
+            self::InProgress => __('In progress'),
+            self::Met => __('Met'),
+            self::Missed => __('Missed'),
         };
     }
 

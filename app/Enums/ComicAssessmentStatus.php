@@ -10,8 +10,8 @@ enum ComicAssessmentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'Draft',
-            self::Completed => 'Completed',
+            self::Draft => __('Draft'),
+            self::Completed => __('Completed'),
         };
     }
 }

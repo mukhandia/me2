@@ -10,8 +10,8 @@ enum SubmissionStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Submitted => 'Submitted',
-            self::Graded => 'Graded',
+            self::Submitted => __('Submitted'),
+            self::Graded => __('Graded'),
         };
     }
 }

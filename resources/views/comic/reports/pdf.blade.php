@@ -28,7 +28,7 @@
             <thead>
                 <tr>
                     @foreach (array_keys($report['rows'][0]) as $header)
-                        <th>{{ $header }}</th>
+                        <th>{{ __($header) }}</th>
                     @endforeach
                 </tr>
             </thead>

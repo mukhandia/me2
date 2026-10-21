@@ -7,7 +7,7 @@
 >
     <x-ui.page-header
         :title="__('Communication Status Assessment')"
-        :description="$church->name.' rates itself on the CoMiC levels. Completing an assessment generates the report.'"
+        :description="__(':name rates itself on the CoMiC levels. Completing an assessment generates the report.', ['name' => $church->name])"
     >
         <div class="flex flex-wrap gap-2 pt-3">
             <form method="POST" action="{{ route('portal.church.assessments.store') }}">
@@ -27,7 +27,7 @@
                         {{ $assessment->status->label() }}
                         · {{ $assessment->created_at->format('d M Y') }}
                         @if ($assessment->overall_score !== null)
-                            · overall {{ number_format((float) $assessment->overall_score, 2) }}
+                            {{ __('· overall') }} {{ number_format((float) $assessment->overall_score, 2) }}
                         @endif
                     </span>
                     @if ($assessment->isDraft())

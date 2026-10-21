@@ -1,7 +1,7 @@
 <x-layouts.dashboard
-    title="{{ __('Maturity index') }} | ME2 Foundation"
+    :title="(__('Maturity index')).__(' | ME2 Foundation')"
     description="{{ __('Configure CoMiC maturity weights and stage thresholds.') }}"
-    role="Administrator"
+    :role="__('Administrator')"
     :user-name="$user->name"
     :groups="$groups"
 >
