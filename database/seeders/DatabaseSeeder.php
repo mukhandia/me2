@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             LearningCentreSeeder::class,
             FoundationLearningSeeder::class,
             AccelerationSeeder::class,
+            InfraGuidanceSeeder::class,
             ComicPaymentSeeder::class,
         ]);
     }

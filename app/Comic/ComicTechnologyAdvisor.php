@@ -25,7 +25,7 @@ class ComicTechnologyAdvisor
     }
 
     /**
-     * @return list<array{area: string, score: int, title: string, body: string}>
+     * @return list<array{area: string, slug: ?string, score: int, title: string, body: string}>
      */
     public function recommendations(ComicTechAssessment $assessment): array
     {
@@ -41,6 +41,7 @@ class ComicTechnologyAdvisor
                 $area = $response->area?->name ?? 'Technology';
                 $items[] = [
                     'area' => $area,
+                    'slug' => $response->area?->slug,
                     'score' => (int) $response->score,
                     'title' => $this->fill($rule->title, $area, (int) $response->score),
                     'body' => $this->fill($rule->body, $area, (int) $response->score),

@@ -84,8 +84,12 @@
         @forelse ($report[$key] ?? [] as $item)
             <article>
                 <h3>{{ $item['title'] }}</h3>
-                <p>{{ $item['body'] }}</p>
-                <p class="muted">Where the church takes part: {{ $item['participation'] }}</p>
+                @if ($key === 'infrastructure' && ! empty($item['guidance']))
+                    <x-infrastructure.guidance :entries="$item['guidance']" />
+                @else
+                    <p>{{ $item['body'] }}</p>
+                    <p class="muted">Where the church takes part: {{ $item['participation'] }}</p>
+                @endif
             </article>
         @empty
             <p class="muted">No CoMiC recommendation is configured for this score range.</p>
@@ -104,6 +108,9 @@
                 <h3>{{ $item['title'] }}</h3>
                 <p>{{ $item['body'] }}</p>
                 <p class="muted">Where the church takes part: {{ $item['participation'] }}</p>
+                @if (! empty($item['guidance']))
+                    <x-infrastructure.guidance :entries="$item['guidance']" />
+                @endif
             </article>
         @endforeach
     @endif

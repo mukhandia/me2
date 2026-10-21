@@ -32,6 +32,9 @@
                                 @endforeach
                             </x-ui.select>
                             <x-ui.input name="notes[{{ $area->id }}]" label="{{ __('Notes') }}" :value="$rating?->notes" />
+                            @if ($rating && $rating->status !== \App\Enums\ComicInfrastructureStatus::Existing && $area->guidance?->is_active)
+                                <x-infrastructure.guidance :entries="[app(\App\Infrastructure\InfraGuidanceLibrary::class)->present($area->guidance)]" />
+                            @endif
                         </div>
                     </div>
                 @endforeach

@@ -60,7 +60,7 @@ class ComicInfrastructureController extends Controller
     {
         abort_unless($this->access->viewInfrastructure($user, $church) || $this->access->editInfrastructure($user, $church), $admin ? 403 : 404);
 
-        $areas = ComicInfraArea::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+        $areas = ComicInfraArea::query()->with('guidance.partners.partnership', 'guidance.partners.expert.user')->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
         $ratings = ComicInfraRating::query()->where('church_id', $church->id)->get()->keyBy('comic_infra_area_id');
 
         return view('pages.portal.comic.infrastructure', [

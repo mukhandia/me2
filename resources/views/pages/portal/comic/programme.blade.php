@@ -9,6 +9,7 @@
     <x-ui.card title="{{ __('Settings') }}">
         <ul class="space-y-3 text-sm">
             <li><a class="text-primary underline" href="{{ route('portal.admin.comic.programme.infrastructure.index') }}">{{ __('Infrastructure areas') }}</a></li>
+            <li><a class="text-primary underline" href="{{ route('portal.admin.comic.programme.guidance.index') }}">{{ __('Infrastructure guidance') }}</a></li>
             <li><a class="text-primary underline" href="{{ route('portal.admin.comic.programme.team.index') }}">{{ __('Team roles and skills') }}</a></li>
             <li><a class="text-primary underline" href="{{ route('portal.admin.comic.journey.stages.index') }}">{{ __('Programme stages') }}</a></li>
             <li><a class="text-primary underline" href="{{ route('portal.admin.comic.programme.technology.index') }}">{{ __('Technology readiness') }}</a></li>

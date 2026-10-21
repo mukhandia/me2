@@ -7,6 +7,7 @@ use App\Comic\ComicTechnologyAdvisor;
 use App\Enums\ComicTechAssessmentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Portal\Concerns\ResolvesComicChurch;
+use App\Infrastructure\InfraGuidanceLibrary;
 use App\Models\Church;
 use App\Models\ComicScaleOption;
 use App\Models\ComicTechArea;
@@ -85,6 +86,7 @@ class ComicTechnologyController extends Controller
             'responses' => $responses,
             'scale' => $this->scale(),
             'canEdit' => $this->access->editTechnology($user, $church),
+            'guidanceBySlug' => app(InfraGuidanceLibrary::class)->byMatchSlug(),
             'updateRoute' => $admin
                 ? route('portal.admin.comic.programme.churches.technology.update', $church)
                 : route('portal.church.technology.update'),

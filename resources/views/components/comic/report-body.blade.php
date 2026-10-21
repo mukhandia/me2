@@ -118,8 +118,12 @@
                                     · {{ number_format((float) $item['score'], 2) }}
                                 </p>
                             @endif
-                            <p class="mt-2 text-sm">{{ $item['body'] }}</p>
-                            <p class="mt-2 text-sm text-muted-foreground">Where the church takes part: {{ $item['participation'] }}</p>
+                            @if ($key === 'infrastructure' && ! empty($item['guidance']))
+                                <x-infrastructure.guidance :entries="$item['guidance']" />
+                            @else
+                                <p class="mt-2 text-sm">{{ $item['body'] }}</p>
+                                <p class="mt-2 text-sm text-muted-foreground">Where the church takes part: {{ $item['participation'] }}</p>
+                            @endif
                             @if ($key === 'training')
                                 @php $trainingSlug = $item['category_slug'] ?? $categorySlug($item['category'] ?? null); @endphp
                                 @if ($trainingSlug)
@@ -171,6 +175,9 @@
                         <h3 class="font-medium">{{ $item['title'] }}</h3>
                         <p class="mt-2 text-sm">{{ $item['body'] }}</p>
                         <p class="mt-2 text-sm text-muted-foreground">Where the church takes part: {{ $item['participation'] }}</p>
+                        @if (! empty($item['guidance']))
+                            <x-infrastructure.guidance :entries="$item['guidance']" />
+                        @endif
                     </article>
                 @empty
                     <p class="text-sm text-muted-foreground">No technology readiness narrative is configured for this score.</p>

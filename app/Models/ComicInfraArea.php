@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Infrastructure\InfraGuidance;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['name', 'slug', 'description', 'sort_order', 'is_active'])]
 class ComicInfraArea extends Model
@@ -28,5 +30,10 @@ class ComicInfraArea extends Model
     public function ratings(): HasMany
     {
         return $this->hasMany(ComicInfraRating::class);
+    }
+
+    public function guidance(): HasOne
+    {
+        return $this->hasOne(InfraGuidance::class);
     }
 }

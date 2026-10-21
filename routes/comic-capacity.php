@@ -5,6 +5,7 @@ use App\Http\Controllers\Portal\Admin\ComicProgrammeAdminController;
 use App\Http\Controllers\Portal\Church\ComicInfrastructureController;
 use App\Http\Controllers\Portal\Church\ComicTeamController;
 use App\Http\Controllers\Portal\Church\ComicTechnologyController;
+use App\Infrastructure\Http\InfraGuidanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->group(function () {
@@ -16,6 +17,11 @@ Route::middleware('web')->group(function () {
             Route::get('/infrastructure', [ComicProgrammeAdminController::class, 'infrastructure'])->name('infrastructure.index');
             Route::post('/infrastructure', [ComicProgrammeAdminController::class, 'storeInfrastructure'])->name('infrastructure.store');
             Route::put('/infrastructure/{area}', [ComicProgrammeAdminController::class, 'updateInfrastructure'])->name('infrastructure.update');
+            Route::get('/guidance', [InfraGuidanceController::class, 'index'])->name('guidance.index');
+            Route::put('/guidance/{guidance}', [InfraGuidanceController::class, 'update'])->name('guidance.update');
+            Route::post('/guidance/{guidance}/partners', [InfraGuidanceController::class, 'storePartner'])->name('guidance.partners.store');
+            Route::post('/guidance/partners/{partner}/approve', [InfraGuidanceController::class, 'approvePartner'])->name('guidance.partners.approve');
+            Route::delete('/guidance/partners/{partner}', [InfraGuidanceController::class, 'destroyPartner'])->name('guidance.partners.destroy');
             Route::get('/team', [ComicProgrammeAdminController::class, 'team'])->name('team.index');
             Route::post('/team/roles', [ComicProgrammeAdminController::class, 'storeRole'])->name('roles.store');
             Route::put('/team/roles/{role}', [ComicProgrammeAdminController::class, 'updateRole'])->name('roles.update');

@@ -55,6 +55,9 @@
                                 <x-dashboard.bar-chart :data="$widget->series" :caption="$widget->caption ?? __('Category scores on the 1 to 5 scale')" />
                             </div>
                         @endif
+                        @if ($widget->items !== [])
+                            <x-infrastructure.guidance :entries="$widget->items" />
+                        @endif
                     @endif
                 </x-dashboard.card>
             @endforeach

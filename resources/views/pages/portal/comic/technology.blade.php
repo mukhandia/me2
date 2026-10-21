@@ -18,6 +18,9 @@
                     <li>
                         <p class="font-medium">{{ $item['title'] }}</p>
                         <p class="text-muted-foreground">{{ $item['body'] }}</p>
+                        @if (! empty($guidanceBySlug[$item['slug'] ?? '']))
+                            <x-infrastructure.guidance :entries="$guidanceBySlug[$item['slug']]" />
+                        @endif
                     </li>
                 @empty
                     <li class="text-muted-foreground">{{ __('No technology recommendations for this score.') }}</li>

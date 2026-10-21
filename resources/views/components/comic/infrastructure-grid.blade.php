@@ -2,7 +2,7 @@
 
 @php
     $areas = \Illuminate\Support\Facades\Schema::hasTable('comic_infra_areas')
-        ? \App\Models\ComicInfraArea::query()->where('is_active', true)->orderBy('sort_order')->get()
+        ? \App\Models\ComicInfraArea::query()->with('guidance.partners.partnership', 'guidance.partners.expert.user')->where('is_active', true)->orderBy('sort_order')->get()
         : collect();
     $ratings = $areas->isEmpty()
         ? collect()
@@ -35,6 +35,9 @@
                     <dd class="mt-1 text-sm text-muted-foreground">
                         {{ $rating ? __($rating->status->label()) : __('Not rated') }}
                     </dd>
+                    @if ($rating && $rating->status !== \App\Enums\ComicInfrastructureStatus::Existing && $area->guidance?->is_active)
+                        <x-infrastructure.guidance :entries="[app(\App\Infrastructure\InfraGuidanceLibrary::class)->present($area->guidance)]" />
+                    @endif
                 </div>
             @endforeach
         </dl>

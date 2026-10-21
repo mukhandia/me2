@@ -10,6 +10,7 @@ use App\Enums\ComicInfrastructureStatus;
 use App\Enums\ComicRecommendationKind;
 use App\Geography\Models\HubCalendarEntry;
 use App\Geography\Models\HubEvent;
+use App\Infrastructure\InfraGuidanceLibrary;
 use App\Models\Church;
 use App\Models\ComicAssessment;
 use App\Models\ComicAssessmentScore;
@@ -46,7 +47,7 @@ class ChurchDashboard
             $this->infrastructure($church),
             $this->maturity($church),
             $this->upcomingActivities($church),
-            $this->recommendedActions($assessment),
+            $this->recommendedActions($church, $assessment),
             $this->communicationPerformance($church, $assessment),
             $this->supportEngagements($church),
             $this->toolkitProgress($church),
@@ -363,19 +364,36 @@ class ChurchDashboard
         return new Widget('upcoming_activities', 'Upcoming activities', 'ready', (string) count($items), implode('; ', $items));
     }
 
-    private function recommendedActions(?ComicAssessment $assessment): Widget
+    private function recommendedActions(Church $church, ?ComicAssessment $assessment): Widget
     {
-        if ($assessment?->overall_score === null) {
-            return new Widget('recommended_actions', 'Recommended actions', 'empty', detail: 'Recommendations appear after a completed assessment.');
+        $guidance = app(InfraGuidanceLibrary::class)->gapsFor($church);
+        $title = $assessment?->overall_score === null ? null : $this->journeyTitle((float) $assessment->overall_score);
+
+        if ($guidance !== []) {
+            return new Widget(
+                'recommended_actions',
+                __('Recommended actions'),
+                'ready',
+                (string) count($guidance),
+                $title
+                    ? __(':title. These infrastructure gaps include a need, a checklist, and a pathway. CoMiC does not supply the equipment.', ['title' => $title])
+                    : __('These infrastructure gaps include a need, a checklist, and a pathway. CoMiC does not supply the equipment.'),
+                null,
+                [],
+                null,
+                $guidance,
+            );
         }
 
-        $title = $this->journeyTitle((float) $assessment->overall_score);
+        if ($assessment?->overall_score === null) {
+            return new Widget('recommended_actions', __('Recommended actions'), 'empty', detail: __('Recommendations appear after a completed assessment.'));
+        }
 
         if ($title === null) {
-            return new Widget('recommended_actions', 'Recommended actions', 'empty', detail: 'No recommendation matches this score.');
+            return new Widget('recommended_actions', __('Recommended actions'), 'empty', detail: __('No recommendation matches this score.'));
         }
 
-        return new Widget('recommended_actions', 'Recommended actions', 'ready', $title, 'Matched from the assessment score.');
+        return new Widget('recommended_actions', __('Recommended actions'), 'ready', $title, __('Matched from the assessment score.'));
     }
 
     private function communicationPerformance(Church $church, ?ComicAssessment $assessment): Widget
