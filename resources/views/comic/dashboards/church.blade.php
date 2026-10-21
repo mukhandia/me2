@@ -49,7 +49,7 @@
                         @endif
                         @if ($widget->series !== [])
                             <div class="mt-4">
-                                <x-dashboard.bar-chart :data="$widget->series" caption="Category scores on the 1 to 5 scale" />
+                                <x-dashboard.bar-chart :data="$widget->series" :caption="$widget->caption ?? __('Category scores on the 1 to 5 scale')" />
                             </div>
                         @endif
                     @endif

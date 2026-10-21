@@ -2,6 +2,9 @@
     <x-ui.page-header :title="$item->title" :description="($item->church?->name ?? 'Platform').' · '.$item->channel">
         <div class="mt-4 flex flex-wrap gap-2">
             <x-ui.badge variant="primary">{{ $item->status->label() }}</x-ui.badge>
+            @if ($item->ai_generated)
+                <x-ui.badge>{{ __('AI-generated') }}</x-ui.badge>
+            @endif
             @if ($item->archived_at)
                 <x-ui.badge>Archived</x-ui.badge>
             @endif
@@ -24,11 +27,37 @@
         @endif
         @if ($item->analytics_notes)
             <div class="mt-4">
-                <h3 class="font-medium">Analytics</h3>
+                <h3 class="font-medium">{{ __('Analytics notes') }}</h3>
                 <p class="mt-1 whitespace-pre-line text-sm text-muted-foreground">{{ $item->analytics_notes }}</p>
             </div>
         @endif
+        @if ($item->metrics->isNotEmpty())
+            <div class="mt-4">
+                <h3 class="font-medium">{{ __('Performance') }}</h3>
+                <ul class="mt-2 space-y-1 text-sm text-muted-foreground">
+                    @foreach ($item->metrics as $metric)
+                        <li>{{ $metric->channel }} · {{ __('Reach') }} {{ number_format($metric->reach) }} · {{ __('Engagement') }} {{ number_format($metric->engagement) }} · {{ __('Clicks') }} {{ number_format($metric->clicks) }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
     </x-ui.card>
+
+    @if ($canRecordMetrics)
+        <x-ui.card :title="__('Record performance')">
+            <form method="POST" action="{{ route('communication.content.metrics.store', $item) }}" class="grid gap-4 md:grid-cols-2">
+                @csrf
+                <x-ui.input name="channel" :label="__('Channel')" :value="old('channel', $item->channel)" required />
+                <x-ui.input name="recorded_on" type="date" :label="__('Date')" :value="old('recorded_on', now()->toDateString())" required />
+                <x-ui.input name="reach" type="number" min="0" :label="__('Reach')" :value="old('reach', 0)" required />
+                <x-ui.input name="engagement" type="number" min="0" :label="__('Engagement')" :value="old('engagement', 0)" required />
+                <x-ui.input name="clicks" type="number" min="0" :label="__('Clicks')" :value="old('clicks', 0)" required />
+                <div class="md:col-span-2">
+                    <x-ui.button type="submit">{{ __('Save performance') }}</x-ui.button>
+                </div>
+            </form>
+        </x-ui.card>
+    @endif
 
     @if ($item->archived_at === null && $transitions->isNotEmpty())
         <x-ui.card title="Workflow">

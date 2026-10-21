@@ -31,6 +31,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'published_at',
     'archived_at',
     'analytics_notes',
+    'ai_generated',
+    'ai_task',
+    'human_approved_at',
+    'schedule_reminded_at',
 ])]
 #[UsePolicy(ContentItemPolicy::class)]
 class ContentItem extends Model
@@ -52,6 +56,9 @@ class ContentItem extends Model
             'scheduled_for' => 'datetime',
             'published_at' => 'datetime',
             'archived_at' => 'datetime',
+            'ai_generated' => 'boolean',
+            'human_approved_at' => 'datetime',
+            'schedule_reminded_at' => 'datetime',
         ];
     }
 
@@ -78,5 +85,10 @@ class ContentItem extends Model
     public function transitions(): HasMany
     {
         return $this->hasMany(ContentTransition::class)->latest();
+    }
+
+    public function metrics(): HasMany
+    {
+        return $this->hasMany(ContentMetric::class)->latest('recorded_on');
     }
 }

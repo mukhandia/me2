@@ -92,6 +92,8 @@ final class ComicPermission
 
     public const CONTENT_MANAGE = 'content.manage';
 
+    public const AI_USE = 'ai.use';
+
     public const CRISIS_VIEW = 'crisis.view';
 
     public const CRISIS_MANAGE = 'crisis.manage';

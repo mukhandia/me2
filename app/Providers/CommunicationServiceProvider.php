@@ -25,5 +25,6 @@ class CommunicationServiceProvider extends ServiceProvider
         Route::middleware('web')->group(base_path('routes/projects.php'));
         Route::middleware('web')->group(base_path('routes/content.php'));
         Route::middleware('web')->group(base_path('routes/crisis.php'));
+        Route::middleware('web')->group(base_path('routes/ai.php'));
     }
 }

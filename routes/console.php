@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command(DispatchCourseDeadlineNotifications::class)->daily();
+Schedule::command('communication:publish-due')->everyMinute()->withoutOverlapping();
+Schedule::command('communication:remind-due')->dailyAt('07:00')->withoutOverlapping();

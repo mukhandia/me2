@@ -48,7 +48,7 @@ class ChurchDashboard
             $this->maturity($church),
             $this->upcomingActivities($church),
             $this->recommendedActions($assessment),
-            $this->communicationPerformance($assessment),
+            $this->communicationPerformance($church, $assessment),
             $this->supportEngagements($church),
             $this->toolkitProgress($church),
             $this->availableResources($church),
@@ -390,8 +390,27 @@ class ChurchDashboard
         return new Widget('recommended_actions', 'Recommended actions', 'ready', $title, 'Matched from the assessment score.');
     }
 
-    private function communicationPerformance(?ComicAssessment $assessment): Widget
+    private function communicationPerformance(Church $church, ?ComicAssessment $assessment): Widget
     {
+        $metrics = $this->contentMetricSeries($church);
+
+        if ($metrics !== null) {
+            return new Widget(
+                'communication_performance',
+                'Communication performance',
+                'ready',
+                number_format($metrics['reach']).' '.__('reach'),
+                __('Reach :reach, engagement :engagement, clicks :clicks across published content.', [
+                    'reach' => number_format($metrics['reach']),
+                    'engagement' => number_format($metrics['engagement']),
+                    'clicks' => number_format($metrics['clicks']),
+                ]),
+                null,
+                $metrics['series'],
+                __('Reach by channel'),
+            );
+        }
+
         $series = $this->communicationSeries($assessment);
 
         if ($series === []) {
@@ -409,6 +428,42 @@ class ChurchDashboard
             $this->percent($average),
             $series,
         );
+    }
+
+    /**
+     * @return array{reach: int, engagement: int, clicks: int, series: list<array{label: string, value: int}>}|null
+     */
+    private function contentMetricSeries(Church $church): ?array
+    {
+        if (! Schema::hasTable('content_metrics') || ! Schema::hasTable('content_items')) {
+            return null;
+        }
+
+        $rows = DB::table('content_metrics')
+            ->join('content_items', 'content_items.id', '=', 'content_metrics.content_item_id')
+            ->where('content_items.church_id', $church->id)
+            ->groupBy('content_metrics.channel')
+            ->orderBy('content_metrics.channel')
+            ->get([
+                'content_metrics.channel',
+                DB::raw('sum(content_metrics.reach) as reach'),
+                DB::raw('sum(content_metrics.engagement) as engagement'),
+                DB::raw('sum(content_metrics.clicks) as clicks'),
+            ]);
+
+        if ($rows->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'reach' => (int) $rows->sum('reach'),
+            'engagement' => (int) $rows->sum('engagement'),
+            'clicks' => (int) $rows->sum('clicks'),
+            'series' => $rows->map(fn ($row): array => [
+                'label' => (string) $row->channel,
+                'value' => (int) $row->reach,
+            ])->all(),
+        ];
     }
 
     /**

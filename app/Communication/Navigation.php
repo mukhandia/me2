@@ -2,6 +2,7 @@
 
 namespace App\Communication;
 
+use App\Comic\Access\ComicPermission;
 use App\Models\User;
 
 class Navigation
@@ -82,6 +83,15 @@ class Navigation
                 'href' => route('crisis.index'),
                 'icon' => 'shield-check',
                 'key' => 'crisis',
+            ];
+        }
+
+        if (config('ai.assistant_enabled') && $user->can(ComicPermission::AI_USE)) {
+            $items[] = [
+                'label' => __('AI assistant'),
+                'href' => route('communication.ai.index'),
+                'icon' => 'sparkles',
+                'key' => 'ai',
             ];
         }
 

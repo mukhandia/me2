@@ -59,13 +59,15 @@ Learning: `training.view`, `training.manage`, `training.access`, `courses.view`,
 
 Resources, mentorship, and geography: `resources.view`, `resources.manage`, `toolkit.view`, `toolkit.manage`, `mentorship.view`, `mentorship.manage`, `engagements.manage`, `hubs.view`, `hubs.manage`, `geography.view`, `geography.manage`
 
-Projects and content: `projects.view`, `projects.manage`, `projects.participate`, `content.view`, `content.draft`, `content.manage`, `crisis.view`, `crisis.manage`
+Projects and content: `projects.view`, `projects.manage`, `projects.participate`, `content.view`, `content.draft`, `content.manage`, `ai.use`, `crisis.view`, `crisis.manage`
 
 Dashboards and reports: `dashboards.church`, `dashboards.comic`, `reports.view`, `reports.export`, `reports.church`, `reports.regional`, `reports.denominational`, `reports.programme`, `reports.national`
 
 Public: `public.view`, `registration.apply`
 
 The canonical list is `App\Comic\Access\ComicPermission`. The role matrix is `App\Comic\Access\ComicRole`.
+
+`ai.use` is assigned to Super Administrator, CoMiC Administrator, Church Administrator, and Communication Team Member. The CoMiC AI Assistant page also stays hidden until `AI_ASSISTANT_ENABLED` is true. AI output is saved as a draft and still follows the content workflow before it can be published.
 
 ## Scoping by church and region
 

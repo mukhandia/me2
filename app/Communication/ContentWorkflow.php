@@ -113,7 +113,12 @@ class ContentWorkflow
         }
 
         if ($to === ContentStatus::Published) {
+            $this->guardAiPublication($item);
             $item->published_at = now();
+        }
+
+        if ($from === ContentStatus::Approval && $to === ContentStatus::Scheduled) {
+            $item->human_approved_at = now();
         }
 
         if ($to === ContentStatus::Analytics && filled($notes)) {
@@ -125,6 +130,20 @@ class ContentWorkflow
         $item->save();
 
         $this->log($item, $user, $from, $to, $this->actionFor($from, $to), $notes);
+
+        return $item->refresh();
+    }
+
+    public function publishByScheduler(ContentItem $item): ContentItem
+    {
+        $this->guardAiPublication($item);
+
+        $from = $item->status;
+        $item->status = ContentStatus::Published;
+        $item->published_at = now();
+        $item->save();
+
+        $this->log($item, null, $from, ContentStatus::Published, self::ACTION_PUBLISHED, __('Published on the scheduled date.'));
 
         return $item->refresh();
     }
@@ -161,11 +180,20 @@ class ContentWorkflow
         return $item->refresh();
     }
 
-    private function log(ContentItem $item, User $user, ContentStatus $from, ContentStatus $to, string $action, ?string $notes): void
+    private function guardAiPublication(ContentItem $item): void
+    {
+        if ($item->ai_generated && $item->human_approved_at === null) {
+            throw ValidationException::withMessages([
+                'to_status' => __('AI-generated content must be reviewed and approved by a person before it can be published.'),
+            ]);
+        }
+    }
+
+    private function log(ContentItem $item, ?User $user, ContentStatus $from, ContentStatus $to, string $action, ?string $notes): void
     {
         ContentTransition::query()->create([
             'content_item_id' => $item->id,
-            'user_id' => $user->id,
+            'user_id' => $user?->id,
             'from_status' => $from,
             'to_status' => $to,
             'action' => $action,
