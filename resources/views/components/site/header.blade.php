@@ -42,6 +42,17 @@ $nav = [
         </a>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
+            <form action="{{ route('search') }}" method="GET" role="search" class="hidden items-center md:flex">
+                <label for="header-search" class="sr-only">{{ __('Search') }}</label>
+                <input
+                    id="header-search"
+                    name="q"
+                    type="search"
+                    value="{{ request('q') }}"
+                    placeholder="{{ __('Search') }}"
+                    class="h-9 w-36 rounded-full border border-border bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring lg:w-44"
+                >
+            </form>
             <nav class="hidden items-center gap-0.5 xl:flex" aria-label="{{ __('Primary') }}">
                 @foreach ($nav as $item)
                     @if (! empty($item['children']))
@@ -106,6 +117,17 @@ $nav = [
         aria-label="{{ __('Mobile') }}"
     >
         <x-site.container class="py-4">
+            <form action="{{ route('search') }}" method="GET" role="search" class="mb-4">
+                <label for="mobile-search" class="sr-only">{{ __('Search') }}</label>
+                <input
+                    id="mobile-search"
+                    name="q"
+                    type="search"
+                    value="{{ request('q') }}"
+                    placeholder="{{ __('Search CoMiC') }}"
+                    class="min-h-11 w-full rounded-full border border-border bg-background px-4 text-sm"
+                >
+            </form>
             <ul class="divide-y divide-border">
                 @foreach ($nav as $item)
                     <li class="py-1">
