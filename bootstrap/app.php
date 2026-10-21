@@ -39,6 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'payments/mpesa/callback',
             'payments/stripe/webhook',
+            'comic/payments/mpesa/callback',
+            'comic/payments/card/webhook',
+            'comic/payments/fake/webhook',
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));

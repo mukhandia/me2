@@ -221,6 +221,7 @@ Route::middleware(['auth.private', 'role:sponsor'])->group(function () {
 });
 
 require __DIR__.'/comic.php';
+require __DIR__.'/comic-payments.php';
 require __DIR__.'/learning.php';
 require __DIR__.'/notifications.php';
 require __DIR__.'/events.php';

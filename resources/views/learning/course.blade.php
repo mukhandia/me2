@@ -13,6 +13,9 @@
             {{ $course->delivery_mode->label() }}
             @if ($course->duration_hours) · {{ $course->duration_hours }} hours @endif
             · {{ $course->status->label() }}
+            @if ($course->is_paid)
+                · {{ __('Optional paid course') }}
+            @endif
         </p>
 
         @if ($course->description)

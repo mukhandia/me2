@@ -352,6 +352,10 @@ $interventionAreas = [
                 </a>
             @endforeach
         </div>
+        <p class="mt-6 max-w-3xl text-sm text-muted-foreground">
+            {{ __('The assessment, church registration, dashboard, and core resources stay free. ME2 consultancy is optional and never required.') }}
+            <a class="text-primary underline" href="{{ route('comic.services') }}">{{ __('View optional paid services') }}</a>
+        </p>
     </x-site.section>
 
     {{-- Implementation journey --}}

@@ -99,6 +99,8 @@ enum ComicRole: string implements ComicAccessRole
                 ComicPermission::REPORTS_DENOMINATIONAL,
                 ComicPermission::REPORTS_PROGRAMME,
                 ComicPermission::REPORTS_NATIONAL,
+                ComicPermission::PAYMENTS_MANAGE,
+                ComicPermission::PAYMENTS_REPORT,
             ],
             self::RegionalCoordinator => [
                 ComicPermission::CHURCHES_VIEW,
@@ -116,6 +118,7 @@ enum ComicRole: string implements ComicAccessRole
                 ComicPermission::REPORTS_EXPORT,
                 ComicPermission::REPORTS_CHURCH,
                 ComicPermission::REPORTS_REGIONAL,
+                ComicPermission::PAYMENTS_REPORT,
             ],
             self::ChurchAdministrator => [
                 ComicPermission::CHURCHES_VIEW,

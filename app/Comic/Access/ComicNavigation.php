@@ -101,6 +101,24 @@ class ComicNavigation
             ];
         }
 
+        if ($user->can(ComicPermission::PAYMENTS_MANAGE) || $user->can(ComicPermission::PAYMENTS_REPORT)) {
+            $items[] = [
+                'label' => __('Paid services'),
+                'icon' => 'file-text',
+                'href' => $user->can(ComicPermission::PAYMENTS_MANAGE)
+                    ? route('comic.payments.offerings.index')
+                    : route('comic.payments.revenue'),
+                'active' => $active === 'payments',
+            ];
+        }
+
+        $items[] = [
+            'label' => __('My purchases'),
+            'icon' => 'file-text',
+            'href' => route('comic.purchases.index'),
+            'active' => $active === 'purchases',
+        ];
+
         if ($user->can(ComicPermission::ROLES_ASSIGN)) {
             $items[] = [
                 'label' => 'Roles',

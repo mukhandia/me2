@@ -51,6 +51,14 @@
             </div>
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
+                    <label for="price_amount" class="text-sm font-medium">{{ __('Paid course price') }}</label>
+                    <input id="price_amount" name="price_amount" type="number" min="0" value="{{ old('price_amount', $course->price_amount ?? 0) }}" class="{{ $input }}">
+                    <label class="mt-3 flex items-center gap-2 text-sm">
+                        <input type="checkbox" name="is_paid" value="1" @checked(old('is_paid', $course->is_paid ?? false))>
+                        {{ __('This is an optional paid course. Leave the price at 0 until it is confirmed.') }}
+                    </label>
+                </div>
+                <div>
                     <label for="duration_hours" class="text-sm font-medium">Duration (hours)</label>
                     <input id="duration_hours" name="duration_hours" type="number" min="1" max="500" value="{{ old('duration_hours', $course->duration_hours) }}" class="{{ $input }}">
                 </div>

@@ -124,6 +124,10 @@ final class ComicPermission
 
     public const REPORTS_NATIONAL = 'reports.national';
 
+    public const PAYMENTS_MANAGE = 'payments.manage';
+
+    public const PAYMENTS_REPORT = 'payments.report';
+
     public const PUBLIC_VIEW = 'public.view';
 
     public const REGISTRATION_APPLY = 'registration.apply';

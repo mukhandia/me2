@@ -264,6 +264,13 @@ class ComicSettingsController extends Controller
                 'detail' => __('Programme stages are configured in their own module.'),
             ],
             [
+                'label' => __('Paid services'),
+                'href' => $this->firstRoute([
+                    'comic.payments.offerings.index',
+                ]),
+                'detail' => __('Prices, orders, and offline payments are configured with the paid services catalogue.'),
+            ],
+            [
                 'label' => __('Notification templates'),
                 'href' => $this->firstRoute([
                     'comic.notification-templates.index',

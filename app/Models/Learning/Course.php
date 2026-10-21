@@ -43,6 +43,9 @@ use Illuminate\Support\Str;
     'church_id',
     'hub_id',
     'framework_level',
+    'is_paid',
+    'price_amount',
+    'price_currency',
     'published_at',
     'archived_at',
     'created_by',
@@ -65,6 +68,7 @@ class Course extends Model
             'require_quiz_pass' => 'boolean',
             'require_assignments' => 'boolean',
             'require_attendance' => 'boolean',
+            'is_paid' => 'boolean',
             'published_at' => 'datetime',
             'archived_at' => 'datetime',
         ];

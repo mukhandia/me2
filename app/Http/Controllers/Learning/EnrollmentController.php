@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Learning;
 
+use App\Comic\Payments\PaidCourseGate;
 use App\Enums\Learning\CourseStatus;
 use App\Enums\Learning\EnrollmentStatus;
 use App\Http\Controllers\Controller;
@@ -37,6 +38,12 @@ class EnrollmentController extends Controller
 
         abort_unless(LearningAccess::canParticipate($user), 404);
         abort_unless($course->status === CourseStatus::Published, 404);
+
+        $locked = app(PaidCourseGate::class)->redirectIfLocked($user, $course);
+
+        if ($locked) {
+            return $locked;
+        }
 
         $enrollment = Enrollment::query()->firstOrCreate(
             [

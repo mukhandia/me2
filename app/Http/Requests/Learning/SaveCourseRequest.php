@@ -42,6 +42,9 @@ class SaveCourseRequest extends FormRequest
             'attendance_required_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
             'church_id' => ['nullable', 'integer', 'exists:churches,id'],
             'hub_id' => ['nullable', 'integer', 'exists:hubs,id'],
+            'is_paid' => ['nullable', 'boolean'],
+            'price_amount' => ['nullable', 'integer', 'min:0'],
+            'price_currency' => ['nullable', 'string', 'size:3'],
         ];
     }
 }

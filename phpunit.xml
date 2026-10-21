@@ -35,6 +35,8 @@
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="PAYMENT_DRIVER" value="fake"/>
         <env name="PAYMENT_FAKE_AUTO_COMPLETE" value="true"/>
+        <env name="COMIC_PAYMENT_FAKE" value="true"/>
+        <env name="COMIC_PAYMENT_FAKE_SECRET" value="testing"/>
         <env name="MPESA_ENABLED" value="false"/>
         <env name="AI_DRIVER" value="fake"/>
         <env name="AI_ASSISTANT_ENABLED" value="true"/>
