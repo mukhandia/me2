@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\UpdateChurchProfileRequest;
 use App\Models\Church;
+use App\Support\Comic\ComicNavigation;
 use App\Support\RecordsAuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -86,16 +87,9 @@ class ChurchPortalController extends Controller
     /**
      * @return list<array{label: string, items: list<array{label: string, icon: string, href: string, active?: bool}>}>
      */
+    /** Delegates to the canonical unified Church Dashboard navigation. */
     public static function navGroups(string $active): array
     {
-        return [
-            [
-                'label' => 'CoMiC',
-                'items' => [
-                    ['label' => 'Home', 'icon' => 'layout-dashboard', 'href' => route('portal.church'), 'active' => $active === 'home'],
-                    ['label' => 'CoMiC Profile', 'icon' => 'building-2', 'href' => route('portal.church.profile'), 'active' => $active === 'profile'],
-                ],
-            ],
-        ];
+        return ComicNavigation::church($active);
     }
 }

@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\ApplyComicPreferences;
 use App\Http\Middleware\EnsureAuthenticatedOrNotFound;
 use App\Http\Middleware\EnsureTwoFactorSatisfied;
 use App\Http\Middleware\EnsureUserHasRole;
@@ -33,7 +32,6 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
-            ApplyComicPreferences::class,
             EnsureTwoFactorSatisfied::class,
         ]);
 

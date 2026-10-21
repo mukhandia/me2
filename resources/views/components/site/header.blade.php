@@ -36,7 +36,7 @@ $nav = [
                 alt="ME2 Foundation logo"
                 width="220"
                 height="56"
-                data-essential="true"
+
                 class="h-12 w-auto max-w-none object-contain object-left sm:h-14"
             >
         </a>

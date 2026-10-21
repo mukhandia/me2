@@ -35,6 +35,4 @@ return [
         'processing_version' => env('DATA_PROCESSING_VERSION', '2026-10-21'),
     ],
 
-    'locales' => ['en', 'sw'],
-
 ];

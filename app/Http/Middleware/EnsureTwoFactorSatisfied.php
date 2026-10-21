@@ -29,7 +29,6 @@ class EnsureTwoFactorSatisfied
             'account.two-factor.*',
             'two-factor.*',
             'logout',
-            'preferences.*',
             'legal.*',
         )) {
             return $next($request);

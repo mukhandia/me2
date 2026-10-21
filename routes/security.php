@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Security\DataSubjectRequestController;
 use App\Http\Controllers\Security\LegalDocumentController;
-use App\Http\Controllers\Security\PreferenceController;
 use App\Http\Controllers\Security\TwoFactorController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,9 +12,6 @@ Route::get('/data-retention', fn () => app(LegalDocumentController::class)->show
 Route::get('/legal/{slug}', [LegalDocumentController::class, 'show'])
     ->where('slug', 'privacy-policy|data-retention')
     ->name('legal.show');
-
-Route::post('/preferences/locale', [PreferenceController::class, 'locale'])->name('preferences.locale');
-Route::post('/preferences/low-data', [PreferenceController::class, 'lowData'])->name('preferences.low-data');
 
 Route::get('/two-factor-challenge', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
 Route::post('/two-factor-challenge', [TwoFactorController::class, 'verify'])

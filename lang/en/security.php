@@ -1,7 +1,5 @@
 <?php
 
-// Pending native-speaker review. Kiswahili in lang/sw/security.php is a first draft.
-
 return [
     'privacy_policy' => 'Privacy Policy',
     'data_retention' => 'Data Retention Policy',
@@ -57,16 +55,6 @@ return [
     'deletion_completed' => 'The account was anonymised.',
     'request_rejected' => 'The request was rejected.',
     'open_queue' => 'Open the request queue',
-    'language' => 'Language',
-    'language_saved' => 'Language updated.',
-    'low_data' => 'Low data',
-    'low_data_on' => 'Low data on',
-    'low_data_off' => 'Low data off',
-    'low_data_enabled' => 'Low-data mode is on. Non-essential images and video are hidden.',
-    'low_data_disabled' => 'Low-data mode is off.',
-    'image_hidden' => 'Image hidden in low-data mode',
-    'video_hidden' => 'Video is hidden in low-data mode.',
-    'open_video' => 'Open the video',
     'too_many_attempts' => 'Too many login attempts. Please try again in :seconds seconds.',
     'save' => 'Save',
     'security_link' => 'Security',

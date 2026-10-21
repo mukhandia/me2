@@ -30,8 +30,6 @@ class DataSubjectExporter
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role?->value,
-                'locale' => $user->locale,
-                'low_data_mode' => (bool) $user->low_data_mode,
                 'created_at' => $user->created_at?->toIso8601String(),
             ],
             'sponsor' => $user->sponsorProfile?->only(['organization', 'phone', 'country', 'preferred_contact']),

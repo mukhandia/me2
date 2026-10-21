@@ -139,7 +139,14 @@ test('church users can view their CoMiC profile', function () {
         ->assertOk()
         ->assertSee('Grace Chapel Nairobi', false)
         ->assertSee('View CoMiC Profile', false)
-        ->assertSee('CoMiC Profile', false);
+        ->assertSee('CoMiC Profile', false)
+        ->assertSee('Church Dashboard', false)
+        ->assertSee(route('portal.church.assessments.index', absolute: false), false)
+        ->assertSee(route('portal.church.passport', absolute: false), false);
+
+    $this->actingAs($user)
+        ->get(route('portal.church.dashboard'))
+        ->assertRedirect(route('portal.church'));
 
     $this->actingAs($user)
         ->get(route('portal.church.profile'))

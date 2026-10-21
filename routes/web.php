@@ -138,6 +138,8 @@ Route::middleware(['auth.private', 'role:youth_participant'])->prefix('portal/yo
 
 Route::middleware(['auth.private', 'role:church'])->prefix('portal/church')->group(function () {
     Route::get('/', [ChurchPortalController::class, 'home'])->name('portal.church');
+    // Canonical Church Dashboard hub alias (same landing page as portal.church).
+    Route::get('/dashboard', fn () => redirect()->route('portal.church'))->name('portal.church.dashboard');
     Route::get('/profile', [ChurchPortalController::class, 'profile'])->name('portal.church.profile');
     Route::get('/profile/edit', [ChurchPortalController::class, 'edit'])->name('portal.church.profile.edit');
     Route::put('/profile', [ChurchPortalController::class, 'update'])->name('portal.church.profile.update');

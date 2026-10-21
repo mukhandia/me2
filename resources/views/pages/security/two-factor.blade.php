@@ -40,7 +40,7 @@
             @elseif ($secret)
                 <div class="mt-6 space-y-4">
                     @if ($qrDataUri)
-                        <img src="{{ $qrDataUri }}" alt="{{ __('security.two_factor_scan') }}" class="h-44 w-44" data-essential="true">
+                        <img src="{{ $qrDataUri }}" alt="{{ __('security.two_factor_scan') }}" class="h-44 w-44">
                     @endif
                     <p class="text-sm text-muted-foreground">{{ __('security.two_factor_manual') }}</p>
                     <p class="break-all font-mono text-sm">{{ $secret }}</p>

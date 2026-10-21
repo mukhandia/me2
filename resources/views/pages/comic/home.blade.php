@@ -76,7 +76,7 @@ $interventionAreas = [
             width="1920"
             height="1280"
             fetchpriority="high"
-            data-heavy
+
             class="absolute inset-0 size-full object-cover object-center opacity-45"
         >
         <div class="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/70 to-ink/90" aria-hidden="true"></div>
