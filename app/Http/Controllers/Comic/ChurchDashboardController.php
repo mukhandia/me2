@@ -7,6 +7,7 @@ use App\Comic\Access\ComicScope;
 use App\Comic\Dashboards\ChurchDashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Church;
+use App\Support\Comic\ComicNavigation as ChurchPortalNavigation;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -27,7 +28,11 @@ class ChurchDashboardController extends Controller
 
         return view('comic.dashboards.church', [
             'user' => $user,
-            'groups' => ComicNavigation::groups($user, 'church-dashboard'),
+            'groups' => ChurchPortalNavigation::preferChurch(
+                $user,
+                'metrics',
+                fn (): array => ComicNavigation::groups($user, 'church-dashboard'),
+            ),
             'churches' => $churches,
             'selected' => $selected,
             'widgets' => $selected ? $dashboard->widgets($selected) : [],

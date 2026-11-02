@@ -4,6 +4,7 @@ namespace App\Communication;
 
 use App\Comic\Access\ComicPermission;
 use App\Models\User;
+use App\Support\Comic\ComicNavigation;
 
 class Navigation
 {
@@ -12,7 +13,7 @@ class Navigation
      */
     public static function groups(User $user, string $active): array
     {
-        return [[
+        return ComicNavigation::preferChurch($user, $active, fn (): array => [[
             'label' => __('Communication'),
             'items' => collect(self::items($user))
                 ->map(fn (array $item): array => [
@@ -22,7 +23,7 @@ class Navigation
                     'active' => $item['key'] === $active,
                 ])
                 ->all(),
-        ]];
+        ]]);
     }
 
     /**

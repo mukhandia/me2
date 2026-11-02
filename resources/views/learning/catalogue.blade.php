@@ -1,4 +1,4 @@
-<x-layouts.site
+<x-layouts.learning
     :title="__('CoMiC Learning Centre | ME2 Foundation')"
     :description="__('Courses in church communication, media, and digital ministry from the CoMiC Learning Centre.')"
 >
@@ -35,8 +35,8 @@
                         <p class="mt-3 text-muted-foreground">{{ $course->summary }}</p>
                         <p class="mt-4 text-sm text-muted-foreground">
                             {{ $course->delivery_mode->label() }}
-                            @if ($course->duration_hours) Â· {{ $course->duration_hours }} {{ __('hours') }} @endif
-                            Â· {{ $course->enrollments_count }} {{ __('registered') }}
+                            @if ($course->duration_hours) · {{ $course->duration_hours }} {{ __('hours') }} @endif
+                            · {{ $course->enrollments_count }} {{ __('registered') }}
                         </p>
                         @if ($course->category?->assessment_category_key)
                             <p class="mt-2 text-sm">{{ __('Assessment link') }}: {{ $course->category->assessment_category_key }}</p>
@@ -46,4 +46,4 @@
             </div>
         @endif
     </x-site.section>
-</x-layouts.site>
+</x-layouts.learning>

@@ -1,8 +1,8 @@
-<x-layouts.site :title="__('Attendance | ').($course->title)" :description="__('Mark attendance for ').($course->title).'.'">
+<x-layouts.learning :title="__('Attendance | ').($course->title)" :description="__('Mark attendance for ').($course->title).'.'">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
-        <h1 class="text-3xl font-semibold">{{ __('Attendance Â·') }} {{ $course->title }}</h1>
+        <h1 class="text-3xl font-semibold">{{ __('Attendance ·') }} {{ $course->title }}</h1>
 
         <form method="POST" action="{{ route('learning.attendance.store', $course) }}" class="mt-8 grid max-w-xl gap-3">
             @csrf
@@ -44,4 +44,4 @@
             </x-site.panel>
         @endforeach
     </x-site.section>
-</x-layouts.site>
+</x-layouts.learning>

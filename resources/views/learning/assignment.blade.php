@@ -1,4 +1,4 @@
-<x-layouts.site :title="($assignment->title).__(' | CoMiC Learning Centre')" :description="__('Assignment for :title.', ['title' => $enrollment->course->title])">
+<x-layouts.learning :title="($assignment->title).__(' | CoMiC Learning Centre')" :description="__('Assignment for :title.', ['title' => $enrollment->course->title])">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
@@ -10,7 +10,7 @@
         <p class="mt-2 text-sm text-muted-foreground">{{ __('Passing score') }} {{ $assignment->passingScore() }} of {{ $assignment->max_score }}.</p>
 
         @if ($submission)
-            <p class="mt-4 text-sm">{{ __('Status:') }} {{ $submission->status->label() }} @if ($submission->score !== null) {{ __('Â· Score') }} {{ $submission->score }} @endif</p>
+            <p class="mt-4 text-sm">{{ __('Status:') }} {{ $submission->status->label() }} @if ($submission->score !== null) {{ __('· Score') }} {{ $submission->score }} @endif</p>
         @endif
 
         <form method="POST" action="{{ route('learning.assignments.store', [$enrollment, $assignment]) }}" class="mt-8 max-w-3xl">
@@ -22,4 +22,4 @@
             </div>
         </form>
     </x-site.section>
-</x-layouts.site>
+</x-layouts.learning>

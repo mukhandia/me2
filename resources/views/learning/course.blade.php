@@ -1,4 +1,4 @@
-<x-layouts.site
+<x-layouts.learning
     :title="($course->title).__(' | CoMiC Learning Centre')"
     description="{{ $course->summary ?? __('CoMiC Learning Centre course') }}"
 >
@@ -11,10 +11,10 @@
         <p class="mt-4 max-w-3xl text-lg text-muted-foreground">{{ $course->summary }}</p>
         <p class="mt-4 text-sm text-muted-foreground">
             {{ $course->delivery_mode->label() }}
-            @if ($course->duration_hours) Â· {{ $course->duration_hours }} hours @endif
-            Â· {{ $course->status->label() }}
+            @if ($course->duration_hours) · {{ $course->duration_hours }} hours @endif
+            · {{ $course->status->label() }}
             @if ($course->is_paid)
-                Â· {{ __('Optional paid course') }}
+                · {{ __('Optional paid course') }}
             @endif
         </p>
 
@@ -30,10 +30,10 @@
                 <ul class="mt-4 space-y-2 text-sm">
                     @forelse ($course->lessons as $lesson)
                         <li>
-                            {{ $lesson->title }} Â· {{ $lesson->type->label() }}
-                            @if ($lesson->is_required) Â· {{ __('Required') }} @endif
+                            {{ $lesson->title }} · {{ $lesson->type->label() }}
+                            @if ($lesson->is_required) · {{ __('Required') }} @endif
                             @if ($lesson->type === \App\Enums\Learning\LessonType::Video && blank($lesson->video_url))
-                                Â· {{ __('Video placeholder') }}
+                                · {{ __('Video placeholder') }}
                             @endif
                         </li>
                     @empty
@@ -68,4 +68,4 @@
             @endif
         </div>
     </x-site.section>
-</x-layouts.site>
+</x-layouts.learning>

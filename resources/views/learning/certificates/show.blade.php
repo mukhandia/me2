@@ -1,4 +1,4 @@
-<x-layouts.site :title="__('Certificate ').($certificate->certificate_number)" :description="__('Digital certificate from the CoMiC Learning Centre.')">
+<x-layouts.learning active="certification" :title="__('Certificate ').($certificate->certificate_number)" :description="__('Digital certificate from the CoMiC Learning Centre.')">
     <x-site.section>
         @include('learning.partials.subnav')
         <article class="mx-auto max-w-4xl rounded-3xl border border-border bg-card px-8 py-12 text-center shadow-soft sm:px-16">
@@ -22,4 +22,4 @@
             </p>
         </article>
     </x-site.section>
-</x-layouts.site>
+</x-layouts.learning>

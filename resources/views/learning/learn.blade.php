@@ -1,9 +1,9 @@
-<x-layouts.site title="{{ $enrollment->course->title }} | {{ __('Learning') }}" :description="__('Online lesson for :course.', ['course' => $enrollment->course->title])">
+<x-layouts.learning title="{{ $enrollment->course->title }} | {{ __('Learning') }}" :description="__('Online lesson for :course.', ['course' => $enrollment->course->title])">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
 
-        <p class="text-sm text-muted-foreground">{{ $enrollment->status->label() }} Â· {{ $enrollment->progress_percent }}{{ __('% complete') }}</p>
+        <p class="text-sm text-muted-foreground">{{ $enrollment->status->label() }} · {{ $enrollment->progress_percent }}{{ __('% complete') }}</p>
         <h1 class="mt-2 text-3xl font-semibold">{{ $enrollment->course->title }}</h1>
 
         @if ($enrollment->certificate)
@@ -20,7 +20,7 @@
                                 {{ $item->title }}
                             </a>
                             @if (in_array($item->id, $completedLessonIds, true))
-                                <span class="text-muted-foreground">{{ __('Â· Done') }}</span>
+                                <span class="text-muted-foreground">{{ __('· Done') }}</span>
                             @endif
                         </li>
                     @endforeach
@@ -86,4 +86,4 @@
             </x-site.panel>
         </div>
     </x-site.section>
-</x-layouts.site>
+</x-layouts.learning>

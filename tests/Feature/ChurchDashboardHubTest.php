@@ -82,6 +82,77 @@ test('church navigation exposes programme modules for church accounts', function
         ->toContain(route('hubs.index'));
 });
 
+test('church users keep Church Dashboard nav on shared programme modules', function () {
+    $user = User::factory()->church()->create([
+        'name' => 'Nav Chapel Contact',
+        'email' => 'nav.chapel@example.com',
+    ]);
+
+    Church::factory()->create([
+        'user_id' => $user->id,
+        'name' => 'Nav Chapel',
+        'email' => 'nav.chapel@example.com',
+        'contact_person' => 'Nav Chapel Contact',
+    ]);
+
+    $this->withoutVite();
+
+    $churchNavMarkers = [
+        'Church Dashboard',
+        __('Assessment'),
+        __('Resource Library'),
+        route('portal.church', absolute: false),
+        route('portal.church.assessments.index', absolute: false),
+    ];
+
+    foreach ([
+        route('resources.index'),
+        route('toolkit.index'),
+        route('mentorship.index'),
+        route('hubs.index'),
+        route('learning.catalogue'),
+    ] as $url) {
+        $response = $this->actingAs($user)->get($url)->assertOk();
+
+        foreach ($churchNavMarkers as $marker) {
+            $response->assertSee($marker, false);
+        }
+
+        $response->assertDontSee('CoMiC structure', false);
+    }
+});
+
+test('church learners keep Church Dashboard nav on certificates', function () {
+    $user = User::factory()->church()->create();
+
+    ComicRoleAssignment::factory()->role(ComicRole::Participant)->create([
+        'user_id' => $user->id,
+    ]);
+
+    $this->withoutVite();
+
+    $this->actingAs($user->fresh())
+        ->get(route('learning.certificates.index'))
+        ->assertOk()
+        ->assertSee('Church Dashboard', false)
+        ->assertSee(__('Assessment'), false)
+        ->assertSee(__('Certification'), false)
+        ->assertDontSee('CoMiC structure', false);
+});
+
+test('non-church admins still see standalone structure navigation on resources', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->withoutVite();
+
+    $this->actingAs($admin)
+        ->get(route('resources.index'))
+        ->assertOk()
+        ->assertSee('CoMiC structure', false)
+        ->assertSee('Resource library', false)
+        ->assertDontSee('Church Dashboard', false);
+});
+
 test('church administrator also gets communication modules and full metrics in the hub', function () {
     $administrator = User::factory()->church()->create([
         'name' => 'Admin Chapel Contact',

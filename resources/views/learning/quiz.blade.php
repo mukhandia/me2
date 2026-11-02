@@ -1,4 +1,4 @@
-<x-layouts.site :title="($quiz->title).__(' | CoMiC Learning Centre')" :description="__('Quiz for :title.', ['title' => $enrollment->course->title])">
+<x-layouts.learning :title="($quiz->title).__(' | CoMiC Learning Centre')" :description="__('Quiz for :title.', ['title' => $enrollment->course->title])">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
@@ -30,4 +30,4 @@
             </div>
         </form>
     </x-site.section>
-</x-layouts.site>
+</x-layouts.learning>

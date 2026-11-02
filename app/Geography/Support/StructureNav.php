@@ -4,6 +4,7 @@ namespace App\Geography\Support;
 
 use App\Geography\Authorization\StructureAccess;
 use App\Models\User;
+use App\Support\Comic\ComicNavigation;
 
 class StructureNav
 {
@@ -11,6 +12,16 @@ class StructureNav
      * @return list<array{label: string, items: list<array{label: string, href: string, icon: string, active: bool}>}>
      */
     public static function groups(User $user, string $active): array
+    {
+        return ComicNavigation::preferChurch($user, $active, fn (): array => self::structureGroups($user, $active));
+    }
+
+    /**
+     * Standalone CoMiC structure nav for non-church audiences (admin, staff, etc.).
+     *
+     * @return list<array{label: string, items: list<array{label: string, href: string, icon: string, active: bool}>}>
+     */
+    private static function structureGroups(User $user, string $active): array
     {
         $items = [
             [
