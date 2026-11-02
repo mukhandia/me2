@@ -34,6 +34,12 @@
     </section>
 
     @if ($church)
+        <div class="grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+            @foreach ($kpis as $kpi)
+                <x-dashboard.kpi-card :label="$kpi['label']" :value="$kpi['value']" :delta="$kpi['detail']" :icon="$kpi['icon']" />
+            @endforeach
+        </div>
+
         <div class="grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
             <x-dashboard.kpi-card :label="__('Membership (approx.)')" :value="number_format($church->membership_approx ?? 0)" :delta="__('Registered congregation size')" icon="users" />
             <x-dashboard.kpi-card :label="__('Congregations')" :value="(string) ($church->congregations_count ?? 0)" :delta="__('Sites / campuses')" icon="building-2" />
@@ -75,16 +81,8 @@
         <x-dashboard.card :title="__('Church Dashboard')">
             <p class="text-sm text-muted-foreground">{{ __('Everything for your church in one place.') }}</p>
             <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ([
-                    ['label' => __('CoMiC Profile'), 'href' => route('portal.church.profile')],
-                    ['label' => __('Assessment'), 'href' => route('portal.church.assessments.index')],
-                    ['label' => __('Intervention plan'), 'href' => route('portal.church.interventions.index')],
-                    ['label' => __('Journey'), 'href' => route('portal.church.journey')],
-                    ['label' => __('Infrastructure'), 'href' => route('portal.church.infrastructure')],
-                    ['label' => __('Team'), 'href' => route('portal.church.team.index')],
-                    ['label' => __('Technology readiness'), 'href' => route('portal.church.technology')],
-                    ['label' => __('Communication Passport'), 'href' => route('portal.church.passport')],
-                ] as $section)
+                @foreach ($hubLinks as $section)
+                    @continue($section['key'] === 'home')
                     <a href="{{ $section['href'] }}" class="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-medium transition-colors hover:border-accent hover:text-accent">{{ $section['label'] }}</a>
                 @endforeach
             </div>
