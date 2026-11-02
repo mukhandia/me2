@@ -1,4 +1,4 @@
-<x-layouts.site :title="__('Manage courses | CoMiC Learning Centre')" :description="__('Create, edit, and archive CoMiC Learning Centre courses.')">
+<x-layouts.learning :title="__('Manage courses | CoMiC Learning Centre')" :description="__('Create, edit, and archive CoMiC Learning Centre courses.')">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
@@ -24,11 +24,11 @@
                             <td class="py-3 pr-4">{{ $course->status->label() }}</td>
                             <td class="py-3 pr-4">{{ $course->enrollments_count }}</td>
                             <td class="py-3 pr-4">{{ $course->completed_enrollments_count }}</td>
-                            <td class="py-3">{{ $course->category?->assessment_category_key ?? 'â€”' }}</td>
+                            <td class="py-3">{{ $course->category?->assessment_category_key ?? '—' }}</td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
     </x-site.section>
-</x-layouts.site>
+</x-layouts.learning>

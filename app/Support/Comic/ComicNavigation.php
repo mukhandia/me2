@@ -41,6 +41,23 @@ class ComicNavigation
     }
 
     /**
+     * Keep church-role users inside the Church Dashboard shell when they open
+     * shared programme modules (resources, learning, communication, etc.).
+     * Non-church audiences keep their module-specific navigation.
+     *
+     * @param  callable(): list<array{label: string, items: list<array{label: string, href: string, icon: string, active: bool}>}>  $fallback
+     * @return list<array{label: string, items: list<array{label: string, href: string, icon: string, active: bool}>}>
+     */
+    public static function preferChurch(User $user, string $active, callable $fallback): array
+    {
+        if ($user->isChurch()) {
+            return self::church($active, $user);
+        }
+
+        return $fallback();
+    }
+
+    /**
      * Hub cards on `portal.church` — core CoMiC sections plus accessible modules.
      *
      * @return list<array{label: string, href: string, key: string}>

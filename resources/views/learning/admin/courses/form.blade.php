@@ -3,7 +3,7 @@
     $input = 'mt-2 min-h-12 w-full rounded-xl border border-border bg-surface px-4';
 @endphp
 
-<x-layouts.site :title="($editing ? __('Edit course') : __('New course')).__(' | CoMiC Learning Centre')" :description="__('Course editor for the CoMiC Learning Centre.')">
+<x-layouts.learning :title="($editing ? __('Edit course') : __('New course')).__(' | CoMiC Learning Centre')" :description="__('Course editor for the CoMiC Learning Centre.')">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
@@ -160,7 +160,7 @@
                     <h2 class="text-xl font-semibold">{{ __('Lessons') }}</h2>
                     <ul class="mt-3 space-y-2 text-sm">
                         @foreach ($course->lessons as $lesson)
-                            <li>{{ $lesson->title }} Â· {{ $lesson->type->label() }}</li>
+                            <li>{{ $lesson->title }} · {{ $lesson->type->label() }}</li>
                         @endforeach
                     </ul>
                     <form method="POST" action="{{ route('learning.admin.lessons.store', $course) }}" enctype="multipart/form-data" class="mt-4 grid gap-3">
@@ -185,7 +185,7 @@
                     <h2 class="text-xl font-semibold">{{ __('Quizzes') }}</h2>
                     @foreach ($course->quizzes as $quiz)
                         <div class="mt-4 rounded-2xl border border-border p-4">
-                            <p class="font-medium">{{ $quiz->title }} {{ __('Â· pass') }} {{ $quiz->pass_score }}%</p>
+                            <p class="font-medium">{{ $quiz->title }} {{ __('· pass') }} {{ $quiz->pass_score }}%</p>
                             <ul class="mt-2 list-disc pl-5 text-sm">
                                 @foreach ($quiz->questions as $question)
                                     <li>{{ $question->prompt }}</li>
@@ -214,7 +214,7 @@
                     <h2 class="text-xl font-semibold">{{ __('Assignments') }}</h2>
                     <ul class="mt-3 space-y-2 text-sm">
                         @foreach ($course->assignments as $assignment)
-                            <li>{{ $assignment->title }} {{ __('Â· max') }} {{ $assignment->max_score }}</li>
+                            <li>{{ $assignment->title }} {{ __('· max') }} {{ $assignment->max_score }}</li>
                         @endforeach
                     </ul>
                     <form method="POST" action="{{ route('learning.admin.assignments.store', $course) }}" class="mt-4 grid gap-3">
@@ -233,7 +233,7 @@
                             <form method="POST" action="{{ route('learning.submissions.grade', $submission) }}" class="mt-3 flex flex-wrap items-end gap-3 text-sm">
                                 @csrf
                                 <div>
-                                    <p>{{ $submission->enrollment->user->name }} Â· {{ $submission->assignment->title }}</p>
+                                    <p>{{ $submission->enrollment->user->name }} · {{ $submission->assignment->title }}</p>
                                     <p class="text-muted-foreground">{{ \Illuminate\Support\Str::limit($submission->body, 120) }}</p>
                                 </div>
                                 <input name="score" type="number" min="0" max="{{ $submission->assignment->max_score }}" value="{{ $submission->score }}" required class="{{ $input }} w-28" aria-label="{{ __('Score') }}">
@@ -260,4 +260,4 @@
             </div>
         @endif
     </x-site.section>
-</x-layouts.site>
+</x-layouts.learning>

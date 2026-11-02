@@ -1,4 +1,4 @@
-<x-layouts.site
+<x-layouts.learning
     :title="__('Verify a certificate | CoMiC Learning Centre')"
     :description="__('Confirm a CoMiC Learning Centre certificate by number, verification code, or QR code.')"
 >
@@ -37,4 +37,4 @@
             </div>
         @endif
     </x-site.section>
-</x-layouts.site>
+</x-layouts.learning>

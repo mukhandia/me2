@@ -1,6 +1,6 @@
 @php($input = 'mt-2 min-h-12 w-full rounded-xl border border-border bg-surface px-4')
 
-<x-layouts.site :title="__('Trainers | CoMiC Learning Centre')" :description="__('Trainer management for the CoMiC Learning Centre.')">
+<x-layouts.learning :title="__('Trainers | CoMiC Learning Centre')" :description="__('Trainer management for the CoMiC Learning Centre.')">
     <x-site.section>
         @include('learning.partials.subnav')
         @include('learning.partials.alerts')
@@ -51,4 +51,4 @@
             @endforeach
         </div>
     </x-site.section>
-</x-layouts.site>
+</x-layouts.learning>
