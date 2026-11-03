@@ -7,8 +7,15 @@
 >
     <x-ui.page-header
         :title="__('CoMiC administrator dashboard')"
-        :description="__('Churches, assessment completion, regional performance, and programme impact inside your scope.')"
-    />
+        :description="__('Oversight view: monitor assessment progress across churches, plus interventions, training, and programme impact in your scope. Churches complete assessments; you review the results here.')"
+    >
+        <div class="flex flex-wrap gap-2 pt-3">
+            <x-ui.button :href="route('comic.churches.index')" variant="outline">{{ __('Churches') }}</x-ui.button>
+            <x-ui.button :href="route('portal.admin.comic.assessments.index')" variant="outline">{{ __('Church assessments') }}</x-ui.button>
+            <x-ui.button :href="route('comic.reports.index')" variant="outline">{{ __('Reports') }}</x-ui.button>
+            <x-ui.button :href="route('portal.admin.comic.interventions.index')" variant="outline">{{ __('Interventions') }}</x-ui.button>
+        </div>
+    </x-ui.page-header>
 
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         @foreach ($widgets as $widget)

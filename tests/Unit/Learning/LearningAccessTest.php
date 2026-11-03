@@ -21,11 +21,14 @@ test('course management follows the platform permissions', function () {
         'user_id' => $trainer->id,
     ]);
 
+    $churchAccount = User::factory()->church()->create();
+
     expect(LearningAccess::canManage($admin))->toBeTrue()
         ->and(LearningAccess::canTrain($admin))->toBeTrue()
         ->and(LearningAccess::canManage($trainer))->toBeTrue()
         ->and(LearningAccess::canManage($sponsor))->toBeFalse()
         ->and(LearningAccess::canParticipate($sponsor))->toBeFalse()
+        ->and(LearningAccess::canParticipate($churchAccount))->toBeTrue()
         ->and(LearningAccess::canParticipate(null))->toBeFalse();
 });
 

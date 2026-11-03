@@ -34,7 +34,7 @@ class ComicAssessmentAdminController extends Controller
 
         return view('pages.portal.comic.admin-assessments', [
             'user' => $user,
-            'groups' => ComicNavigation::admin(),
+            'groups' => ComicNavigation::admin('comic-assessments'),
             'assessments' => $assessments->paginate(20),
         ]);
     }
@@ -45,7 +45,7 @@ class ComicAssessmentAdminController extends Controller
 
         return $this->reportView(
             $assessment,
-            ComicNavigation::admin(),
+            ComicNavigation::admin('comic-assessments'),
             $this->access->manageAssessment($this->authenticatedUser(), $assessment),
             'portal.admin.comic.assessments.shares.store',
             'portal.admin.comic.assessments.shares.destroy',

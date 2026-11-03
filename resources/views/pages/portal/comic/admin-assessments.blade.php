@@ -5,8 +5,8 @@
     :user-name="$user->name"
     :groups="$groups"
 >
-    <x-ui.page-header :title="__('Church assessments')" :description="__('Scores are stored for each completed assessment so dashboards can read them without rebuilding the report.')">
-        <x-ui.button :href="route('portal.admin.comic.framework')" variant="outline">{{ __('Framework settings') }}</x-ui.button>
+    <x-ui.page-header :title="__('Church assessments')" :description="__('Monitor assessment progress across churches. Open completed reports here — churches take the assessment from their own dashboard.')">
+        <x-ui.button :href="route('portal.admin.comic.framework')" variant="outline">{{ __('Assessment settings') }}</x-ui.button>
     </x-ui.page-header>
 
     <x-ui.card :title="__('Assessments')">

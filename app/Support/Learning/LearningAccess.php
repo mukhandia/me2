@@ -2,6 +2,7 @@
 
 namespace App\Support\Learning;
 
+use App\Comic\Access\ComicPermission;
 use App\Models\Learning\Course;
 use App\Models\User;
 
@@ -52,6 +53,14 @@ class LearningAccess
             return false;
         }
 
-        return self::canTrain($user) || $user->can(LearningCentre::TRAINING_ACCESS);
+        // Church portal accounts use the Learning Centre from the Church Dashboard
+        // (Training / Certification). They may not hold a CoMiC participant role yet.
+        if ($user->isChurch()) {
+            return true;
+        }
+
+        return self::canTrain($user)
+            || $user->can(LearningCentre::TRAINING_ACCESS)
+            || $user->can(ComicPermission::CERTIFICATIONS_VIEW);
     }
 }
