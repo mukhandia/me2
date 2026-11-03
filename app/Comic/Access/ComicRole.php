@@ -33,7 +33,7 @@ enum ComicRole: string implements ComicAccessRole
     {
         return match ($this) {
             self::SuperAdministrator => __('Full platform access.'),
-            self::ComicAdministrator => __('Manages CoMiC programmes, churches, assessments, resources, and reports.'),
+            self::ComicAdministrator => __('Oversees CoMiC programmes, churches, assessments, resources, and reports.'),
             self::RegionalCoordinator => __('Manages churches and activities within the assigned region.'),
             self::ChurchAdministrator => __('Manages the church CoMiC profile, communication projects, and content.'),
             self::CommunicationTeamMember => __('Drafts church content and uses assigned training, resources, and projects.'),
@@ -129,6 +129,8 @@ enum ComicRole: string implements ComicAccessRole
                 ComicPermission::INTERVENTIONS_VIEW,
                 ComicPermission::JOURNEY_VIEW,
                 ComicPermission::TRAINING_VIEW,
+                ComicPermission::TRAINING_ACCESS,
+                ComicPermission::CERTIFICATIONS_VIEW,
                 ComicPermission::RESOURCES_VIEW,
                 ComicPermission::PROJECTS_VIEW,
                 ComicPermission::PROJECTS_MANAGE,

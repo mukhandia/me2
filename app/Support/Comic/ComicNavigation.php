@@ -6,7 +6,7 @@ use App\Comic\Access\ComicPermission;
 use App\Communication\Access as CommunicationAccess;
 use App\Communication\Permissions as CommunicationPermissions;
 use App\Models\User;
-use App\Support\Admin\AdminTables;
+use App\Support\Learning\LearningAccess;
 
 class ComicNavigation
 {
@@ -263,11 +263,111 @@ class ComicNavigation
     }
 
     /**
+     * Navigation for CoMiC programme administration pages under portal/admin/comic-*.
+     * Oversight first (monitor churches, assessments, reports, programmes); management
+     * tools (training courses, assessment framework settings) sit under Tools.
+     * Intentionally separate from ME2 Foundation AdminTables (portal.admin), which
+     * 404 for CoMiC administrators who are not UserRole::Admin.
+     *
      * @return list<array{label: string, items: list<array{label: string, icon: string, href: string, active?: bool}>}>
      */
-    public static function admin(string $active = 'comic-assessment'): array
+    public static function admin(string $active = 'home'): array
     {
-        return AdminTables::navGroups($active);
+        $oversight = [
+            [
+                'label' => __('Home'),
+                'icon' => 'layout-dashboard',
+                'href' => route('comic.admin.dashboard'),
+                'key' => 'home',
+            ],
+            [
+                'label' => __('Churches'),
+                'icon' => 'building-2',
+                'href' => route('comic.churches.index'),
+                'key' => 'churches',
+            ],
+            [
+                'label' => __('Assessments'),
+                'icon' => 'clipboard-list',
+                'href' => route('portal.admin.comic.assessments.index'),
+                'key' => 'comic-assessments',
+            ],
+            [
+                'label' => __('Reports'),
+                'icon' => 'file-text',
+                'href' => route('comic.reports.index'),
+                'key' => 'reports',
+            ],
+            [
+                'label' => __('Programme'),
+                'icon' => 'clipboard-list',
+                'href' => route('portal.admin.comic.programme.index'),
+                'key' => 'comic-programme',
+            ],
+            [
+                'label' => __('Journey'),
+                'icon' => 'compass',
+                'href' => route('portal.admin.comic.journey.index'),
+                'key' => 'comic-journey',
+            ],
+            [
+                'label' => __('Interventions'),
+                'icon' => 'clipboard-list',
+                'href' => route('portal.admin.comic.interventions.index'),
+                'key' => 'comic-interventions',
+            ],
+        ];
+
+        $tools = [
+            [
+                'label' => __('Training'),
+                'icon' => 'book-open',
+                'href' => route('learning.admin.courses.index'),
+                'key' => 'training',
+            ],
+            [
+                'label' => __('Assessment settings'),
+                'icon' => 'settings',
+                'href' => route('portal.admin.comic.framework'),
+                'key' => 'comic-assessment',
+            ],
+            [
+                'label' => __('Workspace'),
+                'icon' => 'layout-dashboard',
+                'href' => route('comic.workspace'),
+                'key' => 'workspace',
+            ],
+        ];
+
+        // Hide Training when the signed-in user cannot open course management.
+        $user = auth()->user();
+        if ($user instanceof User && ! LearningAccess::canManage($user)) {
+            $tools = array_values(array_filter(
+                $tools,
+                fn (array $item): bool => $item['key'] !== 'training',
+            ));
+        }
+
+        $markActive = function (array $items) use ($active): array {
+            return array_map(fn (array $item): array => [
+                'label' => $item['label'],
+                'icon' => $item['icon'],
+                'href' => $item['href'],
+                'active' => $item['key'] === $active
+                    || ($active === 'dashboard' && $item['key'] === 'home'),
+            ], $items);
+        };
+
+        return [
+            [
+                'label' => __('Oversight'),
+                'items' => $markActive($oversight),
+            ],
+            [
+                'label' => __('Tools'),
+                'items' => $markActive($tools),
+            ],
+        ];
     }
 
     /**

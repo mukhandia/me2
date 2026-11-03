@@ -30,7 +30,7 @@ class ComicFrameworkController extends Controller
 
         return view('pages.portal.comic.framework', [
             'user' => $this->authenticatedUser(),
-            'groups' => ComicNavigation::admin(),
+            'groups' => ComicNavigation::admin('comic-assessment'),
             'levels' => ComicLevel::query()->withCount('categories')->orderBy('sort_order')->orderBy('id')->get(),
             'scale' => ComicScaleOption::query()->orderBy('sort_order')->orderBy('value')->get(),
             'thresholds' => ComicThreshold::query()->orderBy('id')->get(),
@@ -114,7 +114,7 @@ class ComicFrameworkController extends Controller
 
         return view('pages.portal.comic.level', [
             'user' => $this->authenticatedUser(),
-            'groups' => ComicNavigation::admin(),
+            'groups' => ComicNavigation::admin('comic-assessment'),
             'level' => $level,
         ]);
     }

@@ -33,7 +33,7 @@ class ComicRecommendationRuleController extends Controller
 
         return view('pages.portal.comic.rules', [
             'user' => $this->authenticatedUser(),
-            'groups' => ComicNavigation::admin(),
+            'groups' => ComicNavigation::admin('comic-assessment'),
             'rules' => $rules,
             'kinds' => ComicRecommendationKind::cases(),
             'levels' => ComicLevel::query()->orderBy('sort_order')->get(),
@@ -56,7 +56,7 @@ class ComicRecommendationRuleController extends Controller
 
         return view('pages.portal.comic.rule-edit', [
             'user' => $this->authenticatedUser(),
-            'groups' => ComicNavigation::admin(),
+            'groups' => ComicNavigation::admin('comic-assessment'),
             'rule' => $rule,
             'kinds' => ComicRecommendationKind::cases(),
             'levels' => ComicLevel::query()->orderBy('sort_order')->get(),

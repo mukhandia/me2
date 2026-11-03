@@ -63,12 +63,16 @@ class ChurchPortalController extends Controller
         return $kpis;
     }
 
-    public function profile(): View
+    public function profile(): View|RedirectResponse
     {
         $user = $this->authenticatedUser();
         $church = $user->churchProfile;
 
-        abort_unless($church, 404);
+        if ($church === null) {
+            return redirect()
+                ->route('portal.church')
+                ->with('status', __('Complete your church registration to open the CoMiC Profile.'));
+        }
 
         return view('pages.portal.church-profile', [
             'user' => $user,
@@ -79,12 +83,16 @@ class ChurchPortalController extends Controller
         ]);
     }
 
-    public function edit(): View
+    public function edit(): View|RedirectResponse
     {
         $user = $this->authenticatedUser();
         $church = $user->churchProfile;
 
-        abort_unless($church, 404);
+        if ($church === null) {
+            return redirect()
+                ->route('portal.church')
+                ->with('status', __('Complete your church registration to open the CoMiC Profile.'));
+        }
 
         return view('pages.portal.church-profile-edit', [
             'user' => $user,
@@ -100,7 +108,11 @@ class ChurchPortalController extends Controller
         $user = $this->authenticatedUser();
         $church = $user->churchProfile;
 
-        abort_unless($church, 404);
+        if ($church === null) {
+            return redirect()
+                ->route('portal.church')
+                ->with('status', __('Complete your church registration to open the CoMiC Profile.'));
+        }
 
         $attributes = $request->churchAttributes();
 
