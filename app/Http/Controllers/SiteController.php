@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Child;
+use App\Models\Learning\Course;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class SiteController extends Controller
@@ -55,7 +57,13 @@ class SiteController extends Controller
 
     public function comicHome(): View
     {
-        return view('pages.comic.home');
+        $foundationCourses = Schema::hasTable('learning_courses')
+            ? Course::query()->published()->forFrameworkLevel('foundation')->orderBy('title')->get()
+            : collect();
+
+        return view('pages.comic.home', [
+            'foundationCourses' => $foundationCourses,
+        ]);
     }
 
     public function sponsorship(): View

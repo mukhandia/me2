@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Comic\Access\Concerns\HasComicAccess;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Passwords\CanResetPassword;
@@ -13,13 +14,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'email', 'password', 'role', 'must_set_password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements CanResetPasswordContract
 {
     /** @use HasFactory<UserFactory> */
-    use CanResetPassword, HasFactory, Notifiable;
+    use CanResetPassword, HasApiTokens, HasComicAccess, HasFactory, Notifiable;
 
     /**
      * @return array<string, string>
@@ -31,6 +33,9 @@ class User extends Authenticatable implements CanResetPasswordContract
             'password' => 'hashed',
             'role' => UserRole::class,
             'must_set_password' => 'boolean',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
@@ -85,16 +90,6 @@ class User extends Authenticatable implements CanResetPasswordContract
     public function hasRole(UserRole ...$roles): bool
     {
         return in_array($this->role, $roles, true);
-    }
-
-    public function allows(string $permission): bool
-    {
-        return $this->role?->allows($permission) ?? false;
-    }
-
-    public function homeRouteName(): string
-    {
-        return $this->role?->homeRouteName() ?? 'home';
     }
 
     public function sponsorships(): HasMany
@@ -155,5 +150,15 @@ class User extends Authenticatable implements CanResetPasswordContract
     public function uploadedDocuments(): HasMany
     {
         return $this->hasMany(Document::class, 'uploaded_by');
+    }
+
+    public function dataSubjectRequests(): HasMany
+    {
+        return $this->hasMany(DataSubjectRequest::class);
+    }
+
+    public function hasConfirmedTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && filled($this->two_factor_secret);
     }
 }

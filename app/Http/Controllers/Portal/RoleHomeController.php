@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Communication\Navigation;
 use App\Http\Controllers\Controller;
+use App\Support\Comic\ComicNavigation;
 use Illuminate\View\View;
 
 class RoleHomeController extends Controller
@@ -54,24 +56,6 @@ class RoleHomeController extends Controller
                 : 'Your entrepreneurship programme profile will appear here once enrolled.',
             'groups' => $this->navGroups('home', 'Youth', [
                 ['label' => 'Home', 'href' => route('portal.youth'), 'icon' => 'layout-dashboard', 'key' => 'home'],
-            ]),
-        ]);
-    }
-
-    public function church(): View
-    {
-        $user = $this->authenticatedUser();
-        $church = $user->churchProfile;
-
-        return view('pages.portal.role-home', [
-            'user' => $user,
-            'roleLabel' => $user->role->portalLabel(),
-            'headline' => 'Church partner home',
-            'summary' => $church
-                ? "{$church->name}: communication resources and partnership updates will live here."
-                : 'Church partnership tools will appear here.',
-            'groups' => $this->navGroups('home', 'Church', [
-                ['label' => 'Home', 'href' => route('portal.church'), 'icon' => 'layout-dashboard', 'key' => 'home'],
             ]),
         ]);
     }

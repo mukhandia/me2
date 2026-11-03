@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterSponsorRequest;
 use App\Http\Requests\Auth\SetPasswordRequest;
+use App\Security\ConsentRecorder;
 use App\Services\Auth\SponsorAccountService;
 use App\Support\RecordsAuditLog;
 use Illuminate\Http\RedirectResponse;
@@ -20,9 +21,14 @@ class SponsorRegistrationController extends Controller
         return view('pages.portal.register-sponsor');
     }
 
-    public function store(RegisterSponsorRequest $request, SponsorAccountService $accounts, RecordsAuditLog $auditLog): RedirectResponse
+    public function store(RegisterSponsorRequest $request, SponsorAccountService $accounts, RecordsAuditLog $auditLog, ConsentRecorder $consents): RedirectResponse
     {
-        $user = $accounts->register($request->validated());
+        $user = $accounts->register($request->safe()->except([
+            'privacy_consent',
+            'data_processing_consent',
+            'password_confirmation',
+        ]));
+        $consents->capture($user, $user);
         $auditLog->record($user, 'Registered sponsor account');
 
         Auth::login($user);

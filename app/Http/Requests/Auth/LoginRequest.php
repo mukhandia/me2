@@ -35,7 +35,7 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->throttleKey(), $this->decaySeconds());
 
             throw ValidationException::withMessages([
                 'email' => __('These credentials do not match our records.'),
@@ -50,7 +50,7 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), $this->maxAttempts())) {
             return;
         }
 
@@ -59,7 +59,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => __('Too many login attempts. Please try again in :seconds seconds.', [
+            'email' => __('security.too_many_attempts', [
                 'seconds' => $seconds,
             ]),
         ]);
@@ -68,5 +68,15 @@ class LoginRequest extends FormRequest
     public function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+    }
+
+    private function maxAttempts(): int
+    {
+        return max(1, (int) config('comic-security.login.max_attempts', 5));
+    }
+
+    private function decaySeconds(): int
+    {
+        return max(1, (int) config('comic-security.login.decay_seconds', 60));
     }
 }

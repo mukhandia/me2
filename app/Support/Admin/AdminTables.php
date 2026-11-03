@@ -145,6 +145,18 @@ final class AdminTables
                         'href' => route('portal.admin.reports'),
                         'active' => $active === 'reports',
                     ],
+                    [
+                        'label' => 'CoMiC assessment',
+                        'icon' => 'clipboard-list',
+                        'href' => route('portal.admin.comic.framework'),
+                        'active' => $active === 'comic-assessment',
+                    ],
+                    [
+                        'label' => 'CoMiC programme',
+                        'icon' => 'clipboard-list',
+                        'href' => route('portal.admin.comic.programme.index'),
+                        'active' => $active === 'comic-programme',
+                    ],
                 ],
             ],
         ];

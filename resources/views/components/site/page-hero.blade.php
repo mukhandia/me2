@@ -32,13 +32,17 @@
             @if ($image)
                 <div class="lg:col-span-5">
                     <div class="overflow-hidden rounded-2xl shadow-lift">
-                        <img
-                            src="{{ $image }}"
-                            alt="{{ $imageAlt }}"
-                            width="1600"
-                            height="1200"
-                            class="aspect-[4/3] w-full object-cover lg:aspect-[5/4]"
-                        >
+                            <img
+                                src="{{ $image }}"
+                                srcset="{{ $image }} 800w, {{ $image }} 1600w"
+                                sizes="(min-width: 1024px) 40vw, 100vw"
+                                alt="{{ $imageAlt }}"
+                                width="1600"
+                                height="1200"
+                                loading="lazy"
+                                decoding="async"
+                                class="aspect-[4/3] w-full object-cover lg:aspect-[5/4]"
+                            >
                     </div>
                 </div>
             @endif

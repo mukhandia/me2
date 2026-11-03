@@ -20,9 +20,19 @@ class PortalLoginController extends Controller
     public function store(LoginRequest $request, RecordsAuditLog $auditLog): RedirectResponse
     {
         $request->authenticate();
-        $request->session()->regenerate();
 
         $user = $this->authenticatedUser();
+
+        if ($user->hasConfirmedTwoFactor()) {
+            Auth::guard('web')->logout();
+            $request->session()->put('comic.two_factor.user_id', $user->id);
+            $request->session()->put('comic.two_factor.remember', $request->boolean('remember'));
+            $request->session()->regenerate();
+
+            return redirect()->route('two-factor.challenge');
+        }
+
+        $request->session()->regenerate();
         $auditLog->record($user, 'Signed in');
 
         return redirect()->intended(route($user->homeRouteName()));

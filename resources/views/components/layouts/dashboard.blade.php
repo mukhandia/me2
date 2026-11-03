@@ -41,6 +41,9 @@
                     <img
                         src="{{ asset('images/me2-logo.png') }}"
                         alt="ME2 Foundation logo"
+                        width="160"
+                        height="40"
+
                         class="h-10 w-auto max-w-[160px] rounded-lg bg-white object-contain px-2 py-1"
                     >
                     <span class="eyebrow block truncate text-sidebar-foreground/60">{{ $role }}</span>
@@ -79,6 +82,8 @@
             </nav>
 
             <div class="mt-auto shrink-0 space-y-3 border-t border-sidebar-border px-4 py-5 sm:px-5">
+                <a href="{{ route('account.security') }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-sidebar-border px-5 text-sm text-sidebar-foreground/80">{{ __('security.security_link') }}</a>
+                <a href="{{ route('account.privacy') }}" class="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-sidebar-border px-5 text-sm text-sidebar-foreground/80">{{ __('security.privacy_link') }}</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-sidebar-border px-5 text-sm text-sidebar-foreground/80 transition-colors hover:border-accent hover:text-accent">
@@ -117,6 +122,7 @@
                         </div>
                     </div>
                     <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+                        <x-notifications.bell />
                         <span class="flex min-w-0 items-center gap-2 sm:gap-3">
                             <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 font-display text-sm text-primary sm:size-11 sm:text-base">
                                 {{ mb_substr($userName, 0, 1) }}

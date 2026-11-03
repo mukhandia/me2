@@ -19,6 +19,19 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             PortalSeeder::class,
+            GeographySeeder::class,
+            ComicAccessSeeder::class,
+            ResourceLibrarySeeder::class,
+            ToolkitSeeder::class,
+            CommunicationTemplateSeeder::class,
+            CommunicationAccessSeeder::class,
+            CrisisCommunicationSeeder::class,
+            NotificationTemplateSeeder::class,
+            LearningCentreSeeder::class,
+            FoundationLearningSeeder::class,
+            AccelerationSeeder::class,
+            InfraGuidanceSeeder::class,
+            ComicPaymentSeeder::class,
         ]);
     }
 }

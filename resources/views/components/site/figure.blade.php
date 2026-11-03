@@ -4,6 +4,7 @@
     'ratio' => '4/3',
     'caption' => null,
     'priority' => false,
+    'essential' => false,
     'class' => '',
 ])
 
@@ -19,14 +20,16 @@ $ratios = [
 
 <figure {{ $attributes->merge(['class' => $class]) }}>
     <div class="overflow-hidden rounded-2xl bg-surface shadow-lift">
-        <img
-            src="{{ $src }}"
-            alt="{{ $alt }}"
-            width="1600"
-            height="1200"
-            @if (! $priority) loading="lazy" @endif
-            class="{{ $ratios[$ratio] ?? $ratios['4/3'] }} w-full object-cover transition-transform duration-[1200ms] ease-out hover:scale-[1.03]"
-        >
+            <img
+                src="{{ $src }}"
+                srcset="{{ $src }} 800w, {{ $src }} 1600w"
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                alt="{{ $alt }}"
+                width="1600"
+                height="1200"
+                @if (! $priority) loading="lazy" decoding="async" @else fetchpriority="high" @endif
+                class="{{ $ratios[$ratio] ?? $ratios['4/3'] }} w-full object-cover transition-transform duration-[1200ms] ease-out hover:scale-[1.03]"
+            >
     </div>
     @if ($caption)
         <figcaption class="mt-4 text-sm text-muted-foreground">{{ $caption }}</figcaption>

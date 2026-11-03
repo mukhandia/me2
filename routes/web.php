@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Auth\ChurchRegistrationController;
 use App\Http\Controllers\Auth\PortalLoginController;
 use App\Http\Controllers\Auth\SponsorRegistrationController;
+use App\Http\Controllers\Comic\AssessmentIntroController;
 use App\Http\Controllers\Payments\PaymentWebhookController;
 use App\Http\Controllers\Portal\Admin\AdminAjaxResourceController;
 use App\Http\Controllers\Portal\Admin\AdminOptionsController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\Portal\AdminReportController;
 use App\Http\Controllers\Portal\AdminVolunteerController;
 use App\Http\Controllers\Portal\BeneficiaryPortalController;
 use App\Http\Controllers\Portal\ChildPhotoDownloadController;
+use App\Http\Controllers\Portal\ChurchPortalController;
 use App\Http\Controllers\Portal\DocumentDownloadController;
 use App\Http\Controllers\Portal\DonorDashboardController;
 use App\Http\Controllers\Portal\Intake\IntakeController;
@@ -32,15 +35,18 @@ use App\Http\Controllers\Site\ContactMessageController;
 use App\Http\Controllers\Site\DonationCheckoutController;
 use App\Http\Controllers\Site\NewsletterSubscriptionController;
 use App\Http\Controllers\SiteController;
+use App\Search\Http\SearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
+Route::get('/search', SearchController::class)->name('search');
 Route::get('/who-we-are', [SiteController::class, 'whoWeAre'])->name('who-we-are');
 Route::get('/pillars', [SiteController::class, 'pillarsIndex'])->name('pillars.index');
 Route::get('/pillars/education', [SiteController::class, 'pillarsEducation'])->name('pillars.education');
 Route::get('/pillars/entrepreneurship', [SiteController::class, 'pillarsEntrepreneurship'])->name('pillars.entrepreneurship');
 Route::get('/pillars/church-communication', [SiteController::class, 'pillarsChurchCommunication'])->name('pillars.church-communication');
 Route::get('/comic', [SiteController::class, 'comicHome'])->name('comic.home');
+Route::get('/comic/assess', [AssessmentIntroController::class, 'show'])->name('comic.assess');
 Route::get('/sponsorship', [SiteController::class, 'sponsorship'])->name('sponsorship');
 Route::get('/sponsorship/children', [BeneficiaryProfileController::class, 'index'])->name('sponsorship.children');
 Route::get('/sponsorship/children/{slug}', [BeneficiaryProfileController::class, 'show'])->name('sponsorship.children.show');
@@ -74,6 +80,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/signin', [PortalLoginController::class, 'store'])->name('login.store');
     Route::get('/register/sponsor', [SponsorRegistrationController::class, 'create'])->name('register.sponsor');
     Route::post('/register/sponsor', [SponsorRegistrationController::class, 'store'])->name('register.sponsor.store');
+    Route::get('/register/church', [ChurchRegistrationController::class, 'create'])->name('register.church');
+    Route::post('/register/church', [ChurchRegistrationController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('register.church.store');
     Route::get('/password/set/{token}', [SponsorRegistrationController::class, 'showSetPassword'])->name('password.set');
     Route::post('/password/set', [SponsorRegistrationController::class, 'storeSetPassword'])->name('password.set.store');
 });
@@ -127,7 +137,12 @@ Route::middleware(['auth.private', 'role:youth_participant'])->prefix('portal/yo
 });
 
 Route::middleware(['auth.private', 'role:church'])->prefix('portal/church')->group(function () {
-    Route::get('/', [RoleHomeController::class, 'church'])->name('portal.church');
+    Route::get('/', [ChurchPortalController::class, 'home'])->name('portal.church');
+    // Canonical Church Dashboard hub alias (same landing page as portal.church).
+    Route::get('/dashboard', fn () => redirect()->route('portal.church'))->name('portal.church.dashboard');
+    Route::get('/profile', [ChurchPortalController::class, 'profile'])->name('portal.church.profile');
+    Route::get('/profile/edit', [ChurchPortalController::class, 'edit'])->name('portal.church.profile.edit');
+    Route::put('/profile', [ChurchPortalController::class, 'update'])->name('portal.church.profile.update');
 });
 
 Route::middleware(['auth.private', 'role:partner_organization'])->prefix('portal/partner')->group(function () {
@@ -208,3 +223,11 @@ Route::middleware(['auth.private', 'role:sponsor'])->group(function () {
     Route::get('/portal/sponsor/evaluations/{termlyEvaluation}', [EducationSupportController::class, 'showEvaluation'])
         ->name('portal.sponsor.evaluations.show');
 });
+
+require __DIR__.'/comic.php';
+require __DIR__.'/comic-payments.php';
+require __DIR__.'/learning.php';
+require __DIR__.'/notifications.php';
+require __DIR__.'/events.php';
+require __DIR__.'/feedback.php';
+require __DIR__.'/security.php';
