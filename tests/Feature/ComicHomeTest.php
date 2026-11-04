@@ -1,6 +1,6 @@
 <?php
 
-test('comic home includes required CoMiC sections and primary actions', function () {
+test('comic home includes required CoMiC sections and supporting actions', function () {
     $this->get(route('comic.home'))
         ->assertOk()
         ->assertSee('CoMiC', false)
@@ -20,16 +20,11 @@ test('comic home includes required CoMiC sections and primary actions', function
         ->assertSee('Key Intervention Areas', false)
         ->assertSee('Expected Outcomes', false)
         ->assertSee('CoMiC equips churches to move from to a structured fragmented communication, clear, and credible Gospel witness.', false)
-        ->assertSee('Assess Your Church', false)
-        ->assertSee(route('comic.assess', absolute: false), false)
-        ->assertSee('Register Your Church', false)
-        ->assertSee(route('register.church', absolute: false), false)
-        ->assertSee('Join a Training', false)
-        ->assertSee(route('learning.catalogue', absolute: false), false)
-        ->assertSee('Access Resources', false)
-        ->assertSee(route('resources.index', absolute: false), false)
-        ->assertSee('Partner with CoMiC', false)
-        ->assertSee(route('comic.partner', absolute: false), false)
+        ->assertDontSee('Assess Your Church', false)
+        ->assertDontSee('Register Your Church', false)
+        ->assertDontSee('Join a Training', false)
+        ->assertDontSee('Access Resources', false)
+        ->assertDontSee('Partner with CoMiC', false)
         ->assertSee('Request Support', false)
         ->assertSee(route('mentorship.index', absolute: false), false)
         ->assertSee('Become a Mentor', false)

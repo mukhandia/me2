@@ -1,7 +1,5 @@
 @php
-$primaryActions = \App\Comic\Content\ComicCallsToAction::primary();
 $supportingActions = \App\Comic\Content\ComicCallsToAction::supporting();
-$allActions = \App\Comic\Content\ComicCallsToAction::all();
 
 $coreProblems = [
     ['icon' => 'message-square', 'text' => __('Fragmented and inconsistent messaging')],
@@ -91,16 +89,6 @@ $interventionAreas = [
                 <p class="rise mx-auto mt-8 max-w-2xl text-[1.125rem] font-medium leading-[1.7] text-ink-foreground">
                     {{ \App\Comic\Content\ComicCopy::text('hero_identity') }}
                 </p>
-                <div class="rise mt-10 flex flex-wrap justify-center gap-3">
-                    @foreach ($primaryActions as $action)
-                        <x-site.action-link
-                            :href="$action['href']"
-                            :variant="$loop->first ? 'accent' : 'ghostOnInk'"
-                        >
-                            {{ $action['label'] }}
-                        </x-site.action-link>
-                    @endforeach
-                </div>
             </div>
         </x-site.container>
     </section>
@@ -194,11 +182,11 @@ $interventionAreas = [
 
                     <ul class="mt-7 grid gap-3 sm:grid-cols-2" role="list">
                         @foreach ([
-                            __('theological grounding'),
-                            __('literacy development'),
-                            __('systems building'),
-                            __('leadership capacity'),
-                            __('responsible integration of emerging technologies'),
+                            __('Theological Grounding'),
+                            __('Literacy Development'),
+                            __('Systems Building'),
+                            __('Leadership Capacity'),
+                            __('Responsible Integration of Emerging Technologies'),
                         ] as $pillar)
                             <li class="rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 px-4 py-3 text-[0.9rem] font-medium leading-snug text-primary-foreground">
                                 {{ $pillar }}
@@ -326,7 +314,7 @@ $interventionAreas = [
         <div class="max-w-3xl">
             <x-site.heading as="h2" size="md">{{ __('Support and the CoMiC network') }}</x-site.heading>
         </div>
-        <div class="mt-8 grid gap-4 sm:grid-cols-3">
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($supportingActions as $action)
                 <a
                     href="{{ $action['href'] }}"
@@ -353,6 +341,9 @@ $interventionAreas = [
     <x-site.section id="implementation-journey" size="tight">
         <div class="max-w-3xl">
             <x-site.heading as="h2" size="md">{{ __('Implementation Approach') }}</x-site.heading>
+            <p class="mt-4 text-[1.0625rem] leading-[1.85] text-muted-foreground">
+                {{ __('An eight-phase journey that moves churches from diagnosis to durable communication capacity.') }}
+            </p>
         </div>
         <div class="mt-8">
             <x-comic.practice-cycle />
@@ -390,7 +381,7 @@ $interventionAreas = [
         </div>
     </x-site.section>
 
-    {{-- Call to action + primary buttons --}}
+    {{-- Call to action --}}
     <x-site.section id="call-to-action" tone="ink" size="tight" class="!text-ink-foreground">
         <div class="mx-auto max-w-3xl text-center">
             <x-site.heading as="h2" size="lg" class="text-ink-foreground">
@@ -399,25 +390,6 @@ $interventionAreas = [
             <p class="mx-auto mt-4 max-w-2xl text-[1.0625rem] leading-[1.85] text-ink-foreground">
                 {{ \App\Comic\Content\ComicCopy::text('hero_identity') }}
             </p>
-        </div>
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach ($allActions as $action)
-                <a
-                    href="{{ $action['href'] }}"
-                    class="group flex h-full flex-col items-start rounded-2xl border border-ink-foreground/15 bg-ink-foreground/5 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:bg-ink-foreground/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                    <span class="grid size-11 place-items-center rounded-xl bg-accent text-accent-foreground">
-                        <x-icon :name="$action['icon']" class="size-5" />
-                    </span>
-                    <span class="mt-4 font-display text-xl leading-snug text-ink-foreground">
-                        {{ $action['label'] }}
-                    </span>
-                    <span class="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-medium text-accent">
-                        {{ __('Continue') }}
-                        <x-icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-1" />
-                    </span>
-                </a>
-            @endforeach
         </div>
     </x-site.section>
 </x-layouts.site>

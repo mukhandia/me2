@@ -29,6 +29,7 @@ class ComicCallsToAction
             self::action('Request Support', route('mentorship.index'), 'heart-handshake'),
             self::action('Become a Mentor', route('mentorship.index').'#mentor', 'users'),
             self::action('Join the CoMiC Network', route('comic.join'), 'compass'),
+            self::action('Internships', route('comic.internships.create'), 'briefcase'),
         ];
     }
 
