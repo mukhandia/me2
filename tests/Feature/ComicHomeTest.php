@@ -9,6 +9,8 @@ test('comic home includes required CoMiC sections and supporting actions', funct
         ->assertSee('Vision', false)
         ->assertSee('A Church in Kenya that communicates the Gospel and its ministry with clarity, credibility, and contemporary relevance across all platforms and generations.', false)
         ->assertSee('Mission', false)
+        ->assertSee('Accreditation &amp; partners', false)
+        ->assertSee('YouVersion', false)
         ->assertSee('Core Problem Statement', false)
         ->assertSee('CoMiC Framework: Pillars as Development Levels', false)
         ->assertSee('LEVEL 1: FOUNDATION – Theology &amp; Literacy', false)
@@ -20,7 +22,8 @@ test('comic home includes required CoMiC sections and supporting actions', funct
         ->assertSee('Key Intervention Areas', false)
         ->assertSee('Expected Outcomes', false)
         ->assertSee('CoMiC equips churches to move from to a structured fragmented communication, clear, and credible Gospel witness.', false)
-        ->assertDontSee('Assess Your Church', false)
+        ->assertSee('Assess Your Church', false)
+        ->assertSee(route('comic.assess', absolute: false), false)
         ->assertDontSee('Register Your Church', false)
         ->assertDontSee('Join a Training', false)
         ->assertDontSee('Access Resources', false)
@@ -29,5 +32,24 @@ test('comic home includes required CoMiC sections and supporting actions', funct
         ->assertSee(route('mentorship.index', absolute: false), false)
         ->assertSee('Become a Mentor', false)
         ->assertSee('Join the CoMiC Network', false)
-        ->assertSee(route('comic.join', absolute: false), false);
+        ->assertSee(route('comic.join', absolute: false), false)
+        ->assertSee('Signing in unlocks the full questionnaire, scoring, and downloadable report.', false);
+});
+
+test('comic theology and literacy explainer pages are linked from home and resolve', function () {
+    $theologyUrl = route('comic.theology', absolute: false);
+    $literacyUrl = route('comic.literacy', absolute: false);
+
+    $this->get(route('comic.home'))
+        ->assertOk()
+        ->assertSee($theologyUrl, false)
+        ->assertSee($literacyUrl, false);
+
+    $this->get(route('comic.theology'))
+        ->assertOk()
+        ->assertSee('Theology', false);
+
+    $this->get(route('comic.literacy'))
+        ->assertOk()
+        ->assertSee('Literacy', false);
 });

@@ -2,6 +2,8 @@
     'title' => 'ME2 Foundation',
     'description' => 'ME2 Foundation: a faith-inspired development foundation transforming communities and empowering futures.',
     'robots' => null,
+    /** When true, first paint matches a navy/ink hero under the header (avoids a light flash before JS). */
+    'navyHero' => false,
 ])
 
 <!DOCTYPE html>
@@ -25,7 +27,7 @@
 </head>
 <body>
     <div class="flex min-h-dvh flex-col bg-background">
-        <x-site.header />
+        <x-site.header :navy-hero="$navyHero" />
         <main id="main" class="flex-1">
             {{ $slot }}
         </main>

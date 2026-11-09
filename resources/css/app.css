@@ -9,7 +9,7 @@
 
 /*
  * ME2 Foundation design system: brand-true deep editorial.
- * Primary #0B5ED7 · Secondary #00A86B · Accent #FFC857
+ * Primary #0B5ED7 · Secondary (Teal) · Accent (Mustard)
  * Ink navy #0A1F44 · Paper milky white #F8F7F5
  * Type: Instrument Serif (display) / Work Sans (body)
  */
@@ -70,11 +70,13 @@
     --primary-foreground: oklch(1 0 0);
     --ink: oklch(0.244 0.078 264);
     --ink-foreground: oklch(0.975 0.003 95);
-    --secondary: oklch(0.617 0.147 158.9);
+    /* Teal — cyan-leaning pillar secondary (not emerald/green) */
+    --secondary: oklch(0.602 0.128 197);
     --secondary-foreground: oklch(1 0 0);
     --muted: oklch(0.955 0.004 95);
     --muted-foreground: oklch(0.487 0.02 264);
-    --accent: oklch(0.845 0.135 84.6);
+    /* Mustard — warm yellow pillar accent */
+    --accent: oklch(0.808 0.144 89);
     --accent-foreground: oklch(0.244 0.078 264);
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(1 0 0);
@@ -84,12 +86,12 @@
     --surface: oklch(0.962 0.004 95);
     --sidebar: oklch(0.244 0.078 264);
     --sidebar-foreground: oklch(0.975 0.003 95);
-    --sidebar-primary: oklch(0.845 0.135 84.6);
+    --sidebar-primary: oklch(0.808 0.144 89);
     --sidebar-primary-foreground: oklch(0.244 0.078 264);
     --sidebar-accent: oklch(0.31 0.085 264);
     --sidebar-accent-foreground: oklch(0.975 0.003 95);
     --sidebar-border: oklch(0.34 0.07 264);
-    --sidebar-ring: oklch(0.845 0.135 84.6);
+    --sidebar-ring: oklch(0.808 0.144 89);
 }
 
 @layer base {
@@ -140,6 +142,17 @@
         background: var(--color-accent);
         color: var(--color-accent-foreground);
     }
+}
+
+/* Ink header: notification bell matches before/without group-data hydration */
+#site-header[data-header-surface='ink'] .site-header-bell-slot a {
+    border-color: color-mix(in oklab, var(--color-ink-foreground) 25%, transparent);
+    background-color: color-mix(in oklab, var(--color-ink-foreground) 5%, transparent);
+    color: var(--color-ink-foreground);
+}
+
+#site-header[data-header-surface='ink'] .site-header-bell-slot a:hover {
+    background-color: color-mix(in oklab, var(--color-ink-foreground) 15%, transparent);
 }
 
 @utility eyebrow {

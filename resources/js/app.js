@@ -88,19 +88,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const iconOpen = toggle?.querySelector('[data-icon-open]');
     const iconClose = toggle?.querySelector('[data-icon-close]');
 
-    const onScroll = () => {
-        if (!header) return;
-        if (window.scrollY > 8) {
-            header.classList.add('border-b', 'border-border', 'bg-background/92', 'backdrop-blur-xl');
-            header.classList.remove('bg-background');
-        } else {
-            header.classList.remove('border-b', 'border-border', 'bg-background/92', 'backdrop-blur-xl');
-            header.classList.add('bg-background');
-        }
-    };
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    // Site header stays navy on every page; do not flip to paper/white on scroll.
+    if (header) {
+        header.dataset.headerSurface = 'ink';
+        header.dataset.navyHero = '1';
+        header.classList.remove(
+            'border-transparent',
+            'border-border',
+            'bg-background',
+            'bg-background/92',
+            'text-foreground',
+            'backdrop-blur-xl',
+        );
+        header.classList.add('border-b', 'border-ink-foreground/10', 'bg-ink', 'text-ink-foreground');
+    }
 
     toggle?.addEventListener('click', () => {
         const open = menu?.classList.toggle('hidden') === false;

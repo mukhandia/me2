@@ -1,3 +1,8 @@
+@props([
+    /** Kept for layout callers; header chrome is always navy. */
+    'navyHero' => true,
+])
+
 @php
 $nav = [
     ['to' => route('who-we-are'), 'label' => __('Who We Are')],
@@ -15,12 +20,18 @@ $nav = [
     ['to' => route('news'), 'label' => __('News & Media')],
     ['to' => route('contact'), 'label' => __('Contact')],
 ];
+
+$navLinkBase = 'inline-flex min-h-9 rounded-full px-3.5 text-sm transition-colors';
+$navLinkIdle = 'text-ink-foreground/75 hover:text-accent';
+$navLinkCurrent = 'text-accent';
 @endphp
 
 <header
     id="site-header"
-    class="sticky top-0 z-50 bg-background transition-colors duration-300"
+    class="group/header sticky top-0 z-50 border-b border-ink-foreground/10 bg-ink text-ink-foreground"
     data-site-header
+    data-header-surface="ink"
+    data-navy-hero="1"
 >
     <a
         href="#main"
@@ -30,14 +41,19 @@ $nav = [
     </a>
 
     <x-site.container class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-2 sm:py-2.5">
-        <a href="{{ route('home') }}" class="flex shrink-0 items-center">
+        <a href="{{ route('home') }}" class="flex min-w-0 shrink-0 items-center">
+            {{--
+                Logo variants: `me2-logo.png` is the primary mark (transparent). It reads clearly on both paper and ink.
+                Client `me2-logo-on-navy.jpg` bakes in a navy rectangle — on `bg-ink` it often reads as a “double box”,
+                so the PNG is used for the ink hero state instead (see client-share note in task).
+            --}}
             <img
                 src="{{ asset('images/me2-logo.png') }}"
-                alt="ME2 Foundation logo"
+                alt="{{ __('ME2 Foundation logo') }}"
                 width="220"
                 height="56"
-
-                class="h-12 w-auto max-w-none object-contain object-left sm:h-14"
+                class="h-12 max-h-12 w-auto max-w-[min(100%,12rem)] object-contain object-left sm:h-14 sm:max-h-14"
+                decoding="async"
             >
         </a>
 
@@ -50,7 +66,7 @@ $nav = [
                     type="search"
                     value="{{ request('q') }}"
                     placeholder="{{ __('Search') }}"
-                    class="h-9 w-36 rounded-full border border-border bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring lg:w-44"
+                    class="h-9 w-36 rounded-full border border-ink-foreground/25 bg-ink-foreground/5 px-3 text-sm text-ink-foreground placeholder:text-ink-foreground/50 focus-visible:border-accent focus-visible:outline-none lg:w-44"
                 >
             </form>
             <nav class="hidden items-center gap-0.5 xl:flex" aria-label="{{ __('Primary') }}">
@@ -59,7 +75,7 @@ $nav = [
                         <div class="group relative">
                             <a
                                 href="{{ $item['to'] }}"
-                                class="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm text-muted-foreground transition-colors hover:text-primary {{ request()->url() === $item['to'] ? 'text-primary' : '' }}"
+                                class="{{ $navLinkBase }} items-center gap-1.5 {{ request()->url() === $item['to'] ? $navLinkCurrent : $navLinkIdle }}"
                             >
                                 {{ $item['label'] }}
                                 <x-icon name="chevron-down" class="size-3.5" />
@@ -82,7 +98,7 @@ $nav = [
                     @else
                         <a
                             href="{{ $item['to'] }}"
-                            class="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm text-muted-foreground transition-colors hover:text-primary {{ request()->url() === $item['to'] ? 'text-primary' : '' }}"
+                            class="{{ $navLinkBase }} items-center {{ request()->url() === $item['to'] ? $navLinkCurrent : $navLinkIdle }}"
                         >
                             {{ $item['label'] }}
                         </a>
@@ -90,7 +106,9 @@ $nav = [
                 @endforeach
             </nav>
 
-            <x-notifications.bell />
+            <div class="site-header-bell-slot">
+                <x-notifications.bell />
+            </div>
             <a
                 href="{{ route('give') }}"
                 class="hidden min-h-9 items-center rounded-full bg-accent px-5 text-sm font-medium text-accent-foreground shadow-soft transition-transform hover:-translate-y-0.5 sm:inline-flex"
@@ -103,7 +121,7 @@ $nav = [
                 data-mobile-menu-toggle
                 aria-label="{{ __('Open menu') }}"
                 aria-expanded="false"
-                class="grid size-10 place-items-center rounded-xl border border-border text-foreground xl:hidden"
+                class="grid size-10 place-items-center rounded-xl border border-ink-foreground/25 bg-transparent text-ink-foreground transition-colors hover:bg-ink-foreground/10 xl:hidden"
             >
                 <x-icon name="menu" class="size-5" data-icon-open />
                 <x-icon name="x" class="size-5 hidden" data-icon-close />

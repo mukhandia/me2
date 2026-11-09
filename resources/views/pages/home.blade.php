@@ -63,8 +63,9 @@ $participation = [
 <x-layouts.site
     title="ME2 Foundation: Transforming Communities. Empowering Futures."
     description="ME2 Foundation is a faith-inspired development foundation working through education, entrepreneurship, and church communication to build a legacy of hope, opportunity and service."
+    :navy-hero="true"
 >
-    <section class="relative isolate overflow-hidden bg-ink" aria-label="Our pillars of transformation">
+    <section class="relative isolate overflow-hidden bg-ink" data-site-hero-ink aria-label="Our pillars of transformation">
         <img
             src="{{ asset('images/hero.jpg') }}"
             alt="Schoolchildren walking together outside their school in the morning light"

@@ -46,6 +46,8 @@ Route::get('/pillars/education', [SiteController::class, 'pillarsEducation'])->n
 Route::get('/pillars/entrepreneurship', [SiteController::class, 'pillarsEntrepreneurship'])->name('pillars.entrepreneurship');
 Route::get('/pillars/church-communication', [SiteController::class, 'pillarsChurchCommunication'])->name('pillars.church-communication');
 Route::get('/comic', [SiteController::class, 'comicHome'])->name('comic.home');
+Route::get('/comic/theology', [SiteController::class, 'comicTheology'])->name('comic.theology');
+Route::get('/comic/literacy', [SiteController::class, 'comicLiteracy'])->name('comic.literacy');
 Route::get('/comic/assess', [AssessmentIntroController::class, 'show'])->name('comic.assess');
 Route::get('/sponsorship', [SiteController::class, 'sponsorship'])->name('sponsorship');
 Route::get('/sponsorship/children', [BeneficiaryProfileController::class, 'index'])->name('sponsorship.children');

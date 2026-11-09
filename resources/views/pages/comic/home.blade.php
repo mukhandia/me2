@@ -2,12 +2,12 @@
 $supportingActions = \App\Comic\Content\ComicCallsToAction::supporting();
 
 $coreProblems = [
-    ['icon' => 'message-square', 'text' => __('Fragmented and inconsistent messaging')],
-    ['icon' => 'radio', 'text' => __('Limited understanding of media and digital culture')],
-    ['icon' => 'settings', 'text' => __('Weak or absent communication systems')],
-    ['icon' => 'users', 'text' => __('Underdeveloped communication capacity')],
-    ['icon' => 'laptop', 'text' => __('Low and uneven adoption of communication technologies')],
-    ['icon' => 'activity', 'text' => __('Reactive rather than intentional public engagement')],
+    ['icon' => 'messages-square', 'text' => __('Fragmented and inconsistent messaging')],
+    ['icon' => 'clapperboard', 'text' => __('Limited understanding of media and digital culture')],
+    ['icon' => 'network', 'text' => __('Weak or absent communication systems')],
+    ['icon' => 'user-cog', 'text' => __('Underdeveloped communication capacity')],
+    ['icon' => 'smartphone', 'text' => __('Low and uneven adoption of communication technologies')],
+    ['icon' => 'siren', 'text' => __('Reactive rather than intentional public engagement')],
 ];
 
 $developmentLevels = [
@@ -16,10 +16,12 @@ $developmentLevels = [
         'items' => [
             [
                 'label' => __('Theology'),
+                'href' => route('comic.theology'),
                 'body' => __('Grounding church communication in biblical truth and the Church’s understanding of witness, proclamation, and mission.'),
             ],
             [
                 'label' => __('Literacy'),
+                'href' => route('comic.literacy'),
                 'body' => __('Equipping churches to understand communication environments, including media systems, cultural dynamics, public narratives, and digital communication behavior.'),
             ],
         ],
@@ -58,14 +60,50 @@ $interventionAreas = [
     ['icon' => 'sparkles', 'title' => __('Emerging technologies-enabled tools')],
     ['icon' => 'users', 'title' => __('Regional learning hubs')],
 ];
+
+$accreditationPartners = [
+    [
+        'name' => __('YouVersion'),
+        'role' => __('Scripture engagement'),
+        'body' => __('Bible engagement tools that help churches keep Scripture at the centre of digital witness.'),
+        'icon' => 'book-open',
+        'status' => 'confirmed',
+        'featured' => true,
+    ],
+    [
+        'name' => __('Theological institution'),
+        'role' => __('Academic partnership'),
+        'body' => __('Formation and accreditation pathways for church communication leaders.'),
+        'icon' => 'school',
+        'status' => 'pending',
+        'featured' => false,
+    ],
+    [
+        'name' => __('Communications organisation'),
+        'role' => __('Practice partnership'),
+        'body' => __('Shared expertise across media, messaging, and congregational storytelling.'),
+        'icon' => 'radio',
+        'status' => 'pending',
+        'featured' => false,
+    ],
+    [
+        'name' => __('Global ministry network'),
+        'role' => __('Reach & collaboration'),
+        'body' => __('Wider church networks that extend CoMiC’s learning and support.'),
+        'icon' => 'handshake',
+        'status' => 'pending',
+        'featured' => false,
+    ],
+];
 @endphp
 
 <x-layouts.site
     :title="__('CoMiC Home | Communications Mission for Churches')"
     :description="__('CoMiC equips churches to move from to a structured fragmented communication, clear, and credible Gospel witness.')"
+    :navy-hero="true"
 >
     {{-- A. CoMiC introduction --}}
-    <section class="relative isolate overflow-hidden bg-ink">
+    <section class="relative isolate overflow-hidden bg-ink" data-site-hero-ink>
         <img
             src="{{ asset('images/church.jpg') }}"
             srcset="{{ asset('images/church.jpg') }} 960w, {{ asset('images/church.jpg') }} 1920w"
@@ -89,6 +127,16 @@ $interventionAreas = [
                 <p class="rise mx-auto mt-8 max-w-2xl text-[1.125rem] font-medium leading-[1.7] text-ink-foreground">
                     {{ \App\Comic\Content\ComicCopy::text('hero_identity') }}
                 </p>
+                @if ($assessAction ?? null)
+                    <div class="rise mt-10 flex flex-wrap items-center justify-center gap-3">
+                        <a
+                            href="{{ $assessAction['href'] }}"
+                            class="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground"
+                        >
+                            {{ $assessAction['label'] }}
+                        </a>
+                    </div>
+                @endif
             </div>
         </x-site.container>
     </section>
@@ -198,6 +246,89 @@ $interventionAreas = [
         </div>
     </x-site.section>
 
+    {{-- Accreditation & partners --}}
+    <x-site.section id="accreditation" tone="surface" size="tight">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div class="max-w-2xl">
+                <p class="eyebrow text-primary">{{ __('Network') }}</p>
+                <x-site.heading as="h2" size="md" class="mt-3">{{ __('Accreditation & partners') }}</x-site.heading>
+                <p class="mt-4 text-[1.0625rem] leading-[1.85] text-muted-foreground">
+                    {{ __('Trusted collaborators strengthen CoMiC’s reach and accountability. Confirmed partners appear first; remaining places will be named as agreements are signed.') }}
+                </p>
+            </div>
+            <a
+                href="{{ route('comic.partner') }}"
+                class="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+                {{ __('Apply to partner with CoMiC') }}
+                <x-icon name="arrow-right" class="size-4" />
+            </a>
+        </div>
+
+        <ul class="mt-10 grid list-none gap-4 lg:grid-cols-12" role="list">
+            @foreach ($accreditationPartners as $partner)
+                @php
+                    $isConfirmed = ($partner['status'] ?? '') === 'confirmed';
+                    $isFeatured = ! empty($partner['featured']);
+                @endphp
+                <li @class([
+                    'group relative overflow-hidden rounded-[1.75rem] border p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-7',
+                    'lg:col-span-5 border-transparent bg-ink text-ink-foreground' => $isFeatured,
+                    'lg:col-span-7 border-border bg-card hover:border-primary/35' => ! $isFeatured && $loop->iteration === 2,
+                    'lg:col-span-6 border-border bg-card hover:border-primary/35' => ! $isFeatured && $loop->iteration > 2,
+                ])>
+                    @if ($isFeatured)
+                        <div class="absolute -right-16 -top-16 size-48 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
+                        <div class="absolute inset-y-0 left-0 w-1.5 bg-accent" aria-hidden="true"></div>
+                    @else
+                        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true"></div>
+                    @endif
+
+                    <div class="relative flex h-full flex-col">
+                        <div class="flex items-start justify-between gap-4">
+                            <span @class([
+                                'grid size-12 place-items-center rounded-xl',
+                                'bg-accent text-accent-foreground' => $isFeatured,
+                                'bg-primary/10 text-primary' => ! $isFeatured,
+                            ])>
+                                <x-icon :name="$partner['icon']" class="size-6" />
+                            </span>
+                            <span @class([
+                                'inline-flex items-center rounded-full px-3 py-1 text-[0.7rem] font-medium tracking-[0.08em] uppercase',
+                                'bg-accent/20 text-accent' => $isConfirmed,
+                                'border border-dashed border-border text-muted-foreground' => ! $isConfirmed,
+                            ])>
+                                {{ $isConfirmed ? __('Confirmed') : __('Coming soon') }}
+                            </span>
+                        </div>
+
+                        <p @class([
+                            'mt-5 text-[0.72rem] font-medium tracking-[0.14em] uppercase',
+                            'text-accent' => $isFeatured,
+                            'text-muted-foreground' => ! $isFeatured,
+                        ])>
+                            {{ $partner['role'] }}
+                        </p>
+                        <h3 @class([
+                            'mt-2 font-display text-2xl leading-snug',
+                            'text-ink-foreground' => $isFeatured,
+                            'text-foreground' => ! $isFeatured,
+                        ])>
+                            {{ $partner['name'] }}
+                        </h3>
+                        <p @class([
+                            'mt-3 text-[0.98rem] leading-relaxed',
+                            'text-ink-foreground/80' => $isFeatured,
+                            'text-muted-foreground' => ! $isFeatured,
+                        ])>
+                            {{ $partner['body'] }}
+                        </p>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    </x-site.section>
+
     {{-- Core problem --}}
     <x-site.section id="core-problem" tone="surface" size="tight">
         <div class="mx-auto max-w-3xl text-center">
@@ -212,8 +343,8 @@ $interventionAreas = [
                 <article class="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/35 hover:shadow-lift">
                     <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-secondary to-accent" aria-hidden="true"></div>
                     <div class="flex items-start gap-4">
-                        <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/8 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                            <x-icon :name="$problem['icon']" class="size-5" />
+                        <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                            <x-icon :name="$problem['icon']" class="size-6" />
                         </span>
                         <div class="min-w-0">
                             <p class="text-[0.7rem] font-medium tracking-[0.14em] text-muted-foreground uppercase">
@@ -290,7 +421,14 @@ $interventionAreas = [
                     <div class="mt-4 space-y-4">
                         @foreach ($level['items'] as $item)
                             <div>
-                                <h4 class="text-[0.95rem] font-medium text-foreground">{{ $item['label'] }}:</h4>
+                                <h4 class="text-[0.95rem] font-medium text-foreground">
+                                    @if (! empty($item['href']))
+                                        <a href="{{ $item['href'] }}" class="text-foreground underline decoration-primary/40 underline-offset-2 transition-colors hover:text-primary hover:decoration-primary">{{ $item['label'] }}</a>
+                                    @else
+                                        {{ $item['label'] }}
+                                    @endif
+                                    :
+                                </h4>
                                 <p class="mt-2 text-[0.95rem] leading-relaxed text-muted-foreground">{{ $item['body'] }}</p>
                             </div>
                         @endforeach
@@ -335,6 +473,66 @@ $interventionAreas = [
             {{ __('The assessment, church registration, dashboard, and core resources stay free. ME2 consultancy is optional and never required.') }}
             <a class="text-primary underline" href="{{ route('comic.services') }}">{{ __('View optional paid services') }}</a>
         </p>
+    </x-site.section>
+
+    {{-- Church assessment preview (full flow after sign-in) --}}
+    <x-site.section id="assessment-highlights" tone="surface" size="tight">
+        <div class="max-w-3xl">
+            <x-site.heading as="h2" size="md">{{ __('How the church assessment works') }}</x-site.heading>
+            <p class="mt-4 text-[1.0625rem] leading-[1.85] text-muted-foreground">
+                {{ __('Preview the path your church follows after registering—reflect on communication maturity, see a summarized result, and receive guidance for next steps.') }}
+            </p>
+        </div>
+
+        @php
+            $assessmentHighlights = [
+                [
+                    'icon' => 'building-2',
+                    'title' => __('Register or sign in with your church account'),
+                    'body' => __('Create or access your church profile so responses stay tied to your congregation\'s context.'),
+                ],
+                [
+                    'icon' => 'clipboard-list',
+                    'title' => __('Answer questions across maturity stages'),
+                    'body' => __('Work through structured prompts across five maturity stages: beginning → developing → functional → established → advanced.'),
+                ],
+                [
+                    'icon' => 'chart-bar',
+                    'title' => __('Receive an average score'),
+                    'body' => __('Your answers roll up into a single average so leadership can see overall maturity at a glance.'),
+                ],
+                [
+                    'icon' => 'file-text',
+                    'title' => __('Get a report with recommended interventions'),
+                    'body' => __('Review a written summary with tailored next steps to strengthen communication capacity.'),
+                ],
+            ];
+        @endphp
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ($assessmentHighlights as $highlight)
+                <x-site.panel class="h-full p-6 sm:p-7">
+                    <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/8 text-primary">
+                        <x-icon :name="$highlight['icon']" class="size-5" />
+                    </span>
+                    <h3 class="mt-4 font-display text-xl leading-snug">{{ $highlight['title'] }}</h3>
+                    <p class="mt-3 text-[0.95rem] leading-relaxed text-muted-foreground">{{ $highlight['body'] }}</p>
+                </x-site.panel>
+            @endforeach
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a
+                href="{{ route('comic.assess') }}"
+                class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+                {{ __('Assess Your Church') }}
+                <x-icon name="arrow-right" class="size-4" />
+            </a>
+            <p class="max-w-xl text-sm text-muted-foreground">
+                {{ __('Signing in unlocks the full questionnaire, scoring, and downloadable report.') }}
+            </p>
+        </div>
     </x-site.section>
 
     {{-- Implementation journey --}}

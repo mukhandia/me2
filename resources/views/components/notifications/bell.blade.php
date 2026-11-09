@@ -4,7 +4,7 @@
     @endphp
     <a
         href="{{ route('comic.notifications.index') }}"
-        class="relative grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-muted"
+        class="relative grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground transition-colors hover:bg-muted group-data-[header-surface=ink]/header:border-ink-foreground/25 group-data-[header-surface=ink]/header:bg-ink-foreground/5 group-data-[header-surface=ink]/header:text-ink-foreground group-data-[header-surface=ink]/header:hover:bg-ink-foreground/15"
         aria-label="{{ __('Notifications') }}"
     >
         <x-icon name="bell" class="size-5" />
