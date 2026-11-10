@@ -1,11 +1,14 @@
 <x-layouts.site
-    :title="__('CoMiC Internships').' | ME2 Foundation'"
-    :description="__('Apply for a CoMiC internship in church communications, media, and digital ministry.')"
+    :title="__('Internship Opportunities').' | CoMiC'"
+    :description="__('CoMiC offers internship opportunities for individuals seeking practical experience in church communication, media, digital engagement, and related areas.')"
 >
     <div class="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
-        <h1 class="font-display text-4xl text-foreground">{{ __('CoMiC Internships') }}</h1>
-        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-            {{ __('Apply to gain practical experience strengthening church communication. Tell us about your background, availability, and what you hope to learn.') }}
+        <h1 class="font-display text-4xl text-foreground">{{ __('Internship Opportunities') }}</h1>
+        <p class="mt-3 font-display text-2xl italic leading-snug text-foreground">
+            {{ __('Grow Your Skills. Gain Experience. Make an Impact.') }}
+        </p>
+        <p class="mt-4 text-[1.0625rem] leading-[1.85] text-muted-foreground">
+            {{ __('CoMiC offers internship opportunities for individuals seeking practical experience in church communication, media, digital engagement, and related areas. Interns gain hands-on exposure while contributing their skills to strengthening communication and advancing the Gospel.') }}
         </p>
 
         @if (session('status'))
@@ -39,23 +42,37 @@
             </section>
 
             <section class="space-y-5">
-                <h2 class="font-display text-2xl text-foreground">{{ __('Internship preferences') }}</h2>
-                <x-ui.select :label="__('Area of interest')" name="area_of_interest" required>
+                <h2 class="font-display text-2xl text-foreground">{{ __('Internship Application Details') }}</h2>
+                <x-ui.select
+                    :label="__('Area of Interest')"
+                    name="area_of_interest"
+                    required
+                    :hint="__('Specify the department or area you wish to gain experience in.')"
+                >
                     <option value="">{{ __('Select an area') }}</option>
                     @foreach ($tracks as $track)
                         <option value="{{ $track->value }}" @selected(old('area_of_interest') === $track->value)>{{ $track->label() }}</option>
                     @endforeach
                 </x-ui.select>
-                <x-ui.select :label="__('Availability')" name="availability" required>
+                <x-ui.input
+                    :label="__('Preferred Duration')"
+                    name="preferred_start"
+                    :value="old('preferred_start')"
+                    :placeholder="__('e.g. 3 months from June 2026')"
+                    :hint="__('Indicate your proposed internship period.')"
+                />
+                <x-ui.select
+                    :label="__('Availability')"
+                    name="availability"
+                    required
+                    :hint="__('State when you are available to begin.')"
+                >
                     <option value="">{{ __('Select availability') }}</option>
                     @foreach ($availability as $option)
                         <option value="{{ $option->value }}" @selected(old('availability') === $option->value)>{{ $option->label() }}</option>
                     @endforeach
                 </x-ui.select>
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <x-ui.input :label="__('Preferred start')" name="preferred_start" :value="old('preferred_start')" :placeholder="__('e.g. June 2026')" />
-                    <x-ui.input :label="__('Hours per week')" name="hours_per_week" type="number" :value="old('hours_per_week')" min="1" max="40" />
-                </div>
+                <x-ui.input :label="__('Hours per week')" name="hours_per_week" type="number" :value="old('hours_per_week')" min="1" max="40" />
                 <x-ui.input :label="__('Church affiliation (optional)')" name="church_affiliation" :value="old('church_affiliation')" />
             </section>
 
@@ -89,7 +106,7 @@
                 <p class="text-sm text-destructive">{{ $message }}</p>
             @enderror
 
-            <x-ui.button type="submit">{{ __('Submit internship application') }}</x-ui.button>
+            <x-ui.button type="submit">{{ __('Apply for Internship') }}</x-ui.button>
         </form>
     </div>
 </x-layouts.site>

@@ -21,7 +21,7 @@ test('comic home includes required CoMiC sections and supporting actions', funct
         ->assertSee('Diagnose', false)
         ->assertSee('Key Intervention Areas', false)
         ->assertSee('Expected Outcomes', false)
-        ->assertSee('CoMiC equips churches to move from to a structured fragmented communication, clear, and credible Gospel witness.', false)
+        ->assertSee('CoMiC equips churches to move from fragmented communication to a structured, clear and credible Gospel witness.', false)
         ->assertSee('Assess Your Church', false)
         ->assertSee(route('comic.assess', absolute: false), false)
         ->assertDontSee('Register Your Church', false)
@@ -33,6 +33,9 @@ test('comic home includes required CoMiC sections and supporting actions', funct
         ->assertSee('Become a Mentor', false)
         ->assertSee('Join the CoMiC Network', false)
         ->assertSee(route('comic.join', absolute: false), false)
+        ->assertSee('Internship Opportunities', false)
+        ->assertSee('Apply for Internship', false)
+        ->assertSee(route('comic.internships.create', absolute: false), false)
         ->assertSee('Signing in unlocks the full questionnaire, scoring, and downloadable report.', false);
 });
 

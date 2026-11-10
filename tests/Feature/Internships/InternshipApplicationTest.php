@@ -15,12 +15,18 @@ beforeEach(function () {
 test('the comic home links to internships and guests can apply', function () {
     $this->get(route('comic.home'))
         ->assertOk()
-        ->assertSee('Internships', false)
+        ->assertSee('Internship Opportunities', false)
+        ->assertSee('Apply for Internship', false)
         ->assertSee(route('comic.internships.create', absolute: false), false);
 
     $this->get(route('comic.internships.create'))
         ->assertOk()
-        ->assertSee('CoMiC Internships', false)
+        ->assertSee('Internship Opportunities', false)
+        ->assertSee('Internship Application Details', false)
+        ->assertSee('Area of Interest', false)
+        ->assertSee('Preferred Duration', false)
+        ->assertSee('Availability', false)
+        ->assertSee('Apply for Internship', false)
         ->assertSee('Why do you want a CoMiC internship?', false)
         ->assertSee('What skills or experience would you bring?', false)
         ->assertSee('What do you hope to learn spiritually and professionally?', false);

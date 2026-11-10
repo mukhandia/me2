@@ -99,7 +99,7 @@ $accreditationPartners = [
 
 <x-layouts.site
     :title="__('CoMiC Home | Communications Mission for Churches')"
-    :description="__('CoMiC equips churches to move from to a structured fragmented communication, clear, and credible Gospel witness.')"
+    :description="__('CoMiC equips churches to move from fragmented communication to a structured, clear and credible Gospel witness.')"
     :navy-hero="true"
 >
     {{-- A. CoMiC introduction --}}
@@ -452,7 +452,7 @@ $accreditationPartners = [
         <div class="max-w-3xl">
             <x-site.heading as="h2" size="md">{{ __('Support and the CoMiC network') }}</x-site.heading>
         </div>
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($supportingActions as $action)
                 <a
                     href="{{ $action['href'] }}"
@@ -473,6 +473,51 @@ $accreditationPartners = [
             {{ __('The assessment, church registration, dashboard, and core resources stay free. ME2 consultancy is optional and never required.') }}
             <a class="text-primary underline" href="{{ route('comic.services') }}">{{ __('View optional paid services') }}</a>
         </p>
+    </x-site.section>
+
+    {{-- Internship opportunities --}}
+    <x-site.section id="internships" tone="surface" size="tight">
+        <article class="relative overflow-hidden rounded-[1.75rem] border border-border bg-card p-7 shadow-lift sm:p-8 lg:p-10">
+            <div class="absolute -right-16 -top-16 size-48 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
+            <div class="absolute inset-y-0 left-0 w-1.5 bg-accent" aria-hidden="true"></div>
+            <div class="relative grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+                <div class="lg:col-span-7">
+                    <span class="grid size-12 place-items-center rounded-xl bg-accent text-accent-foreground">
+                        <x-icon name="briefcase" class="size-6" />
+                    </span>
+                    <x-site.heading as="h2" size="md" class="mt-5">{{ __('Internship Opportunities') }}</x-site.heading>
+                    <p class="mt-3 font-display text-2xl italic leading-snug text-foreground sm:text-[1.85rem]">
+                        {{ __('Grow Your Skills. Gain Experience. Make an Impact.') }}
+                    </p>
+                    <p class="mt-5 text-[1.0625rem] leading-[1.85] text-muted-foreground">
+                        {{ __('CoMiC offers internship opportunities for individuals seeking practical experience in church communication, media, digital engagement, and related areas. Interns gain hands-on exposure while contributing their skills to strengthening communication and advancing the Gospel.') }}
+                    </p>
+                </div>
+                <div class="lg:col-span-5">
+                    <h3 class="text-[0.72rem] font-medium tracking-[0.14em] text-muted-foreground uppercase">{{ __('Internship Application Details') }}</h3>
+                    <ul class="mt-4 space-y-3 text-[0.95rem] leading-relaxed text-foreground" role="list">
+                        <li>
+                            <span class="font-medium">{{ __('Area of Interest') }}:</span>
+                            <span class="text-muted-foreground"> {{ __('Specify the department or area you wish to gain experience in.') }}</span>
+                        </li>
+                        <li>
+                            <span class="font-medium">{{ __('Preferred Duration') }}:</span>
+                            <span class="text-muted-foreground"> {{ __('Indicate your proposed internship period.') }}</span>
+                        </li>
+                        <li>
+                            <span class="font-medium">{{ __('Availability') }}:</span>
+                            <span class="text-muted-foreground"> {{ __('State when you are available to begin.') }}</span>
+                        </li>
+                    </ul>
+                    <a
+                        href="{{ route('comic.internships.create') }}"
+                        class="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                        {{ __('Apply for Internship') }}
+                    </a>
+                </div>
+            </div>
+        </article>
     </x-site.section>
 
     {{-- Church assessment preview (full flow after sign-in) --}}
