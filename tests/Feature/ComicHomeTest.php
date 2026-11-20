@@ -3,6 +3,9 @@
 test('comic home includes required CoMiC sections and supporting actions', function () {
     $this->get(route('comic.home'))
         ->assertOk()
+        ->assertSee('data-header-theme="comic"', false)
+        ->assertSee('comic-palette', false)
+        ->assertSee('bg-secondary', false)
         ->assertSee('CoMiC', false)
         ->assertSee('Communications Mission for Churches', false)
         ->assertSee('CoMiC (Communications Mission for Churches) is a structured church-strengthening initiative', false)

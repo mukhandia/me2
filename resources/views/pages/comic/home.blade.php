@@ -100,10 +100,11 @@ $accreditationPartners = [
 <x-layouts.site
     :title="__('CoMiC Home | Communications Mission for Churches')"
     :description="__('CoMiC equips churches to move from fragmented communication to a structured, clear and credible Gospel witness.')"
-    :navy-hero="true"
+    header-theme="comic"
+    palette="comic"
 >
-    {{-- A. CoMiC introduction --}}
-    <section class="relative isolate overflow-hidden bg-ink" data-site-hero-ink>
+    {{-- A. CoMiC introduction — teal/mustard hero (no navy) --}}
+    <section class="relative isolate overflow-hidden bg-secondary">
         <img
             src="{{ asset('images/church.jpg') }}"
             srcset="{{ asset('images/church.jpg') }} 960w, {{ asset('images/church.jpg') }} 1920w"
@@ -113,25 +114,26 @@ $accreditationPartners = [
             height="1280"
             fetchpriority="high"
 
-            class="absolute inset-0 size-full object-cover object-center opacity-45"
+            class="absolute inset-0 size-full object-cover object-center opacity-35"
         >
-        <div class="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/70 to-ink/90" aria-hidden="true"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-secondary/80 via-secondary/75 to-secondary/95" aria-hidden="true"></div>
+        <div class="absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-secondary via-accent to-secondary" aria-hidden="true"></div>
         <x-site.container class="relative py-16 text-center sm:py-20 lg:py-24">
             <div class="mx-auto max-w-3xl">
-                <x-site.heading as="h1" size="xl" class="rise text-ink-foreground drop-shadow-sm">
+                <x-site.heading as="h1" size="xl" class="rise text-secondary-foreground drop-shadow-sm">
                     {{ __('CoMiC') }}
                 </x-site.heading>
                 <p class="rise mt-6 font-display text-2xl italic text-accent sm:text-3xl">
                     {{ __('Communications Mission for Churches') }}
                 </p>
-                <p class="rise mx-auto mt-8 max-w-2xl text-[1.125rem] font-medium leading-[1.7] text-ink-foreground">
+                <p class="rise mx-auto mt-8 max-w-2xl text-[1.125rem] font-medium leading-[1.7] text-secondary-foreground">
                     {{ \App\Comic\Content\ComicCopy::text('hero_identity') }}
                 </p>
                 @if ($assessAction ?? null)
                     <div class="rise mt-10 flex flex-wrap items-center justify-center gap-3">
                         <a
                             href="{{ $assessAction['href'] }}"
-                            class="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground"
+                            class="inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-6 text-sm font-medium text-accent-foreground shadow-soft"
                         >
                             {{ $assessAction['label'] }}
                         </a>
@@ -511,7 +513,7 @@ $accreditationPartners = [
                     </ul>
                     <a
                         href="{{ route('comic.internships.create') }}"
-                        class="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        class="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-6 text-sm font-medium text-accent-foreground transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                         {{ __('Apply for Internship') }}
                     </a>
@@ -569,7 +571,7 @@ $accreditationPartners = [
         <div class="mt-8 flex flex-wrap items-center gap-4">
             <a
                 href="{{ route('comic.assess') }}"
-                class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground shadow-soft transition hover:bg-accent/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
                 {{ __('Assess Your Church') }}
                 <x-icon name="arrow-right" class="size-4" />
@@ -625,12 +627,12 @@ $accreditationPartners = [
     </x-site.section>
 
     {{-- Call to action --}}
-    <x-site.section id="call-to-action" tone="ink" size="tight" class="!text-ink-foreground">
+    <x-site.section id="call-to-action" size="tight" class="bg-secondary text-secondary-foreground">
         <div class="mx-auto max-w-3xl text-center">
-            <x-site.heading as="h2" size="lg" class="text-ink-foreground">
+            <x-site.heading as="h2" size="lg" class="text-secondary-foreground">
                 {{ __('One-Line Identity') }}
             </x-site.heading>
-            <p class="mx-auto mt-4 max-w-2xl text-[1.0625rem] leading-[1.85] text-ink-foreground">
+            <p class="mx-auto mt-4 max-w-2xl text-[1.0625rem] leading-[1.85] text-secondary-foreground">
                 {{ \App\Comic\Content\ComicCopy::text('hero_identity') }}
             </p>
         </div>

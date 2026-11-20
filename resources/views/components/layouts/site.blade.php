@@ -4,6 +4,10 @@
     'robots' => null,
     /** When true, first paint matches a navy/ink hero under the header (avoids a light flash before JS). */
     'navyHero' => false,
+    /** Site header chrome: `ink` (navy, default) or `comic` (teal + mustard accents). */
+    'headerTheme' => 'ink',
+    /** Optional page palette. `comic` remaps brand blues/navy to teal within main content only. */
+    'palette' => null,
 ])
 
 <!DOCTYPE html>
@@ -27,8 +31,8 @@
 </head>
 <body>
     <div class="flex min-h-dvh flex-col bg-background">
-        <x-site.header :navy-hero="$navyHero" />
-        <main id="main" class="flex-1">
+        <x-site.header :theme="$headerTheme" :navy-hero="$navyHero" />
+        <main id="main" @class(['flex-1', 'comic-palette' => $palette === 'comic'])>
             {{ $slot }}
         </main>
         <x-site.footer />

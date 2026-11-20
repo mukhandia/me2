@@ -88,10 +88,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const iconOpen = toggle?.querySelector('[data-icon-open]');
     const iconClose = toggle?.querySelector('[data-icon-close]');
 
-    // Site header stays navy on every page; do not flip to paper/white on scroll.
+    // Keep server-rendered header theme (ink navy vs comic teal). Never flip to paper/white.
     if (header) {
-        header.dataset.headerSurface = 'ink';
-        header.dataset.navyHero = '1';
+        const theme = header.dataset.headerTheme === 'comic' ? 'comic' : 'ink';
+        header.dataset.headerSurface = theme;
+        header.dataset.navyHero = theme === 'comic' ? '0' : '1';
         header.classList.remove(
             'border-transparent',
             'border-border',
@@ -99,8 +100,18 @@ document.addEventListener('DOMContentLoaded', () => {
             'bg-background/92',
             'text-foreground',
             'backdrop-blur-xl',
+            'border-ink-foreground/10',
+            'bg-ink',
+            'text-ink-foreground',
+            'border-secondary-foreground/15',
+            'bg-secondary',
+            'text-secondary-foreground',
         );
-        header.classList.add('border-b', 'border-ink-foreground/10', 'bg-ink', 'text-ink-foreground');
+        if (theme === 'comic') {
+            header.classList.add('border-b', 'border-secondary-foreground/15', 'bg-secondary', 'text-secondary-foreground');
+        } else {
+            header.classList.add('border-b', 'border-ink-foreground/10', 'bg-ink', 'text-ink-foreground');
+        }
     }
 
     toggle?.addEventListener('click', () => {

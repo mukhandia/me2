@@ -155,6 +155,30 @@
     background-color: color-mix(in oklab, var(--color-ink-foreground) 15%, transparent);
 }
 
+/* CoMiC header: teal bar — bell matches secondary chrome */
+#site-header[data-header-surface='comic'] .site-header-bell-slot a {
+    border-color: color-mix(in oklab, var(--color-secondary-foreground) 30%, transparent);
+    background-color: color-mix(in oklab, var(--color-secondary-foreground) 10%, transparent);
+    color: var(--color-secondary-foreground);
+}
+
+#site-header[data-header-surface='comic'] .site-header-bell-slot a:hover {
+    background-color: color-mix(in oklab, var(--color-secondary-foreground) 18%, transparent);
+}
+
+/*
+ * CoMiC public home palette: brand chrome uses mustard + teal only.
+ * Remap blue primary and navy ink to teal within main content; accent (mustard) stays.
+ * Neutrals (paper, muted text, borders, cards) are unchanged.
+ */
+.comic-palette {
+    --primary: var(--secondary);
+    --primary-foreground: var(--secondary-foreground);
+    --ring: var(--secondary);
+    --ink: var(--secondary);
+    --ink-foreground: var(--secondary-foreground);
+}
+
 @utility eyebrow {
     font-family: var(--font-sans);
     font-size: 0.6875rem;

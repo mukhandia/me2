@@ -1,9 +1,13 @@
 @props([
-    /** Kept for layout callers; header chrome is always navy. */
+    /** Header chrome: `ink` (navy) or `comic` (teal + mustard). */
+    'theme' => 'ink',
+    /** Kept for callers; ink theme always uses navy chrome. */
     'navyHero' => true,
 ])
 
 @php
+$isComic = $theme === 'comic';
+
 $nav = [
     ['to' => route('who-we-are'), 'label' => __('Who We Are')],
     ['to' => route('pillars.education'), 'label' => __('Education')],
@@ -22,20 +26,35 @@ $nav = [
 ];
 
 $navLinkBase = 'inline-flex min-h-9 rounded-full px-3.5 text-sm transition-colors';
-$navLinkIdle = 'text-ink-foreground/75 hover:text-accent';
+$navLinkIdle = $isComic
+    ? 'text-secondary-foreground/80 hover:text-accent'
+    : 'text-ink-foreground/75 hover:text-accent';
 $navLinkCurrent = 'text-accent';
+
+$headerChrome = $isComic
+    ? 'border-secondary-foreground/15 bg-secondary text-secondary-foreground'
+    : 'border-ink-foreground/10 bg-ink text-ink-foreground';
+
+$searchChrome = $isComic
+    ? 'border-secondary-foreground/30 bg-secondary-foreground/10 text-secondary-foreground placeholder:text-secondary-foreground/55 focus-visible:border-accent'
+    : 'border-ink-foreground/25 bg-ink-foreground/5 text-ink-foreground placeholder:text-ink-foreground/50 focus-visible:border-accent';
+
+$menuButtonChrome = $isComic
+    ? 'border-secondary-foreground/30 bg-transparent text-secondary-foreground hover:bg-secondary-foreground/10'
+    : 'border-ink-foreground/25 bg-transparent text-ink-foreground hover:bg-ink-foreground/10';
 @endphp
 
 <header
     id="site-header"
-    class="group/header sticky top-0 z-50 border-b border-ink-foreground/10 bg-ink text-ink-foreground"
+    class="group/header sticky top-0 z-50 border-b {{ $headerChrome }}"
     data-site-header
-    data-header-surface="ink"
-    data-navy-hero="1"
+    data-header-theme="{{ $isComic ? 'comic' : 'ink' }}"
+    data-header-surface="{{ $isComic ? 'comic' : 'ink' }}"
+    data-navy-hero="{{ $isComic ? '0' : '1' }}"
 >
     <a
         href="#main"
-        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-primary focus:px-5 focus:py-2 focus:text-sm focus:text-primary-foreground"
+        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-5 focus:py-2 focus:text-sm focus:text-accent-foreground"
     >
         {{ __('Skip to content') }}
     </a>
@@ -43,9 +62,7 @@ $navLinkCurrent = 'text-accent';
     <x-site.container class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-2 sm:py-2.5">
         <a href="{{ route('home') }}" class="flex min-w-0 shrink-0 items-center">
             {{--
-                Logo variants: `me2-logo.png` is the primary mark (transparent). It reads clearly on both paper and ink.
-                Client `me2-logo-on-navy.jpg` bakes in a navy rectangle — on `bg-ink` it often reads as a “double box”,
-                so the PNG is used for the ink hero state instead (see client-share note in task).
+                Logo variants: `me2-logo.png` is the primary mark (transparent). It reads clearly on navy and teal.
             --}}
             <img
                 src="{{ asset('images/me2-logo.png') }}"
@@ -66,7 +83,7 @@ $navLinkCurrent = 'text-accent';
                     type="search"
                     value="{{ request('q') }}"
                     placeholder="{{ __('Search') }}"
-                    class="h-9 w-36 rounded-full border border-ink-foreground/25 bg-ink-foreground/5 px-3 text-sm text-ink-foreground placeholder:text-ink-foreground/50 focus-visible:border-accent focus-visible:outline-none lg:w-44"
+                    class="h-9 w-36 rounded-full border px-3 text-sm focus-visible:outline-none lg:w-44 {{ $searchChrome }}"
                 >
             </form>
             <nav class="hidden items-center gap-0.5 xl:flex" aria-label="{{ __('Primary') }}">
@@ -86,7 +103,7 @@ $navLinkCurrent = 'text-accent';
                                         <li>
                                             <a
                                                 href="{{ $child['to'] }}"
-                                                class="block rounded-xl px-4 py-3 text-sm leading-snug text-muted-foreground transition-colors hover:bg-surface hover:text-primary"
+                                                class="block rounded-xl px-4 py-3 text-sm leading-snug text-muted-foreground transition-colors hover:bg-surface hover:text-secondary"
                                             >
                                                 {{ $child['label'] }}
                                             </a>
@@ -121,7 +138,7 @@ $navLinkCurrent = 'text-accent';
                 data-mobile-menu-toggle
                 aria-label="{{ __('Open menu') }}"
                 aria-expanded="false"
-                class="grid size-10 place-items-center rounded-xl border border-ink-foreground/25 bg-transparent text-ink-foreground transition-colors hover:bg-ink-foreground/10 xl:hidden"
+                class="grid size-10 place-items-center rounded-xl border transition-colors xl:hidden {{ $menuButtonChrome }}"
             >
                 <x-icon name="menu" class="size-5" data-icon-open />
                 <x-icon name="x" class="size-5 hidden" data-icon-close />
