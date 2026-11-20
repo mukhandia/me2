@@ -12,6 +12,9 @@ Artisan::command('inspire', function () {
 Schedule::command(DispatchCourseDeadlineNotifications::class)->daily();
 Schedule::command('communication:publish-due')->everyMinute()->withoutOverlapping();
 Schedule::command('communication:remind-due')->dailyAt('07:00')->withoutOverlapping();
+Schedule::command('entrepreneurship:send-mentor-session-reminders')
+    ->hourly()
+    ->withoutOverlapping();
 
 Schedule::command('backup:run --only-db --disable-notifications')
     ->dailyAt('02:15')

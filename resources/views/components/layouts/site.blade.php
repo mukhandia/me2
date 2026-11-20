@@ -6,7 +6,7 @@
     'navyHero' => false,
     /** Site header chrome: `ink` (navy, default) or `comic` (teal + mustard accents). */
     'headerTheme' => 'ink',
-    /** Optional page palette. `comic` remaps brand blues/navy to teal within main content only. */
+    /** Optional page palette. `comic` = teal/mustard CoMiC; `entrepreneurship` = navy/blue only (no mustard/teal). */
     'palette' => null,
 ])
 
@@ -30,9 +30,15 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <div class="flex min-h-dvh flex-col bg-background">
+    <div
+        @class([
+            'flex min-h-dvh flex-col bg-background',
+            'comic-palette' => $palette === 'comic',
+            'entrepreneurship-palette' => $palette === 'entrepreneurship',
+        ])
+    >
         <x-site.header :theme="$headerTheme" :navy-hero="$navyHero" />
-        <main id="main" @class(['flex-1', 'comic-palette' => $palette === 'comic'])>
+        <main id="main" class="flex-1">
             {{ $slot }}
         </main>
         <x-site.footer />

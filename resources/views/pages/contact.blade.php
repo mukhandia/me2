@@ -51,7 +51,7 @@ $interests = StoreContactMessageRequest::INTERESTS;
                             <label for="interest" class="text-sm font-medium">I am interested in</label>
                             <select id="interest" name="interest" class="mt-2 min-h-12 w-full rounded-xl border border-border bg-surface px-5 text-[0.95rem] focus:border-primary focus:outline-none">
                                 @foreach ($interests as $interest)
-                                    <option value="{{ $interest }}" @selected(old('interest') === $interest)>{{ $interest }}</option>
+                                    <option value="{{ $interest }}" @selected(old('interest', request('interest')) === $interest)>{{ $interest }}</option>
                                 @endforeach
                             </select>
                         </div>
