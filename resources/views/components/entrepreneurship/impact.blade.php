@@ -1,6 +1,7 @@
 @props([
     'centralQuestion',
     'groups' => [],
+    'eyebrow' => __('Measuring what matters'),
 ])
 
 <section
@@ -10,7 +11,7 @@
 >
     <x-site.container>
         <div class="mx-auto max-w-3xl text-center">
-            <p class="eyebrow text-primary">{{ __('Measuring what matters') }}</p>
+            <p class="eyebrow text-primary">{{ $eyebrow }}</p>
             <x-site.heading id="impact-heading" as="h2" size="md" class="mt-5">
                 {{ $centralQuestion }}
             </x-site.heading>

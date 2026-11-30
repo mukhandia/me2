@@ -110,7 +110,7 @@ foreach ($ctaActions as $i => $action) {
 
     <x-site.section id="who-we-support">
         <div class="max-w-3xl">
-            <x-site.eyebrow tone="primary">{{ __('Who We Support') }}</x-site.eyebrow>
+            <x-site.eyebrow tone="primary">{{ __('Who Can Get Involved') }}</x-site.eyebrow>
             <x-site.heading as="h2" size="md" class="mt-5">{{ __('Young people ready to create opportunity') }}</x-site.heading>
         </div>
         <ul class="mt-12 grid gap-3 sm:grid-cols-2" role="list">
@@ -178,6 +178,7 @@ foreach ($ctaActions as $i => $action) {
     />
 
     <x-entrepreneurship.impact
+        eyebrow="How We Create Impact"
         :central-question="$impact['centralQuestion']"
         :groups="$impact['groups']"
     />

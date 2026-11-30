@@ -25,7 +25,7 @@ $pillars = [
         'body' => 'The Church remains one of the most influential institutions in shaping values, strengthening families, and transforming communities. Yet many churches face challenges in communicating effectively within an increasingly digital and interconnected world.',
         'image' => asset('images/church.jpg'),
         'alt' => 'A church media team running a camera and livestream desk during a service',
-        'to' => route('comic.home'),
+        'to' => route('pillars.church-communication'),
     ],
 ];
 
