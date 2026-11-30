@@ -1,5 +1,6 @@
 <?php
 
+use App\Entrepreneurship\Http\Middleware\EnsureEntrepreneurshipAdmin;
 use App\Http\Middleware\EnsureAuthenticatedOrNotFound;
 use App\Http\Middleware\EnsureTwoFactorSatisfied;
 use App\Http\Middleware\EnsureUserHasRole;
@@ -12,6 +13,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
+    ->withCommands([
+        \App\Entrepreneurship\Console\SendMentorSessionRemindersCommand::class,
+    ])
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
@@ -23,12 +27,14 @@ return Application::configure(basePath: dirname(__DIR__))
             require base_path('routes/comic-journey.php');
             require base_path('routes/comic-capacity.php');
             require base_path('routes/comic-passport.php');
+            require base_path('routes/entrepreneurship.php');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
             'auth.private' => EnsureAuthenticatedOrNotFound::class,
+            'entrepreneurship.admin' => EnsureEntrepreneurshipAdmin::class,
         ]);
 
         $middleware->web(append: [

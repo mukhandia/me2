@@ -13,6 +13,7 @@ use App\Http\Controllers\Comic\WorkspaceController;
 use App\Impact\Http\CaseStudyAdminController;
 use App\Impact\Http\CaseStudyController;
 use App\Network\Http\NetworkReviewController;
+use App\Internships\Http\InternshipApplicationController;
 use App\Partnerships\Http\PartnershipApplicationController;
 use App\Partnerships\Http\PartnershipReviewController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,11 @@ Route::get('/comic/partner', [PartnershipApplicationController::class, 'create']
 Route::post('/comic/partner', [PartnershipApplicationController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('comic.partner.store');
+
+Route::get('/comic/internships', [InternshipApplicationController::class, 'create'])->name('comic.internships.create');
+Route::post('/comic/internships', [InternshipApplicationController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('comic.internships.store');
 
 Route::get('/comic/case-studies', [CaseStudyController::class, 'index'])->name('comic.case-studies.index');
 Route::get('/comic/acceleration', [AccelerationController::class, 'index'])->name('comic.acceleration');

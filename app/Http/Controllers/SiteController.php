@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Comic\Content\ComicCallsToAction;
 use App\Models\Child;
 use App\Models\Learning\Course;
 use Illuminate\Support\Facades\Schema;
@@ -61,9 +62,25 @@ class SiteController extends Controller
             ? Course::query()->published()->forFrameworkLevel('foundation')->orderBy('title')->get()
             : collect();
 
+        $assessAction = collect(ComicCallsToAction::primary())->firstWhere(
+            'href',
+            route('comic.assess'),
+        );
+
         return view('pages.comic.home', [
             'foundationCourses' => $foundationCourses,
+            'assessAction' => $assessAction,
         ]);
+    }
+
+    public function comicTheology(): View
+    {
+        return view('pages.comic.theology');
+    }
+
+    public function comicLiteracy(): View
+    {
+        return view('pages.comic.literacy');
     }
 
     public function sponsorship(): View

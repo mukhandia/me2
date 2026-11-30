@@ -9,6 +9,7 @@ class StoreContactMessageRequest extends FormRequest
 {
     public const INTERESTS = [
         'Volunteer',
+        'Become a Mentor',
         'Partner With Us',
         'Sponsor a Child',
         'Church Communication Support',

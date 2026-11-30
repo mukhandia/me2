@@ -15,7 +15,7 @@ class ComicCopy
         return [
             'hero_identity' => [
                 'label' => 'Hero identity',
-                'default' => 'CoMiC equips churches to move from to a structured fragmented communication, clear, and credible Gospel witness.',
+                'default' => 'CoMiC equips churches to move from fragmented communication to a structured, clear and credible Gospel witness.',
             ],
             'introduction' => [
                 'label' => 'Introduction',

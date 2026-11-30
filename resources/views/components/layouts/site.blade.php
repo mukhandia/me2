@@ -2,6 +2,12 @@
     'title' => 'ME2 Foundation',
     'description' => 'ME2 Foundation: a faith-inspired development foundation transforming communities and empowering futures.',
     'robots' => null,
+    /** When true, first paint matches a navy/ink hero under the header (avoids a light flash before JS). */
+    'navyHero' => false,
+    /** Site header chrome: `ink` (navy, default) or `comic` (teal + mustard accents). */
+    'headerTheme' => 'ink',
+    /** Optional page palette. `comic` = teal/mustard CoMiC; `entrepreneurship` = navy/blue only (no mustard/teal). */
+    'palette' => null,
 ])
 
 <!DOCTYPE html>
@@ -24,8 +30,14 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <div class="flex min-h-dvh flex-col bg-background">
-        <x-site.header />
+    <div
+        @class([
+            'flex min-h-dvh flex-col bg-background',
+            'comic-palette' => $palette === 'comic',
+            'entrepreneurship-palette' => $palette === 'entrepreneurship',
+        ])
+    >
+        <x-site.header :theme="$headerTheme" :navy-hero="$navyHero" />
         <main id="main" class="flex-1">
             {{ $slot }}
         </main>

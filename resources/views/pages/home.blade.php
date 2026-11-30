@@ -20,12 +20,12 @@ $pillars = [
     ],
     [
         'icon' => 'radio',
-        'eyebrow' => 'Church Communication & Digital Transformation',
+        'eyebrow' => 'CoMiC',
         'title' => 'Equipping Churches for Effective Ministry in a Digital World',
         'body' => 'The Church remains one of the most influential institutions in shaping values, strengthening families, and transforming communities. Yet many churches face challenges in communicating effectively within an increasingly digital and interconnected world.',
         'image' => asset('images/church.jpg'),
         'alt' => 'A church media team running a camera and livestream desk during a service',
-        'to' => route('pillars.church-communication'),
+        'to' => route('comic.home'),
     ],
 ];
 
@@ -46,7 +46,7 @@ $needs = [
     ['icon' => 'graduation-cap', 'label' => 'A parent or guardian looking for education support', 'to' => route('pillars.education'), 'action' => 'Education Pillar'],
     ['icon' => 'lightbulb', 'label' => 'A young person interested in entrepreneurship', 'to' => route('pillars.entrepreneurship'), 'action' => 'Entrepreneurship & Economic Empowerment'],
     ['icon' => 'heart-handshake', 'label' => 'A professional looking to volunteer or mentor', 'to' => route('volunteer'), 'action' => 'Volunteer'],
-    ['icon' => 'radio', 'label' => 'A church looking for digital transformation support', 'to' => route('pillars.church-communication'), 'action' => 'Church Communication & Digital Transformation'],
+    ['icon' => 'radio', 'label' => 'A church looking for digital transformation support', 'to' => route('comic.home'), 'action' => 'CoMiC'],
     ['icon' => 'handshake', 'label' => 'A company looking for a partnership opportunity', 'to' => route('partner'), 'action' => 'Partner With Us'],
     ['icon' => 'gift', 'label' => 'A donor looking for a specific programme to support', 'to' => route('give'), 'action' => 'Give'],
     ['icon' => 'users', 'label' => 'Someone looking specifically for child sponsorship opportunities', 'to' => route('sponsorship'), 'action' => 'Child Sponsorship'],
@@ -63,8 +63,9 @@ $participation = [
 <x-layouts.site
     title="ME2 Foundation: Transforming Communities. Empowering Futures."
     description="ME2 Foundation is a faith-inspired development foundation working through education, entrepreneurship, and church communication to build a legacy of hope, opportunity and service."
+    :navy-hero="true"
 >
-    <section class="relative isolate overflow-hidden bg-ink" aria-label="Our pillars of transformation">
+    <section class="relative isolate overflow-hidden bg-ink" data-site-hero-ink aria-label="Our pillars of transformation">
         <img
             src="{{ asset('images/hero.jpg') }}"
             alt="Schoolchildren walking together outside their school in the morning light"
@@ -318,7 +319,7 @@ $participation = [
                     The Church remains one of the most influential institutions in shaping values, strengthening families, and transforming communities.
                 </p>
                 <div class="mt-8">
-                    <x-site.action-link :href="route('pillars.church-communication')" variant="primary">Explore Church Communication</x-site.action-link>
+                    <x-site.action-link :href="route('comic.home')" variant="primary">Explore CoMiC</x-site.action-link>
                 </div>
             </div>
             <div class="lg:col-span-6">

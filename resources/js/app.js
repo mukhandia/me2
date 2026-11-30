@@ -88,19 +88,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const iconOpen = toggle?.querySelector('[data-icon-open]');
     const iconClose = toggle?.querySelector('[data-icon-close]');
 
-    const onScroll = () => {
-        if (!header) return;
-        if (window.scrollY > 8) {
-            header.classList.add('border-b', 'border-border', 'bg-background/92', 'backdrop-blur-xl');
-            header.classList.remove('bg-background');
+    // Keep server-rendered header theme (ink navy vs comic teal). Never flip to paper/white.
+    if (header) {
+        const theme = header.dataset.headerTheme === 'comic' ? 'comic' : 'ink';
+        header.dataset.headerSurface = theme;
+        header.dataset.navyHero = theme === 'comic' ? '0' : '1';
+        header.classList.remove(
+            'border-transparent',
+            'border-border',
+            'bg-background',
+            'bg-background/92',
+            'text-foreground',
+            'backdrop-blur-xl',
+            'border-ink-foreground/10',
+            'bg-ink',
+            'text-ink-foreground',
+            'border-secondary-foreground/15',
+            'bg-secondary',
+            'text-secondary-foreground',
+        );
+        if (theme === 'comic') {
+            header.classList.add('border-b', 'border-secondary-foreground/15', 'bg-secondary', 'text-secondary-foreground');
         } else {
-            header.classList.remove('border-b', 'border-border', 'bg-background/92', 'backdrop-blur-xl');
-            header.classList.add('bg-background');
+            header.classList.add('border-b', 'border-ink-foreground/10', 'bg-ink', 'text-ink-foreground');
         }
-    };
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    }
 
     toggle?.addEventListener('click', () => {
         const open = menu?.classList.toggle('hidden') === false;

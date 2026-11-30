@@ -9,7 +9,7 @@
 
 /*
  * ME2 Foundation design system: brand-true deep editorial.
- * Primary #0B5ED7 · Secondary #00A86B · Accent #FFC857
+ * Primary #0B5ED7 · Secondary (Teal) · Accent (Mustard)
  * Ink navy #0A1F44 · Paper milky white #F8F7F5
  * Type: Instrument Serif (display) / Work Sans (body)
  */
@@ -70,11 +70,13 @@
     --primary-foreground: oklch(1 0 0);
     --ink: oklch(0.244 0.078 264);
     --ink-foreground: oklch(0.975 0.003 95);
-    --secondary: oklch(0.617 0.147 158.9);
+    /* Teal — cyan-leaning pillar secondary (not emerald/green) */
+    --secondary: oklch(0.602 0.128 197);
     --secondary-foreground: oklch(1 0 0);
     --muted: oklch(0.955 0.004 95);
     --muted-foreground: oklch(0.487 0.02 264);
-    --accent: oklch(0.845 0.135 84.6);
+    /* Mustard — warm yellow pillar accent */
+    --accent: oklch(0.808 0.144 89);
     --accent-foreground: oklch(0.244 0.078 264);
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(1 0 0);
@@ -84,12 +86,12 @@
     --surface: oklch(0.962 0.004 95);
     --sidebar: oklch(0.244 0.078 264);
     --sidebar-foreground: oklch(0.975 0.003 95);
-    --sidebar-primary: oklch(0.845 0.135 84.6);
+    --sidebar-primary: oklch(0.808 0.144 89);
     --sidebar-primary-foreground: oklch(0.244 0.078 264);
     --sidebar-accent: oklch(0.31 0.085 264);
     --sidebar-accent-foreground: oklch(0.975 0.003 95);
     --sidebar-border: oklch(0.34 0.07 264);
-    --sidebar-ring: oklch(0.845 0.135 84.6);
+    --sidebar-ring: oklch(0.808 0.144 89);
 }
 
 @layer base {
@@ -139,6 +141,181 @@
     ::selection {
         background: var(--color-accent);
         color: var(--color-accent-foreground);
+    }
+}
+
+/* Ink header: notification bell matches before/without group-data hydration */
+#site-header[data-header-surface='ink'] .site-header-bell-slot a {
+    border-color: color-mix(in oklab, var(--color-ink-foreground) 25%, transparent);
+    background-color: color-mix(in oklab, var(--color-ink-foreground) 5%, transparent);
+    color: var(--color-ink-foreground);
+}
+
+#site-header[data-header-surface='ink'] .site-header-bell-slot a:hover {
+    background-color: color-mix(in oklab, var(--color-ink-foreground) 15%, transparent);
+}
+
+/* CoMiC header: teal bar — bell matches secondary chrome */
+#site-header[data-header-surface='comic'] .site-header-bell-slot a {
+    border-color: color-mix(in oklab, var(--color-secondary-foreground) 30%, transparent);
+    background-color: color-mix(in oklab, var(--color-secondary-foreground) 10%, transparent);
+    color: var(--color-secondary-foreground);
+}
+
+#site-header[data-header-surface='comic'] .site-header-bell-slot a:hover {
+    background-color: color-mix(in oklab, var(--color-secondary-foreground) 18%, transparent);
+}
+
+/*
+ * CoMiC public home palette: brand chrome uses mustard + teal only.
+ * Remap blue primary and navy ink to teal within main content; accent (mustard) stays.
+ * Neutrals (paper, muted text, borders, cards) are unchanged.
+ */
+.comic-palette {
+    --primary: var(--secondary);
+    --primary-foreground: var(--secondary-foreground);
+    --ring: var(--secondary);
+    --ink: var(--secondary);
+    --ink-foreground: var(--secondary-foreground);
+}
+
+/*
+ * Entrepreneurship public palette: navy + related blues only.
+ * Remaps global teal (secondary) and mustard (accent) so pillar CTAs
+ * never use CoMiC colours. Primary/ink stay ME2 navy-blue family.
+ * Accent is soft sky / ice blue — never mustard.
+ */
+.entrepreneurship-palette {
+    /* Deep slate-navy (replaces teal secondary) */
+    --secondary: oklch(0.3 0.065 264);
+    --secondary-foreground: oklch(0.985 0.005 264);
+    /* Soft sky / ice blue (replaces mustard accent) — readable on navy heroes */
+    --accent: oklch(0.86 0.042 235);
+    --accent-foreground: oklch(0.22 0.07 264);
+    --ring: oklch(0.62 0.09 245);
+    /* Cool blue-tinted paper — not warm cream */
+    --background: oklch(0.985 0.006 264);
+    --foreground: oklch(0.245 0.055 264);
+    --surface: oklch(0.96 0.014 264);
+    --muted: oklch(0.945 0.012 264);
+    --muted-foreground: oklch(0.48 0.03 264);
+    --border: oklch(0.88 0.02 264);
+    --input: oklch(0.88 0.02 264);
+    --card: oklch(0.995 0.004 264);
+
+    /*
+     * Re-bind Tailwind --color-* tokens on this subtree.
+     * Root --color-accent: var(--accent) resolves against :root, so remapping
+     * --accent alone leaves mustard/teal utilities unchanged.
+     */
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-ring: var(--ring);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-surface: var(--surface);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-card: var(--card);
+}
+
+.entrepreneurship-palette ::selection {
+    background: color-mix(in oklab, var(--color-accent) 45%, white);
+    color: var(--color-ink);
+}
+
+@keyframes ent-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(1rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes ent-soft-pan {
+    from {
+        transform: scale(1.055) translate3d(0, 0, 0);
+    }
+    to {
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+}
+
+@keyframes ent-draw-line {
+    from {
+        transform: scaleX(0);
+        opacity: 0.35;
+    }
+    to {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+}
+
+@keyframes ent-atmosphere-breathe {
+    from {
+        opacity: 0.55;
+    }
+    to {
+        opacity: 0.85;
+    }
+}
+
+.ent-fade-up {
+    opacity: 0;
+    animation: ent-fade-up 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ent-fade-up-delay-1 {
+    animation-delay: 0.1s;
+}
+
+.ent-fade-up-delay-2 {
+    animation-delay: 0.22s;
+}
+
+.ent-fade-up-delay-3 {
+    animation-delay: 0.34s;
+}
+
+.ent-hero-media {
+    animation: ent-soft-pan 14s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ent-rule {
+    transform-origin: left center;
+    transform: scaleX(0);
+    box-shadow: 0 0 18px color-mix(in oklab, var(--color-accent) 45%, transparent);
+    animation: ent-draw-line 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+}
+
+.ent-atmosphere {
+    background:
+        radial-gradient(ellipse 85% 70% at 12% 55%, color-mix(in oklab, var(--color-ink) 55%, transparent) 0%, transparent 62%),
+        radial-gradient(ellipse 60% 50% at 88% 18%, color-mix(in oklab, var(--color-ink) 35%, transparent) 0%, transparent 55%),
+        linear-gradient(180deg, color-mix(in oklab, var(--color-ink) 25%, transparent) 0%, transparent 28%);
+    animation: ent-atmosphere-breathe 10s ease-in-out alternate infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ent-fade-up,
+    .ent-hero-media,
+    .ent-rule,
+    .ent-atmosphere {
+        animation: none !important;
+        opacity: 1;
+        transform: none;
+    }
+
+    .ent-atmosphere {
+        opacity: 0.75;
     }
 }
 
